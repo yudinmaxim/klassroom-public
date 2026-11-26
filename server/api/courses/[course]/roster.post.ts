@@ -1,4 +1,4 @@
-import { requireUser, parseJson, rosterBodySchema, courseSlugSchema, usernameSchema } from '../../../lib/validation'
+import { courseSlugSchema, parseJson, parseParam, requireUser, rosterBodySchema } from '../../../lib/validation'
 import { emitToCourse, emitToUsernames } from '../../../lib/events'
 
 /**
@@ -8,7 +8,7 @@ import { emitToCourse, emitToUsernames } from '../../../lib/events'
  */
 export default defineEventHandler(async (event) => {
   const actor = await requireUser(event)
-  const slug = courseSlugSchema.parse(getRouterParam(event, 'course'))
+  const slug = parseParam(courseSlugSchema, getRouterParam(event, 'course'))
   const body = await parseJson(event, rosterBodySchema)
 
   if (body.action === 'add') {
@@ -19,7 +19,7 @@ export default defineEventHandler(async (event) => {
   const store = useContentStore()
   const course = body.action === 'add'
     ? await store.addStudent(actor, slug, body.username)
-    : await store.removeStudent(actor, slug, usernameSchema.parse(body.username))
+    : await store.removeStudent(actor, slug, parseParam(usernameSchema, body.username))
 
   // новому ученику — личное уведомление о зачислении
   if (body.action === 'add') {

@@ -1,9 +1,9 @@
-import { requireUser, courseSlugSchema } from '../../../../lib/validation'
+import { courseSlugSchema, parseParam, requireUser } from '../../../../lib/validation'
 
 /** Список заданий курса (assignments.view, область роли — проверяет адаптер). */
 export default defineEventHandler(async (event) => {
   const actor = await requireUser(event)
-  const slug = courseSlugSchema.parse(getRouterParam(event, 'course'))
+  const slug = parseParam(courseSlugSchema, getRouterParam(event, 'course'))
   const assignments = await useContentStore().listAssignments(actor, slug)
 
   // Менеджеру показываем audience псевдонимами (usernames → pseudonym)

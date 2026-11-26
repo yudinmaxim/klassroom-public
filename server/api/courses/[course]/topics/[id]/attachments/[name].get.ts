@@ -1,4 +1,4 @@
-import { requireUser, courseSlugSchema, materialSlugSchema, attachmentNameSchema } from '../../../../../../lib/validation'
+import { attachmentNameSchema, courseSlugSchema, materialSlugSchema, parseParam, requireUser } from '../../../../../../lib/validation'
 import { httpError } from '../../../../../../lib/errors'
 
 /**
@@ -8,8 +8,8 @@ import { httpError } from '../../../../../../lib/errors'
  */
 export default defineEventHandler(async (event) => {
   const actor = await requireUser(event)
-  const slug = courseSlugSchema.parse(getRouterParam(event, 'course'))
-  const materialSlug = materialSlugSchema.parse(getRouterParam(event, 'id'))
+  const slug = parseParam(courseSlugSchema, getRouterParam(event, 'course'))
+  const materialSlug = parseParam(materialSlugSchema, getRouterParam(event, 'id'))
   const name = attachmentNameSchema.parse(decodeURIComponent(getRouterParam(event, 'name') ?? ''))
 
   const file = await useContentStore().getAttachment(actor, slug, materialSlug, name)

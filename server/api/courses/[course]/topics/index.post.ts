@@ -1,4 +1,4 @@
-import { requireUser, courseSlugSchema, parseJson, createMaterialBodySchema } from '../../../../lib/validation'
+import { courseSlugSchema, createMaterialBodySchema, parseJson, parseParam, requireUser } from '../../../../lib/validation'
 import { emitToCourse } from '../../../../lib/events'
 
 /**
@@ -7,7 +7,7 @@ import { emitToCourse } from '../../../../lib/events'
  */
 export default defineEventHandler(async (event) => {
   const actor = await requireUser(event)
-  const slug = courseSlugSchema.parse(getRouterParam(event, 'course'))
+  const slug = parseParam(courseSlugSchema, getRouterParam(event, 'course'))
   const body = await parseJson(event, createMaterialBodySchema)
 
   const material = await useContentStore().createMaterial(actor, slug, body)

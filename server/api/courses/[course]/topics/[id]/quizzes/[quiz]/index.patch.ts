@@ -1,12 +1,12 @@
-import { requireUser, courseSlugSchema, materialSlugSchema, quizIdParamSchema, updateQuizBodySchema, parseJson } from '../../../../../../../lib/validation'
+import { courseSlugSchema, materialSlugSchema, parseJson, parseParam, quizIdParamSchema, requireUser, updateQuizBodySchema } from '../../../../../../../lib/validation'
 import { emitToCourse } from '../../../../../../../lib/events'
 
 /** Обновить проверку (название, showAnswers, вопросы). */
 export default defineEventHandler(async (event) => {
   const actor = await requireUser(event)
-  const slug = courseSlugSchema.parse(getRouterParam(event, 'course'))
-  const materialSlug = materialSlugSchema.parse(getRouterParam(event, 'id'))
-  const quizId = quizIdParamSchema.parse(getRouterParam(event, 'quiz'))
+  const slug = parseParam(courseSlugSchema, getRouterParam(event, 'course'))
+  const materialSlug = parseParam(materialSlugSchema, getRouterParam(event, 'id'))
+  const quizId = parseParam(quizIdParamSchema, getRouterParam(event, 'quiz'))
   const body = await parseJson(event, updateQuizBodySchema)
 
   const quiz = await useContentStore().updateQuiz(actor, slug, materialSlug, quizId, body)

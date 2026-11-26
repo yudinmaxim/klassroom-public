@@ -1,12 +1,12 @@
-import { requireUser, courseSlugSchema, assignmentSlugSchema, usernameSchema, parseJson, gradeSubmissionBodySchema } from '../../../../../../lib/validation'
+import { assignmentSlugSchema, courseSlugSchema, gradeSubmissionBodySchema, parseJson, parseParam, requireUser, usernameSchema } from '../../../../../../lib/validation'
 import { emitToUsernames } from '../../../../../../lib/events'
 
 /** Учитель ставит оценку и возвращает работу ученику. */
 export default defineEventHandler(async (event) => {
   const actor = await requireUser(event)
-  const slug = courseSlugSchema.parse(getRouterParam(event, 'course'))
-  const aid = assignmentSlugSchema.parse(getRouterParam(event, 'id'))
-  const username = usernameSchema.parse(getRouterParam(event, 'username'))
+  const slug = parseParam(courseSlugSchema, getRouterParam(event, 'course'))
+  const aid = parseParam(assignmentSlugSchema, getRouterParam(event, 'id'))
+  const username = parseParam(usernameSchema, getRouterParam(event, 'username'))
   const body = await parseJson(event, gradeSubmissionBodySchema)
   const submission = await useContentStore().gradeSubmission(actor, slug, aid, username, body)
 

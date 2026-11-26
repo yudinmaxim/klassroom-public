@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { networkInterfaces } from 'node:os'
 import type { H3Event } from 'h3'
-import { requireUser, parseJson, usernameSchema } from '../../../lib/validation'
+import { parseJson, parseParam, requireUser, usernameSchema } from '../../../lib/validation'
 import { can } from '../../../utils/can'
 import { httpError } from '../../../lib/errors'
 
@@ -41,7 +41,7 @@ function reachableBases(event: H3Event): string[] {
  */
 export default defineEventHandler(async (event) => {
   const actor = await requireUser(event)
-  const username = usernameSchema.parse(getRouterParam(event, 'username'))
+  const username = parseParam(usernameSchema, getRouterParam(event, 'username'))
   const { ttl } = await parseJson(event, bodySchema)
 
   if (!(await can(actor, 'users.qr.generate'))) httpError(403, 'Недостаточно прав')

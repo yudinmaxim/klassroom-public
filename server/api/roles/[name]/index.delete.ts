@@ -1,5 +1,5 @@
 import { requirePermission } from '../../../utils/can'
-import { roleNameParamSchema } from '../../../lib/validation'
+import { parseParam, roleNameParamSchema } from '../../../lib/validation'
 import { httpError } from '../../../lib/errors'
 
 /**
@@ -9,7 +9,7 @@ import { httpError } from '../../../lib/errors'
  */
 export default defineEventHandler(async (event) => {
   await requirePermission(event, 'roles.manage')
-  const name = roleNameParamSchema.parse(getRouterParam(event, 'name'))
+  const name = parseParam(roleNameParamSchema, getRouterParam(event, 'name'))
   if (name === 'admin') httpError(400, 'Роль «admin» системная и не удаляется')
 
   const role = await useRoleStore().getRole(name)

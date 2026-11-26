@@ -1,4 +1,4 @@
-import { requireUser, parseJson, commentBodySchema, courseSlugSchema, assignmentSlugSchema, usernameSchema } from '../../../../../../../lib/validation'
+import { assignmentSlugSchema, commentBodySchema, courseSlugSchema, parseJson, parseParam, requireUser, usernameSchema } from '../../../../../../../lib/validation'
 import { emitToUsernames } from '../../../../../../../lib/events'
 
 /**
@@ -7,9 +7,9 @@ import { emitToUsernames } from '../../../../../../../lib/events'
  */
 export default defineEventHandler(async (event) => {
   const actor = await requireUser(event)
-  const slug = courseSlugSchema.parse(getRouterParam(event, 'course'))
-  const aid = assignmentSlugSchema.parse(getRouterParam(event, 'id'))
-  const username = usernameSchema.parse(getRouterParam(event, 'username'))
+  const slug = parseParam(courseSlugSchema, getRouterParam(event, 'course'))
+  const aid = parseParam(assignmentSlugSchema, getRouterParam(event, 'id'))
+  const username = parseParam(usernameSchema, getRouterParam(event, 'username'))
   const body = await parseJson(event, commentBodySchema)
 
   const comment = await useContentStore().addSubmissionComment(actor, slug, aid, username, body.text)

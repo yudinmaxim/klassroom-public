@@ -203,6 +203,15 @@ export const attachmentNameSchema = z
   .trim()
   .regex(/^[^\\/%?#]{1,80}$/, 'Некорректное имя файла')
 
+/** То же для URL-параметров: ZodError → 400, а не 500. */
+export function parseParam<S extends z.ZodTypeAny>(schema: S, value: unknown): z.infer<S> {
+  const result = schema.safeParse(value)
+  if (!result.success) {
+    httpError(400, result.error.issues[0]?.message ?? 'Некорректный параметр')
+  }
+  return result.data
+}
+
 /** Разобрать и провалидировать JSON-тело запроса. */
 export async function parseJson<S extends z.ZodTypeAny>(
   event: H3Event,

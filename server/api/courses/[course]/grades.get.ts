@@ -1,10 +1,10 @@
-import { requireUser, courseSlugSchema } from '../../../lib/validation'
+import { courseSlugSchema, parseParam, requireUser } from '../../../lib/validation'
 import type { GradebookRow } from '#shared/types'
 
 /** Журнал оценок курса: учителю — все ученики, ученику — только своя строка. */
 export default defineEventHandler(async (event) => {
   const actor = await requireUser(event)
-  const slug = courseSlugSchema.parse(getRouterParam(event, 'course'))
+  const slug = parseParam(courseSlugSchema, getRouterParam(event, 'course'))
   const book = await useContentStore().getGradebook(actor, slug)
 
   // псевдонимы для отображения имени над логином

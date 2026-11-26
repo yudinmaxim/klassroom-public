@@ -1,12 +1,12 @@
 import { filterKnownPermissions } from '../../../lib/permissions'
 import { requirePermission } from '../../../utils/can'
-import { parseJson, saveRoleBodySchema, roleNameParamSchema } from '../../../lib/validation'
+import { parseJson, parseParam, roleNameParamSchema, saveRoleBodySchema } from '../../../lib/validation'
 import { httpError } from '../../../lib/errors'
 
 /** Обновить роль (пермишен roles.manage). Роль admin системная — править нельзя. */
 export default defineEventHandler(async (event) => {
   await requirePermission(event, 'roles.manage')
-  const name = roleNameParamSchema.parse(getRouterParam(event, 'name'))
+  const name = parseParam(roleNameParamSchema, getRouterParam(event, 'name'))
   if (name === 'admin') httpError(400, 'Роль «admin» системная и не редактируется')
   const body = await parseJson(event, saveRoleBodySchema)
 

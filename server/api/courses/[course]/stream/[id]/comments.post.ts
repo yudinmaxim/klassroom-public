@@ -1,4 +1,4 @@
-import { requireUser, parseJson, commentBodySchema, courseSlugSchema } from '../../../../../lib/validation'
+import { commentBodySchema, courseSlugSchema, parseJson, parseParam, requireUser } from '../../../../../lib/validation'
 import { emitToCourse } from '../../../../../lib/events'
 
 /**
@@ -7,7 +7,7 @@ import { emitToCourse } from '../../../../../lib/events'
  */
 export default defineEventHandler(async (event) => {
   const actor = await requireUser(event)
-  const slug = courseSlugSchema.parse(getRouterParam(event, 'course'))
+  const slug = parseParam(courseSlugSchema, getRouterParam(event, 'course'))
   const pid = getRouterParam(event, 'id')
   if (!pid) throw createError({ statusCode: 400, message: 'postId обязателен' })
   const body = await parseJson(event, commentBodySchema)

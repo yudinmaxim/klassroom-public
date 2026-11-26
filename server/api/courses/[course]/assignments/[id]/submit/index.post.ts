@@ -1,11 +1,11 @@
-import { requireUser, courseSlugSchema, assignmentSlugSchema, parseJson, submitAssignmentBodySchema } from '../../../../../../lib/validation'
+import { assignmentSlugSchema, courseSlugSchema, parseJson, parseParam, requireUser, submitAssignmentBodySchema } from '../../../../../../lib/validation'
 import { emitToUsernames } from '../../../../../../lib/events'
 
 /** Ученик сдаёт/пересдаёт работу по выданному заданию. */
 export default defineEventHandler(async (event) => {
   const actor = await requireUser(event)
-  const slug = courseSlugSchema.parse(getRouterParam(event, 'course'))
-  const aid = assignmentSlugSchema.parse(getRouterParam(event, 'id'))
+  const slug = parseParam(courseSlugSchema, getRouterParam(event, 'course'))
+  const aid = parseParam(assignmentSlugSchema, getRouterParam(event, 'id'))
   const body = await parseJson(event, submitAssignmentBodySchema)
   const submission = await useContentStore().submitAssignment(actor, slug, aid, body.answer)
 

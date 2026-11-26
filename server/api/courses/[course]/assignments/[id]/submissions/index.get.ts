@@ -1,10 +1,10 @@
-import { requireUser, courseSlugSchema, assignmentSlugSchema } from '../../../../../../lib/validation'
+import { assignmentSlugSchema, courseSlugSchema, parseParam, requireUser } from '../../../../../../lib/validation'
 
 /** Сдачи по заданию — учителю (submissions.view.all/grade). Имена — псевдонимами. */
 export default defineEventHandler(async (event) => {
   const actor = await requireUser(event)
-  const slug = courseSlugSchema.parse(getRouterParam(event, 'course'))
-  const aid = assignmentSlugSchema.parse(getRouterParam(event, 'id'))
+  const slug = parseParam(courseSlugSchema, getRouterParam(event, 'course'))
+  const aid = parseParam(assignmentSlugSchema, getRouterParam(event, 'id'))
   const submissions = await useContentStore().listSubmissions(actor, slug, aid)
 
   const names: Record<string, string> = {}

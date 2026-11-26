@@ -1,4 +1,4 @@
-import { requireUser, courseSlugSchema, materialSlugSchema } from '../../../../../../lib/validation'
+import { courseSlugSchema, materialSlugSchema, parseParam, requireUser } from '../../../../../../lib/validation'
 import { httpError } from '../../../../../../lib/errors'
 
 /** Лимит размера одного вложения. */
@@ -7,8 +7,8 @@ const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024
 /** Приложить файл к материалу (materials.edit). multipart/form-data. */
 export default defineEventHandler(async (event) => {
   const actor = await requireUser(event)
-  const slug = courseSlugSchema.parse(getRouterParam(event, 'course'))
-  const materialSlug = materialSlugSchema.parse(getRouterParam(event, 'id'))
+  const slug = parseParam(courseSlugSchema, getRouterParam(event, 'course'))
+  const materialSlug = parseParam(materialSlugSchema, getRouterParam(event, 'id'))
 
   const parts = await readMultipartFormData(event)
   const filePart = parts?.find(p => p.filename && p.name === 'file')

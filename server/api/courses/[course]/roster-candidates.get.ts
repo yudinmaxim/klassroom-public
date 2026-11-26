@@ -1,4 +1,4 @@
-import { requireUser, courseSlugSchema } from '../../../lib/validation'
+import { courseSlugSchema, parseParam, requireUser } from '../../../lib/validation'
 import { httpError } from '../../../lib/errors'
 import { canOnCourse } from '../../../utils/can'
 
@@ -9,7 +9,7 @@ import { canOnCourse } from '../../../utils/can'
  */
 export default defineEventHandler(async (event) => {
   const actor = await requireUser(event)
-  const slug = courseSlugSchema.parse(getRouterParam(event, 'course'))
+  const slug = parseParam(courseSlugSchema, getRouterParam(event, 'course'))
 
   const course = await useContentStore().getCourse(actor, slug)
   if (!course) httpError(404, 'Курс не найден')

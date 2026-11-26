@@ -1,12 +1,12 @@
-import { requireUser, courseSlugSchema, materialSlugSchema, parseJson, updateMaterialBodySchema } from '../../../../../lib/validation'
+import { courseSlugSchema, materialSlugSchema, parseJson, parseParam, requireUser, updateMaterialBodySchema } from '../../../../../lib/validation'
 import { httpError } from '../../../../../lib/errors'
 import { emitToCourse } from '../../../../../lib/events'
 
 /** Обновить название и/или содержимое материала (materials.edit). */
 export default defineEventHandler(async (event) => {
   const actor = await requireUser(event)
-  const slug = courseSlugSchema.parse(getRouterParam(event, 'course'))
-  const materialSlug = materialSlugSchema.parse(getRouterParam(event, 'id'))
+  const slug = parseParam(courseSlugSchema, getRouterParam(event, 'course'))
+  const materialSlug = parseParam(materialSlugSchema, getRouterParam(event, 'id'))
   const body = await parseJson(event, updateMaterialBodySchema)
 
   if (body.title === undefined && body.content === undefined && body.groups === undefined && body.links === undefined) {

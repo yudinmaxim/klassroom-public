@@ -1,4 +1,4 @@
-import { requireUser, courseSlugSchema } from '../../../lib/validation'
+import { courseSlugSchema, parseParam, requireUser } from '../../../lib/validation'
 import { httpError } from '../../../lib/errors'
 
 /**
@@ -8,7 +8,7 @@ import { httpError } from '../../../lib/errors'
  */
 export default defineEventHandler(async (event) => {
   const actor = await requireUser(event)
-  const slug = courseSlugSchema.parse(getRouterParam(event, 'course'))
+  const slug = parseParam(courseSlugSchema, getRouterParam(event, 'course'))
   const q = getQuery(event)
   const to = typeof q.to === 'string' ? q.to : ''
   const entity = typeof q.e === 'string' ? q.e : ''

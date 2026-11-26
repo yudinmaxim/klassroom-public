@@ -1,4 +1,4 @@
-import { requireUser, courseSlugSchema, assignmentSlugSchema, usernameSchema } from '../../../../../../../lib/validation'
+import { assignmentSlugSchema, courseSlugSchema, parseParam, requireUser, usernameSchema } from '../../../../../../../lib/validation'
 import { httpError } from '../../../../../../../lib/errors'
 
 const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024
@@ -6,9 +6,9 @@ const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024
 /** Приложить файл к своей сдаче (только владелец-ученик, multipart «file»). */
 export default defineEventHandler(async (event) => {
   const actor = await requireUser(event)
-  const slug = courseSlugSchema.parse(getRouterParam(event, 'course'))
-  const aid = assignmentSlugSchema.parse(getRouterParam(event, 'id'))
-  const username = usernameSchema.parse(getRouterParam(event, 'username'))
+  const slug = parseParam(courseSlugSchema, getRouterParam(event, 'course'))
+  const aid = parseParam(assignmentSlugSchema, getRouterParam(event, 'id'))
+  const username = parseParam(usernameSchema, getRouterParam(event, 'username'))
 
   const parts = await readMultipartFormData(event)
   const filePart = parts?.find(p => p.filename && p.name === 'file')

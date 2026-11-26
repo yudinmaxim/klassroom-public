@@ -1,5 +1,5 @@
 import type { Gradebook, GradebookCell } from '#shared/types'
-import { requireUser, courseSlugSchema } from '../../lib/validation'
+import { parseParam, requireUser, courseSlugSchema } from '../../lib/validation'
 import { httpError } from '../../lib/errors'
 
 type Format = 'csv' | 'md'
@@ -10,7 +10,7 @@ export default defineEventHandler(async (event) => {
   const query = getQuery(event)
   const format = (query.format === 'md' ? 'md' : 'csv') as Format
   const course = query.course
-    ? courseSlugSchema.parse(query.course)
+    ? parseParam(courseSlugSchema, query.course)
     : undefined
 
   const sections = (await useContentStore().listGradebooks(actor))
