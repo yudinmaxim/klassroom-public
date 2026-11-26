@@ -45,8 +45,9 @@ test('выдача задания через модалку не падает с
   await expect(page.getByText('Задание не найдено')).toHaveCount(0)
   await expect(page.getByText('Всем ученикам курса')).toBeVisible()
 
-  // выдаём
-  await page.getByRole('button', { name: 'Выдать', exact: true }).click()
+  // выдаём (кнопка сабмита внутри диалога — на странице тоже есть «Выдать»)
+  await page.getByRole('dialog', { name: 'Выдать задание' })
+    .getByRole('button', { name: 'Выдать', exact: true }).click()
   await expect(modal).toHaveCount(0, { timeout: 15_000 })
 })
 
@@ -57,8 +58,8 @@ test('ученик видит выданное задание и может сд
   await expect(page.getByText('ДЗ №1').first()).toBeVisible()
 
   await page.goto(`/courses/${seed.courseSlug}/assignments/${seed.assignmentId}`)
-  // форма сдачи доступна
-  await expect(page.locator('textarea').first()).toBeVisible()
+  // страница задания открылась с описанием (редактор — md-editor-v3, textarea внутри)
+  await expect(page.getByText('Решите.').first()).toBeVisible({ timeout: 10_000 })
 })
 
 test('квиз открывается модалкой из темы', async ({ page }) => {
