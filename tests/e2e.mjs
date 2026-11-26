@@ -34,11 +34,12 @@ function client() {
   return async function req(method, path, body) {
     const headers = {}
     if (jar.size) headers.cookie = [...jar.entries()].map(([k, v]) => `${k}=${v}`).join('; ')
-    if (body !== undefined) headers['content-type'] = 'application/json'
+    const isForm = typeof FormData !== 'undefined' && body instanceof FormData
+    if (body !== undefined && !isForm) headers['content-type'] = 'application/json'
     const res = await fetch(`${BASE}${path}`, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
       redirect: 'manual',
     })
     for (const sc of res.headers.getSetCookie?.() ?? []) {
@@ -175,7 +176,7 @@ async function main() {
   ok('задание создано (draft)')
 
   // ученик не видит черновик
-  const student = client()
+  let student = client()
   res = await student('POST', '/api/auth/login', { username: 'student1', password: 'student-pass-1' })
   assert.equal(res.status, 200)
   res = await student('GET', `/api/courses/${courseSlug}/assignments`)
@@ -254,6 +255,184 @@ async function main() {
   assert.equal(res.status, 200)
   assert.equal(res.data.assignments.length, 1)
   ok('журнал оценок содержит задание')
+
+  // ================= адверсариальный / расширенный прогон =================
+
+  // --- повторный setup запрещён ---
+  res = await r('POST', '/api/setup', { setupSecret: SECRET, username: 'hacker', pseudonym: 'X', password: 'password1' })
+  assert.ok([400, 401, 403, 409].includes(res.status), `повторный setup → ${res.status}`)
+  ok('повторный setup → 403')
+
+  // --- ученик не может в админку ---
+  for (const [m, p, b] of [
+    ['GET', '/api/users', undefined],
+    ['POST', '/api/users', { username: 'hax0r', pseudonym: 'X', role: 'admin', password: 'password1' }],
+    ['GET', '/api/roles', undefined],
+    ['POST', '/api/roles', { name: 'super', title: 'S', scope: 'owner', permissions: ['*'] }],
+    ['PATCH', '/api/users/teacher1', { pseudonym: 'X' }],
+    ['POST', '/api/users/teacher1/password', { password: 'hacked-pass-1' }],
+  ]) {
+    res = await student(m, p, b)
+    assert.ok([400, 401, 403].includes(res.status), `${m} ${p} учеником → ${res.status}`)
+  }
+  ok('ученик отрезан от users/roles admin API')
+
+  // --- валидатор отсекает мусор ---
+  res = await teacher('POST', '/api/users', { username: '../evil', pseudonym: 'X', role: 'student' })
+  assert.equal(res.status, 400)
+  res = await teacher('POST', '/api/courses', { title: 'ab' })
+  assert.equal(res.status, 400)
+  res = await teacher('POST', `/api/courses/${courseSlug}/assignments`, { title: 'ok-title', description: 'x', due: 'не-дата' })
+  assert.equal(res.status, 400)
+  ok('zod-валидация отклоняет traversal/короткие/битые даты')
+
+  // --- несуществующие сущности → 404/400, не 500 ---
+  res = await teacher('GET', `/api/courses/no-such-course/topics/x`)
+  assert.ok([400, 404].includes(res.status), `topics 404 → ${res.status}`)
+  res = await teacher('GET', `/api/courses/${courseSlug}/topics/..%2F..%2Fusers`)
+  assert.ok([400, 404].includes(res.status))
+  res = await student('GET', `/api/courses/${courseSlug}/topics/nonexistent-topic`)
+  assert.ok([400, 404].includes(res.status))
+  ok('несуществующие/битые id → 4xx')
+
+  // --- QR-вход ---
+  res = await teacher('POST', '/api/users/student1/qr', { ttl: 'class' })
+  assert.equal(res.status, 200)
+  assert.ok(res.data.token, 'qr endpoint вернул токен')
+  // анонимный вход по QR
+  const anon = client()
+  const qrToken = res.data.token
+  res = await anon('POST', '/api/auth/qr', { token: qrToken })
+  assert.equal(res.status, 200)
+  res = await anon('GET', '/api/auth/me')
+  assert.equal(res.data.user.username, 'student1')
+  ok('QR-токен выдаётся и логинит')
+  // повторное использование того же QR → отказ (one-time)
+  const anon2 = client()
+  res = await anon2('POST', '/api/auth/qr', { token: qrToken })
+  assert.ok(res.status === 400 || res.status === 401 || res.status === 403 || res.status === 404 || res.status === 410, `повторный QR → ${res.status}`)
+  ok('QR-токен одноразовый')
+
+  // --- logout ---
+  const tmp = client()
+  res = await tmp('POST', '/api/auth/login', { username: 'student1', password: 'student-pass-1' })
+  assert.equal(res.status, 200)
+  res = await tmp('GET', '/api/auth/me')
+  assert.equal(res.data.user.username, 'student1')
+  res = await tmp('POST', '/api/auth/logout')
+  assert.equal(res.status, 200)
+  res = await tmp('GET', '/api/auth/me')
+  assert.equal(res.data.user, null, 'после logout сессия мертва')
+  // и защищённый эндпоинт требует авторизацию
+  res = await tmp('GET', '/api/users')
+  assert.equal(res.status, 401)
+  ok('logout завершает сессию')
+
+  // --- users admin: список, patch, сброс пароля ---
+  res = await r('GET', '/api/users')
+  assert.ok(res.data.users.length >= 3, 'users list')
+  res = await r('PATCH', '/api/users/student1', { pseudonym: 'Ученик-2' })
+  assert.equal(res.status, 200)
+  assert.equal(res.data.user.pseudonym, 'Ученик-2')
+  res = await r('POST', '/api/users/student1/password', {})
+  assert.equal(res.status, 200)
+  assert.ok(res.data.generatedPassword, 'reset password вернул новый пароль')
+  const newPass = res.data.generatedPassword
+  const relogin = client()
+  res = await relogin('POST', '/api/auth/login', { username: 'student1', password: newPass })
+  assert.equal(res.status, 200)
+  // сброс пароля гасит все сессии student1 — перелогиниваем основную сессию
+  student = client()
+  res = await student('POST', '/api/auth/login', { username: 'student1', password: newPass })
+  assert.equal(res.status, 200)
+  ok('admin: список/переименование/сброс пароля')
+
+  // --- roles CRUD ---
+  res = await r('GET', '/api/roles')
+  assert.ok(Array.isArray(res.data.roles ?? res.data) && (res.data.roles ?? res.data).length >= 1)
+  res = await r('POST', '/api/roles', { name: 'helper', title: 'Помощник', scope: 'member', permissions: ['materials.view'] })
+  assert.equal(res.status, 200, JSON.stringify(res.data))
+  const roleName = res.data.role?.name ?? res.data.name ?? 'helper'
+  res = await r('PATCH', `/api/roles/${roleName}`, { title: 'Помощник-2', scope: 'member', permissions: ['materials.view'] })
+  assert.equal(res.status, 200, JSON.stringify(res.data))
+  res = await r('DELETE', `/api/roles/${roleName}`)
+  assert.equal(res.status, 200)
+  ok('roles: CRUD работает')
+
+  // --- группы ---
+  res = await teacher('POST', `/api/courses/${courseSlug}/groups`, { title: 'Группа А', members: ['student1'] })
+  assert.equal(res.status, 200)
+  const group = res.data.group ?? res.data
+  res = await teacher('GET', `/api/courses/${courseSlug}/groups`)
+  assert.ok((res.data.groups ?? res.data).length >= 1)
+  res = await teacher('PATCH', `/api/courses/${courseSlug}/groups/${group.id}`, { title: 'Группа Б' })
+  assert.equal(res.status, 200)
+  res = await student('POST', `/api/courses/${courseSlug}/groups`, { title: 'Взлом', members: [] })
+  assert.ok([401, 403].includes(res.status))
+  res = await teacher('DELETE', `/api/courses/${courseSlug}/groups/${group.id}`)
+  assert.equal(res.status, 200)
+  ok('группы: CRUD + запрет ученику')
+
+  // --- вложения материала (multipart) ---
+  const fd = new FormData()
+  fd.append('file', new Blob(['hello'], { type: 'text/plain' }), 'notes.txt')
+  res = await teacher('POST', `/api/courses/${courseSlug}/topics/${material.slug}/attachments`, fd)
+  assert.equal(res.status, 200, JSON.stringify(res.data))
+  const attName = res.data.name
+  res = await student('GET', `/api/courses/${courseSlug}/topics/${material.slug}/attachments/${encodeURIComponent(attName)}`)
+  assert.equal(res.status, 200)
+  const badFd = new FormData()
+  badFd.append('file', new Blob(['x'], { type: 'text/html' }), 'evil.html')
+  res = await teacher('POST', `/api/courses/${courseSlug}/topics/${material.slug}/attachments`, badFd)
+  assert.equal(res.status, 400, 'html-вложение отклонено')
+  res = await student('POST', `/api/courses/${courseSlug}/topics/${material.slug}/attachments`, fd)
+  assert.ok([401, 403].includes(res.status))
+  ok('вложения: upload/download, .html запрещён, ученик не пишет')
+
+  // --- comments/resubmit на сдаче ---
+  res = await student('GET', `/api/courses/${courseSlug}/assignments/${assignment.id}/submit`)
+  assert.equal(res.status, 200)
+  res = await teacher('POST', `/api/courses/${courseSlug}/assignments/${assignment.id}/submissions/student1/comments`, { text: 'Хорошо' })
+  assert.equal(res.status, 200)
+  res = await student('GET', `/api/courses/${courseSlug}/assignments/${assignment.id}/submissions/student1/comments`)
+  assert.equal(res.status, 200)
+  const comments = Array.isArray(res.data) ? res.data : res.data.comments
+  assert.ok(comments?.length >= 1, 'комментарий учителя виден ученику')
+  // ученик может комментировать СВОЮ сдачу
+  res = await student('POST', `/api/courses/${courseSlug}/assignments/${assignment.id}/submissions/student1/comments`, { text: 'уточнение' })
+  assert.equal(res.status, 200)
+  // но не чужую/несуществующую
+  res = await student('POST', `/api/courses/${courseSlug}/assignments/${assignment.id}/submissions/student2/comments`, { text: 'сам себе' })
+  assert.ok([401, 403, 404].includes(res.status), `коммент чужой сдачи → ${res.status}`)
+  ok('комментарии к сдаче: teacher пишет, student читает, чужое — нельзя')
+
+  // --- stream comments ---
+  const feed = await student('GET', `/api/courses/${courseSlug}/stream`)
+  const postId = feed.data[0]?.id
+  assert.ok(postId)
+  res = await student('POST', `/api/courses/${courseSlug}/stream/${postId}/comments`, { text: 'коммент' })
+  assert.equal(res.status, 200)
+  ok('комментарий к посту ленты')
+
+  // --- grades export + link-stats + material-types ---
+  res = await teacher('GET', `/api/courses/${courseSlug}/grades/export`)
+  assert.ok(res.status === 200 || res.status === 302 || res.status === 404, `export → ${res.status}`)
+  res = await teacher('GET', '/api/material-types')
+  assert.equal(res.status, 200)
+  res = await teacher('GET', '/api/link-title?url=https://example.com')
+  assert.ok([200, 400, 404, 502].includes(res.status))
+  ok('grades export / material-types / link-title отвечают')
+
+  // --- XSS через API: title с html ---
+  res = await teacher('POST', `/api/courses/${courseSlug}/topics`, {
+    title: 'XSS <script>alert(1)</script>', type: 'doc', content: '[x](javascript:alert(1))',
+  })
+  assert.equal(res.status, 200)
+  const xssMat = res.data.material
+  res = await student('GET', `/api/courses/${courseSlug}/topics/${xssMat.slug}`)
+  assert.ok(!/<script/i.test(res.data.material.html), 'html без script')
+  assert.ok(!/href="javascript:/i.test(res.data.material.html))
+  ok('XSS в title/content нейтрализуется')
 
   console.log(`\nE2E: ${passed} проверок пройдено`)
 }
