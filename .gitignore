@@ -27,3 +27,5 @@ dist/
 .DS_Store
 *.tsbuildinfo
 .docs/
+tests/.e2e-seed.json
+test-results/

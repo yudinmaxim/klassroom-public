@@ -1,0 +1,281 @@
+#!/usr/bin/env node
+/**
+ * E2E-смоук: поднимает собранное приложение (.output/server/index.mjs)
+ * на временных данных и прогоняет реальный HTTP-сценарий:
+ * setup → логин → курс → тема → задание → выдача → сдача → оценка.
+ *
+ * Требует `npm run build` перед запуском (или npm run test:e2e).
+ * Ничего не пишет в репозиторий: все данные — в mkdtemp-каталоге.
+ */
+import { spawn } from 'node:child_process'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join, resolve, dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import assert from 'node:assert/strict'
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const PORT = 4899
+const BASE = `http://127.0.0.1:${PORT}`
+const SECRET = 'e2e-setup-secret'
+
+let workdir = ''
+let server = null
+let passed = 0
+
+function ok(name) {
+  passed++
+  console.log(`  ✔ ${name}`)
+}
+
+/** Клиент с cookie-джаром. */
+function client() {
+  const jar = new Map()
+  return async function req(method, path, body) {
+    const headers = {}
+    if (jar.size) headers.cookie = [...jar.entries()].map(([k, v]) => `${k}=${v}`).join('; ')
+    if (body !== undefined) headers['content-type'] = 'application/json'
+    const res = await fetch(`${BASE}${path}`, {
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+      redirect: 'manual',
+    })
+    for (const sc of res.headers.getSetCookie?.() ?? []) {
+      const [pair] = sc.split(';')
+      const idx = pair.indexOf('=')
+      const name = pair.slice(0, idx).trim()
+      const value = pair.slice(idx + 1).trim()
+      if (/max-age=0|expires=thu, 01 jan 1970/i.test(sc)) jar.delete(name)
+      else jar.set(name, value)
+    }
+    const text = await res.text()
+    let data
+    try { data = JSON.parse(text) } catch { data = text }
+    return { status: res.status, data, headers: res.headers }
+  }
+}
+
+async function waitReady(timeoutMs = 30000) {
+  const start = Date.now()
+  while (Date.now() - start < timeoutMs) {
+    try {
+      const res = await fetch(`${BASE}/api/setup`)
+      if (res.status === 200) return
+    } catch { /* ещё не поднялся */ }
+    await new Promise(r => setTimeout(r, 300))
+  }
+  throw new Error('Сервер не поднялся за ' + timeoutMs + 'ms')
+}
+
+async function main() {
+  workdir = await mkdtemp(join(tmpdir(), 'klassroom-e2e-'))
+  for (const d of ['content', 'users', 'roles', 'qr-tokens']) {
+    await import('node:fs/promises').then(fs => fs.mkdir(join(workdir, d), { recursive: true }))
+  }
+
+  server = spawn(process.execPath, [join(root, '.output/server/index.mjs')], {
+    cwd: workdir,
+    env: {
+      ...process.env,
+      NITRO_PORT: String(PORT),
+      NITRO_HOST: '127.0.0.1',
+      NUXT_SETUP_SECRET: SECRET,
+      NUXT_CONTENT_DIR: join(workdir, 'content'),
+      NUXT_USERS_DIR: join(workdir, 'users'),
+      NUXT_ROLES_DIR: join(workdir, 'roles'),
+      NUXT_QR_TOKENS_DIR: join(workdir, 'qr-tokens'),
+      NODE_ENV: 'production',
+    },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  })
+  server.stderr.on('data', d => process.stderr.write(`[srv] ${d}`))
+
+  await waitReady()
+  ok('сервер поднялся, /api/setup отвечает')
+
+  // --- первичная настройка ---
+  let r = client()
+  let res = await r('GET', '/api/setup')
+  assert.equal(res.status, 200)
+  assert.equal(res.data.available, true)
+  assert.equal(res.data.configured, true)
+  ok('setup доступен и требует секрет')
+
+  res = await r('POST', '/api/setup', {
+    setupSecret: 'wrong', username: 'admin', pseudonym: 'Админ', password: 'admin-pass-1',
+  })
+  assert.equal(res.status, 403)
+  ok('неверный секрет setup → 403')
+
+  res = await r('POST', '/api/setup', {
+    setupSecret: SECRET, username: 'admin', pseudonym: 'Админ', password: 'admin-pass-1',
+  })
+  assert.equal(res.status, 200)
+  assert.equal(res.data.user.username, 'admin')
+  ok('setup создаёт админа и сессию')
+
+  res = await r('GET', '/api/auth/me')
+  assert.equal(res.data.user.username, 'admin')
+  ok('сессия работает (/api/auth/me)')
+
+  // setup закрыт навсегда
+  res = await r('GET', '/api/setup')
+  assert.equal(res.data.available, false)
+  ok('после создания админа setup закрыт')
+
+  // --- пользователи ---
+  res = await r('POST', '/api/users', { username: 'teacher1', pseudonym: 'Учитель', role: 'teacher', password: 'teacher-pass-1' })
+  assert.equal(res.status, 200)
+  res = await r('POST', '/api/users', { username: 'student1', pseudonym: 'Ученик', role: 'student', password: 'student-pass-1' })
+  assert.equal(res.status, 200)
+  ok('созданы учитель и ученик')
+
+  // --- логин учителя ---
+  const teacher = client()
+  res = await teacher('POST', '/api/auth/login', { username: 'teacher1', password: 'teacher-pass-1' })
+  assert.equal(res.status, 200)
+  res = await teacher('POST', '/api/auth/login', { username: 'teacher1', password: 'bad-password' })
+  // rate-limit не сработает на 1 попытке, но 401 должен быть
+  assert.equal(res.status, 401)
+  ok('логин учителя + отказ по неверному паролю')
+
+  // --- курс ---
+  res = await teacher('POST', '/api/courses', { title: 'Алгебра', slug: 'algebra' })
+  assert.equal(res.status, 200)
+  const courseSlug = res.data.course.slug
+  assert.equal(courseSlug, 'algebra')
+  ok('курс создан')
+
+  res = await teacher('POST', `/api/courses/${courseSlug}/roster`, { username: 'student1', action: 'add' })
+  assert.equal(res.status, 200)
+  ok('ученик зачислен в курс')
+
+  // --- тема (материал) ---
+  res = await teacher('POST', `/api/courses/${courseSlug}/topics`, {
+    title: 'Тема: уравнения', type: 'doc', content: '## Уравнения\n\nТекст темы.',
+  })
+  assert.equal(res.status, 200)
+  const material = res.data.material
+  assert.ok(material.slug)
+  ok('тема создана')
+
+  res = await teacher('GET', `/api/courses/${courseSlug}/topics/${material.slug}`)
+  assert.equal(res.status, 200)
+  assert.ok(res.data.material.html.includes('Уравнения'))
+  ok('тема отдаётся с html')
+
+  // --- задание: полный цикл ---
+  res = await teacher('POST', `/api/courses/${courseSlug}/assignments`, {
+    title: 'ДЗ №1', type: 'general', description: '# Задание\n\nРешите уравнение.', due: '2026-12-01', maxPoints: 10,
+  })
+  assert.equal(res.status, 200)
+  const assignment = res.data.assignment
+  assert.equal(assignment.status, 'draft')
+  ok('задание создано (draft)')
+
+  // ученик не видит черновик
+  const student = client()
+  res = await student('POST', '/api/auth/login', { username: 'student1', password: 'student-pass-1' })
+  assert.equal(res.status, 200)
+  res = await student('GET', `/api/courses/${courseSlug}/assignments`)
+  assert.equal(res.data.assignments.length, 0)
+  ok('ученик не видит черновик')
+
+  // выдача — тот самый путь, где был баг с модалкой
+  res = await teacher('PATCH', `/api/courses/${courseSlug}/assignments/${assignment.id}`, {
+    status: 'published', type: 'general', audience: [], groups: ['public'],
+  })
+  assert.equal(res.status, 200)
+  assert.equal(res.data.assignment.status, 'published')
+  ok('задание выдано (PATCH status=published)')
+
+  res = await student('GET', `/api/courses/${courseSlug}/assignments`)
+  assert.equal(res.data.assignments.length, 1)
+  res = await student('GET', `/api/courses/${courseSlug}/assignments/${assignment.id}`)
+  assert.equal(res.status, 200)
+  ok('ученик видит выданное задание по id')
+
+  // сдача
+  res = await student('POST', `/api/courses/${courseSlug}/assignments/${assignment.id}/submit`, {
+    answer: '# Решение\n\nx = 5',
+  })
+  assert.equal(res.status, 200)
+  assert.equal(res.data.submission.status, 'submitted')
+  ok('ученик сдал задание')
+
+  // оценка учителем
+  res = await teacher('POST', `/api/courses/${courseSlug}/assignments/${assignment.id}/grade/student1`, {
+    grade: 9, feedback: 'Отлично',
+  })
+  assert.equal(res.status, 200)
+  assert.equal(res.data.submission.status, 'returned')
+  assert.equal(res.data.submission.grade, 9)
+  ok('учитель поставил оценку')
+
+  res = await student('GET', `/api/courses/${courseSlug}/assignments/${assignment.id}/submit`)
+  assert.equal(res.data.submission.grade, 9)
+  ok('ученик видит свою оценку')
+
+  // --- квиз в теме ---
+  res = await teacher('POST', `/api/courses/${courseSlug}/topics/${material.slug}/quizzes`, {
+    title: 'Проверка', questions: [{
+      id: 'q1', type: 'single', prompt: '2+2?', points: 1,
+      options: [{ id: 'a', text: '3' }, { id: 'b', text: '4' }], correct: 'b',
+    }],
+  })
+  assert.equal(res.status, 200)
+  const quiz = res.data.quiz
+  ok('квиз создан')
+
+  res = await student('POST', `/api/courses/${courseSlug}/topics/${material.slug}/quizzes/${quiz.id}/attempts`, {
+    answers: { q1: 'b' },
+  })
+  assert.equal(res.status, 200)
+  assert.equal(res.data.attempt.score, 1)
+  ok('ученик прошёл квиз, авто-оценка работает')
+
+  // --- лента ---
+  res = await teacher('POST', `/api/courses/${courseSlug}/stream`, { text: 'Первый пост' })
+  assert.equal(res.status, 200)
+  res = await student('GET', `/api/courses/${courseSlug}/stream`)
+  assert.ok(Array.isArray(res.data) && res.data.length >= 1)
+  ok('лента: пост виден ученику')
+
+  // --- HTML-страницы (SSR smoke) ---
+  for (const path of ['/', '/login', `/courses/${courseSlug}`, `/courses/${courseSlug}/topics/${material.slug}`, `/courses/${courseSlug}/assignments`, `/courses/${courseSlug}/assignments/${assignment.id}`]) {
+    res = await teacher('GET', path)
+    assert.equal(res.status, 200, `GET ${path} → ${res.status}`)
+  }
+  ok('SSR-страницы курса отдают 200')
+
+  // --- журнал оценок ---
+  res = await teacher('GET', `/api/courses/${courseSlug}/grades`)
+  assert.equal(res.status, 200)
+  assert.equal(res.data.assignments.length, 1)
+  ok('журнал оценок содержит задание')
+
+  console.log(`\nE2E: ${passed} проверок пройдено`)
+}
+
+main()
+  .catch((e) => {
+    console.error('\nE2E FAILED:', e)
+    process.exitCode = 1
+  })
+  .finally(async () => {
+    if (server) {
+      server.kill('SIGTERM')
+      await new Promise(r => server.once('exit', r))
+    }
+    if (workdir) {
+      // git-журнал может дозаписывать при shutdown — retry
+      for (let i = 0; i < 5; i++) {
+        try {
+          await rm(workdir, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 })
+          break
+        } catch { await new Promise(r => setTimeout(r, 300)) }
+      }
+    }
+    setTimeout(() => process.exit(process.exitCode ?? 0), 300)
+  })
