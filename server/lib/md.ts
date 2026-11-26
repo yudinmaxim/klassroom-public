@@ -56,6 +56,8 @@ const SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
     'figure', 'figcaption',
   ],
   allowedAttributes: {
+    // id у заголовков — якоря оглавления (TOC); генерируются slugger'ом, не из ввода
+    h1: ['id'], h2: ['id'], h3: ['id'], h4: ['id'], h5: ['id'], h6: ['id'],
     a: ['href', 'title', 'target', 'rel'],
     img: ['src', 'alt', 'title', 'width', 'height'],
     code: ['class'],

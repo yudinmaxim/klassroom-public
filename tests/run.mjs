@@ -15,3 +15,5 @@ const jiti = createJiti(import.meta.url, {
 // node:test регистрирует и запускает тесты при импорте
 await jiti.import(resolve(root, 'tests/groups.test.ts'))
 await jiti.import(resolve(root, 'tests/quizzes.test.ts'))
+await jiti.import(resolve(root, 'tests/lib.test.ts'))
+await jiti.import(resolve(root, 'tests/content-store.test.ts'))
