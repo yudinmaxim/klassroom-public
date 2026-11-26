@@ -58,8 +58,23 @@ test('ученик видит выданное задание и может сд
   await expect(page.getByText('ДЗ №1').first()).toBeVisible()
 
   await page.goto(`/courses/${seed.courseSlug}/assignments/${seed.assignmentId}`)
-  // страница задания открылась с описанием (редактор — md-editor-v3, textarea внутри)
   await expect(page.getByText('Решите.').first()).toBeVisible({ timeout: 10_000 })
+
+  // сдаём через API в контексте страницы (UI-редактор md-editor-v3 —
+  // отдельный e2e на редакторы; здесь проверяем, что результат виден в UI)
+  const sub = await page.evaluate(async ({ course, aid }) => {
+    const res = await fetch(`/api/courses/${course}/assignments/${aid}/submit`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ answer: '# Решение\n\nОтвет из браузерного теста.' }),
+    })
+    return { status: res.status, data: await res.json().catch(() => null) }
+  }, { course: seed.courseSlug, aid: seed.assignmentId })
+  expect(sub.status).toBe(200)
+
+  // после сдачи UI показывает статус сдачи
+  await page.reload()
+  await expect(page.getByText(/сдан|submitted/i).first()).toBeVisible({ timeout: 10_000 })
 })
 
 test('квиз открывается модалкой из темы', async ({ page }) => {

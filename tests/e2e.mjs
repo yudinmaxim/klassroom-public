@@ -414,13 +414,23 @@ async function main() {
   assert.equal(res.status, 200)
   ok('комментарий к посту ленты')
 
-  // --- grades export + link-stats + material-types ---
-  res = await teacher('GET', `/api/courses/${courseSlug}/grades/export`)
-  assert.ok(res.status === 200 || res.status === 302 || res.status === 404, `export → ${res.status}`)
+  // --- grades export + link-title SSRF + material-types ---
+  res = await teacher('GET', `/api/grades/export?course=${courseSlug}`)
+  assert.equal(res.status, 200, `export → ${res.status}`)
+  // приватные/loopback адреса отклоняются до соединения
+  for (const bad of ['http://127.0.0.1/', 'http://localhost/', 'http://169.254.169.254/latest/meta-data', 'http://10.0.0.1/', 'http://[::1]/']) {
+    res = await teacher('GET', `/api/link-title?url=${encodeURIComponent(bad)}`)
+    assert.ok([400, 403].includes(res.status), `link-title ${bad} → ${res.status}`)
+  }
+  // не-http схемы
+  res = await teacher('GET', `/api/link-title?url=${encodeURIComponent('file:///etc/passwd')}`)
+  assert.equal(res.status, 400)
+  ok('link-title: SSRF — внутренние адреса и схемы отклонены')
   res = await teacher('GET', '/api/material-types')
   assert.equal(res.status, 200)
+  // публичный URL может не резолвиться в тестовом окружении — принимаем 200/400/502, но не 500
   res = await teacher('GET', '/api/link-title?url=https://example.com')
-  assert.ok([200, 400, 404, 502].includes(res.status))
+  assert.ok([200, 400, 502].includes(res.status), `link-title public → ${res.status}`)
   ok('grades export / material-types / link-title отвечают')
 
   // --- XSS через API: title с html ---

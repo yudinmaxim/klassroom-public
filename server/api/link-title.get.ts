@@ -1,9 +1,11 @@
 import { requireUser } from '../lib/validation'
 import { httpError } from '../lib/errors'
 import { normalizeExternalUrl, isHttpUrl } from '#shared/url'
+import { assertPublicHttpUrl } from '../lib/ssrf'
 
 const MAX_BYTES = 300_000
 const TIMEOUT_MS = 8_000
+const MAX_REDIRECTS = 5
 
 function decodeEntities(s: string): string {
   return s
@@ -44,29 +46,58 @@ async function readCapped(res: Response): Promise<string> {
 
 /**
  * Подсказка названия для внешней ссылки: скачиваем страницу и вытаскиваем
- * og:title/<title>. Только для авторизованных; http(s), таймаут и лимит
- * размера — чтобы не повесить запрос и не тянуть мегабайты.
+ * og:title/<title>. Только для авторизованных.
+ *
+ * SSRF: каждый URL (включая каждый хоп редиректа) проходит
+ * assertPublicHttpUrl — приватные/loopback/metadata-адреса отклоняются
+ * ещё до соединения; редиректы идут вручную (redirect: 'manual'),
+ * чтобы проверять Location, а не доверять fetch'у.
  */
 export default defineEventHandler(async (event) => {
   await requireUser(event)
   const q = getQuery(event)
-  const url = normalizeExternalUrl(typeof q.url === 'string' ? q.url : '')
-  if (!isHttpUrl(url) || url.length > 2000) {
+  const raw = normalizeExternalUrl(typeof q.url === 'string' ? q.url : '')
+  if (!isHttpUrl(raw) || raw.length > 2000) {
     httpError(400, 'Некорректная ссылка')
   }
 
-  let res: Response
-  try {
-    res = await fetch(url, {
-      redirect: 'follow',
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-      headers: {
-        'user-agent': 'klassroom-link-preview/1.0',
-        accept: 'text/html,application/xhtml+xml',
-      },
-    })
-  } catch {
-    httpError(502, 'Не удалось загрузить страницу')
+  let url = raw
+  let res: Response | null = null
+  const deadline = Date.now() + TIMEOUT_MS * (MAX_REDIRECTS + 1)
+
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+    // каждый хоп: схема + публичность адреса (IP-литерал и DNS)
+    await assertPublicHttpUrl(url)
+    const remaining = deadline - Date.now()
+    if (remaining <= 0) httpError(502, 'Превышено время загрузки')
+
+    try {
+      res = await fetch(url, {
+        redirect: 'manual',
+        signal: AbortSignal.timeout(Math.min(TIMEOUT_MS, remaining)),
+        headers: {
+          'user-agent': 'klassroom-link-preview/1.0',
+          accept: 'text/html,application/xhtml+xml',
+        },
+      })
+    } catch {
+      httpError(502, 'Не удалось загрузить страницу')
+    }
+
+    if (res.status >= 300 && res.status < 400) {
+      const loc = res.headers.get('location')
+      await res.body?.cancel().catch(() => {})
+      if (!loc) httpError(502, 'Страница недоступна')
+      // Location может быть относительным — резолвим от текущего URL
+      url = new URL(loc, url).toString()
+      if (url.length > 2000) httpError(400, 'Слишком длинная ссылка')
+      continue
+    }
+    break
+  }
+
+  if (!res || (res.status >= 300 && res.status < 400)) {
+    httpError(502, 'Слишком много редиректов')
   }
   const type = res.headers.get('content-type') ?? ''
   if (!res.ok || !type.includes('text/html')) {
