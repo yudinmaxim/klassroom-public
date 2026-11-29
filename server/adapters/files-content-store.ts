@@ -1,4 +1,4 @@
-import type { AssignmentSummary, CourseGroup, ExternalLink, LinkStat, RoleDef, Course, CourseSummary, Gradebook, GradebookSection, GradingScale, Material, MaterialSummary, Quiz, QuizAnswersFile, QuizAttempt, QuizSummary, StreamFeedPost, StreamPost, Submission, SubmissionComment, SubmissionVersion, UserPublic } from '#shared/types'
+import type { AssignmentSummary, AttendanceEntry, AttendanceMark, CourseGroup, ExternalLink, LinkStat, RoleDef, Course, CourseSummary, Gradebook, GradebookSection, GradingScale, Material, MaterialSummary, Quiz, QuizAnswersFile, QuizAttempt, QuizSummary, StreamFeedPost, StreamPost, Submission, SubmissionComment, SubmissionVersion, UserPublic } from '#shared/types'
 import { PUBLIC_GROUP } from '#shared/types'
 import { renderDocMarkdown } from '../lib/md'
 import { readdir, rename, rm, stat, type Dirent } from 'node:fs/promises'
@@ -170,6 +170,76 @@ async function listGroupFiles(baseDir: string, courseSlug: string): Promise<Grou
 }
 function toCourseGroup(g: GroupFile): CourseGroup {
   return { id: g.id, title: g.title, members: g.members, createdAt: g.createdAt }
+}
+
+// --- журнал посещаемости: courses/<slug>/attendance/<id>.yml ---
+
+interface AttendanceFile {
+  id: string
+  /** Дата занятия ГГГГ-ММ-ДД. */
+  date: string
+  title?: string
+  comment?: string
+  /** username → отметка; отсутствие ключа = не отмечен. */
+  marks?: Record<string, AttendanceMark>
+  author: string
+  createdAt: string
+  updatedAt: string
+}
+
+/** Чтение журнала: courses.attendance.view в пределах области роли. */
+function canViewAttendance(actor: UserPublic, role: RoleDef, course: CourseFile, roster: string[]): boolean {
+  if (role.name === 'admin') return true
+  if (!role.permissions.includes('courses.attendance.view')) return false
+  if (role.scope === 'owner') return course.teacher === actor.username
+  if (role.scope === 'member') return roster.includes(actor.username)
+  return false
+}
+
+/** Ведение журнала: courses.attendance.manage — только владелец курса или admin. */
+function canManageAttendance(actor: UserPublic, role: RoleDef, course: CourseFile): boolean {
+  if (role.name === 'admin') return true
+  if (!role.permissions.includes('courses.attendance.manage')) return false
+  if (role.scope === 'owner') return course.teacher === actor.username
+  return false
+}
+
+function attendanceRoot(baseDir: string, courseSlug: string): string {
+  return resolveDataPath(courseDir(baseDir, courseSlug), 'attendance')
+}
+function attendanceFilePath(baseDir: string, courseSlug: string, id: string): string {
+  return resolveDataPath(attendanceRoot(baseDir, courseSlug), `${id}.yml`)
+}
+async function readAttendanceFile(baseDir: string, courseSlug: string, id: string): Promise<AttendanceFile | null> {
+  return readYaml<AttendanceFile>(attendanceFilePath(baseDir, courseSlug, id))
+}
+async function listAttendanceFiles(baseDir: string, courseSlug: string): Promise<AttendanceFile[]> {
+  let files: string[]
+  try {
+    files = (await readdir(attendanceRoot(baseDir, courseSlug))).filter(f => f.endsWith('.yml'))
+  } catch {
+    return []
+  }
+  const out: AttendanceFile[] = []
+  for (const f of files) {
+    const e = await readYaml<AttendanceFile>(resolveDataPath(attendanceRoot(baseDir, courseSlug), f))
+    if (e?.id) out.push(e)
+  }
+  // новые даты первыми; при равной дате — поздно созданные первыми
+  return out.sort((a, b) =>
+    b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt))
+}
+function toAttendanceEntry(f: AttendanceFile): AttendanceEntry {
+  return {
+    id: f.id,
+    date: f.date,
+    ...(f.title ? { title: f.title } : {}),
+    ...(f.comment ? { comment: f.comment } : {}),
+    marks: f.marks ?? {},
+    author: f.author,
+    createdAt: f.createdAt,
+    updatedAt: f.updatedAt,
+  }
 }
 
 export function createFilesContentStore(baseDir: string, journal: GitJournal, roles: RoleStore): ContentStore {
@@ -1359,6 +1429,91 @@ export function createFilesContentStore(baseDir: string, journal: GitJournal, ro
 
       await atomicDelete(groupFilePath(baseDir, norm, groupId))
       journal.record(actor.pseudonym, `удалил группу «${g.title}» из ${norm}`)
+    },
+
+    // --- журнал посещаемости ---
+
+    async listAttendance(actor, courseSlug) {
+      const norm = normalizeSlug(courseSlug)
+      const course = await readCourse(baseDir, norm)
+      if (!course) httpError(404, 'Курс не найден')
+      const roster = await readRoster(baseDir, norm)
+      const role = await roleOf(actor)
+      if (!canSee(actor, role, course, roster)) httpError(404, 'Курс не найден')
+      if (!canViewAttendance(actor, role, course, roster)) {
+        httpError(403, 'Нет доступа к журналу посещаемости')
+      }
+      return (await listAttendanceFiles(baseDir, norm)).map(toAttendanceEntry)
+    },
+
+    async createAttendance(actor, courseSlug, input) {
+      const norm = normalizeSlug(courseSlug)
+      const course = await readCourse(baseDir, norm)
+      if (!course) httpError(404, 'Курс не найден')
+      if (!canManageAttendance(actor, await roleOf(actor), course)) {
+        httpError(403, 'Недостаточно прав')
+      }
+      const now = new Date().toISOString()
+      const entry: AttendanceFile = {
+        id: newEntityId(),
+        date: input.date,
+        ...(input.title ? { title: input.title } : {}),
+        ...(input.comment ? { comment: input.comment } : {}),
+        marks: {},
+        author: actor.username,
+        createdAt: now,
+        updatedAt: now,
+      }
+      await ensureDir(attendanceRoot(baseDir, norm))
+      await writeYaml(attendanceFilePath(baseDir, norm, entry.id), entry)
+      journal.record(actor.pseudonym, `добавил запись журнала ${entry.date} в ${norm}`)
+      return toAttendanceEntry(entry)
+    },
+
+    async updateAttendance(actor, courseSlug, entryId, patch) {
+      const norm = normalizeSlug(courseSlug)
+      const course = await readCourse(baseDir, norm)
+      if (!course) httpError(404, 'Курс не найден')
+      if (!canManageAttendance(actor, await roleOf(actor), course)) {
+        httpError(403, 'Недостаточно прав')
+      }
+      const f = await readAttendanceFile(baseDir, norm, entryId)
+      if (!f) httpError(404, 'Запись журнала не найдена')
+
+      if (patch.date !== undefined) f.date = patch.date
+      if (patch.title !== undefined) {
+        const t = patch.title?.trim()
+        if (t) f.title = t
+        else delete f.title
+      }
+      if (patch.comment !== undefined) {
+        const c = patch.comment?.trim()
+        if (c) f.comment = c
+        else delete f.comment
+      }
+      if (patch.marks !== undefined) {
+        const roster = await readRoster(baseDir, norm)
+        const unknown = Object.keys(patch.marks).filter(u => !roster.includes(u))
+        if (unknown.length) httpError(400, `Не в составе курса: ${unknown.join(', ')}`)
+        f.marks = patch.marks
+      }
+      f.updatedAt = new Date().toISOString()
+      await writeYaml(attendanceFilePath(baseDir, norm, f.id), f)
+      journal.record(actor.pseudonym, `обновил запись журнала ${f.date} в ${norm}`)
+      return toAttendanceEntry(f)
+    },
+
+    async deleteAttendance(actor, courseSlug, entryId) {
+      const norm = normalizeSlug(courseSlug)
+      const course = await readCourse(baseDir, norm)
+      if (!course) httpError(404, 'Курс не найден')
+      if (!canManageAttendance(actor, await roleOf(actor), course)) {
+        httpError(403, 'Недостаточно прав')
+      }
+      const f = await readAttendanceFile(baseDir, norm, entryId)
+      if (!f) httpError(404, 'Запись журнала не найдена')
+      await atomicDelete(attendanceFilePath(baseDir, norm, entryId))
+      journal.record(actor.pseudonym, `удалил запись журнала ${f.date} из ${norm}`)
     },
 
     // --- материалы ---

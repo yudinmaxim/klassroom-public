@@ -30,5 +30,6 @@ export default defineEventHandler(async (event) => {
   const { setupSecret: _setupSecret, ...account } = body
   const { user } = await store.createUser({ ...account, role: 'admin' })
   await createSession(event, user)
+  await useActivity().record(user.username)
   return { user }
 })

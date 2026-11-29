@@ -10,6 +10,7 @@ import { canByRole, builtinDefaultsFor, filterKnownPermissions } from '../server
 import { isRateLimited, recordFailure, clearFailures } from '../server/lib/rate-limit'
 import { atomicWriteString, atomicWriteBytes, readString, readBytes, readYaml, writeYaml } from '../server/lib/atomic'
 import { createQrTokenStore } from '../server/lib/qr-tokens'
+import { createActivityStore } from '../server/lib/activity'
 import {
   usernameSchema, pseudonymSchema, passwordSchema,
   courseSlugSchema, materialSlugSchema, materialTypeSchema,
@@ -338,4 +339,24 @@ test('materialTypeSchema: kebab-case типы', () => {
   assert.equal(materialTypeSchema.parse('Doc'), 'doc')
   assert.equal(materialTypeSchema.parse('quiz-v2'), 'quiz-v2')
   assert.throws(() => materialTypeSchema.parse('1bad'))
+})
+
+// --- activity ---
+
+test('activity: record → get/list, дни накапливаются', async () => {
+  const store = createActivityStore(join(tmpDir, 'act'))
+  assert.equal(await store.get('u1'), null)
+  assert.deepEqual(await store.list(), {})
+
+  await store.record('u1')
+  await store.record('u1') // повтор в тот же день — день не дублируется
+  await store.record('u2')
+
+  const a1 = await store.get('u1')
+  assert.ok(a1?.lastSeenAt)
+  assert.equal(a1.days.length, 1)
+  assert.match(a1.days[0]!, /^\d{4}-\d{2}-\d{2}$/)
+
+  const all = await store.list()
+  assert.deepEqual(Object.keys(all).sort(), ['u1', 'u2'])
 })

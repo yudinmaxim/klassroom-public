@@ -293,3 +293,30 @@ export const gradeSubmissionBodySchema = z.object({
   grade: z.number().min(0).max(1000).nullable(),
   feedback: z.string().max(4000).default(''),
 })
+
+// --- Журнал посещаемости (courses/<slug>/attendance/) ---
+
+export const attendanceDateSchema = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, 'Дата: ГГГГ-ММ-ДД')
+
+export const attendanceStatusSchema = z.enum(['present', 'late', 'absent', 'excused'])
+
+export const attendanceMarkSchema = z.object({
+  status: attendanceStatusSchema,
+  note: z.string().trim().max(300).optional(),
+})
+
+export const createAttendanceBodySchema = z.object({
+  date: attendanceDateSchema,
+  title: z.string().trim().max(200).optional(),
+  comment: z.string().trim().max(2000).optional(),
+})
+
+export const updateAttendanceBodySchema = z.object({
+  date: attendanceDateSchema.optional(),
+  title: z.string().trim().max(200).nullable().optional(),
+  comment: z.string().trim().max(2000).nullable().optional(),
+  // карта username → отметка; ключи валидируются по usernameSchema
+  marks: z.record(usernameSchema, attendanceMarkSchema).optional(),
+})

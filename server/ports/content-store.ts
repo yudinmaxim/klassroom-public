@@ -1,4 +1,4 @@
-import type { Assignment, AssignmentSummary, Course, CourseGroup, CourseSummary, ExternalLink, Gradebook, GradebookSection, GradingScale, LinkStat, Material, MaterialSummary, Quiz, QuizAttempt, QuizSummary, StreamComment, StreamFeedPost, StreamPost, Submission, SubmissionComment, SubmissionVersion, UserPublic } from '#shared/types'
+import type { Assignment, AssignmentSummary, AttendanceEntry, AttendanceMark, Course, CourseGroup, CourseSummary, ExternalLink, Gradebook, GradebookSection, GradingScale, LinkStat, Material, MaterialSummary, Quiz, QuizAttempt, QuizSummary, StreamComment, StreamFeedPost, StreamPost, Submission, SubmissionComment, SubmissionVersion, UserPublic } from '#shared/types'
 
 /**
  * Порт хранилища учебного контента (specs/01-architecture.md) — первый срез:
@@ -311,6 +311,29 @@ export interface ContentStore {
 
   /** Удалить группу: контент отвязывается (groups → безгрупповой), не удаляется. */
   deleteGroup(actor: UserPublic, courseSlug: string, groupId: string): Promise<void>
+
+  // --- Журнал посещаемости (courses/<slug>/attendance/) ---
+
+  /** Записи журнала, отсортированные по дате (новые первыми). courses.attendance.view. */
+  listAttendance(actor: UserPublic, courseSlug: string): Promise<AttendanceEntry[]>
+
+  /** Создать запись журнала (courses.attendance.manage — владелец/admin). */
+  createAttendance(
+    actor: UserPublic,
+    courseSlug: string,
+    input: { date: string, title?: string, comment?: string },
+  ): Promise<AttendanceEntry>
+
+  /** Обновить запись: дата/подпись/комментарий/отметки (manage). marks — полная замена карты. */
+  updateAttendance(
+    actor: UserPublic,
+    courseSlug: string,
+    entryId: string,
+    patch: { date?: string, title?: string | null, comment?: string | null, marks?: Record<string, AttendanceMark> },
+  ): Promise<AttendanceEntry>
+
+  /** Удалить запись журнала (manage). */
+  deleteAttendance(actor: UserPublic, courseSlug: string, entryId: string): Promise<void>
 
   /** Тред комментариев поста ленты (участник курса). */
   listStreamComments(

@@ -423,3 +423,49 @@ test('course cover: установка/отдача/удаление с пров
   await store.removeCourseCover(teacher, SLUG)
   assert.equal(await store.getCourseCover(teacher, SLUG), null)
 })
+
+// ---------- журнал посещаемости ----------
+
+test('attendance: CRUD + отметки + права', async () => {
+  // создание — учитель курса
+  const e = await store.createAttendance(teacher, SLUG, {
+    date: '2026-11-20', title: 'Первая пара', comment: 'тема: дроби',
+  })
+  assert.ok(e.id)
+  assert.equal(e.marks && Object.keys(e.marks).length, 0)
+
+  // отметки: валидные username проходят, чужие — 400
+  const marks = {
+    s1: { status: 'present' as const },
+    s2: { status: 'late' as const, note: 'опоздал на 15 мин' },
+  }
+  const updated = await store.updateAttendance(teacher, SLUG, e.id, { marks })
+  assert.equal(updated.marks.s1?.status, 'present')
+  assert.equal(updated.marks.s2?.note, 'опоздал на 15 мин')
+  await assert.rejects(
+    store.updateAttendance(teacher, SLUG, e.id, { marks: { ghost: { status: 'present' } } }),
+    /составе курса/,
+  )
+
+  // список: сортировка по дате desc
+  await store.createAttendance(teacher, SLUG, { date: '2026-11-27' })
+  const list = await store.listAttendance(teacher, SLUG)
+  assert.equal(list.length, 2)
+  assert.equal(list[0]!.date, '2026-11-27')
+
+  // права: ученик видит журнал (perm есть у student? нет — должен быть 403)
+  await assert.rejects(store.listAttendance(s1, SLUG))
+  // чужой учитель не управляет
+  await assert.rejects(store.createAttendance(outsider, SLUG, { date: '2026-11-28' }))
+  // админ видит и управляет
+  const adminList = await store.listAttendance(admin, SLUG)
+  assert.equal(adminList.length, 2)
+
+  // редактирование полей + удаление
+  const e2 = await store.updateAttendance(teacher, SLUG, e.id, { title: null, comment: 'новый коммент' })
+  assert.equal(e2.title, undefined)
+  assert.equal(e2.comment, 'новый коммент')
+  await store.deleteAttendance(teacher, SLUG, e.id)
+  assert.equal((await store.listAttendance(teacher, SLUG)).length, 1)
+  await assert.rejects(store.deleteAttendance(teacher, SLUG, e.id))
+})

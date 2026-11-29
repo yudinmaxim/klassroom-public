@@ -389,6 +389,47 @@ export interface CoursePageData {
   canMaterials: boolean
   canAssignments: boolean
   canViewRoster: boolean
+  canViewAttendance: boolean
+  canManageAttendance: boolean
+}
+
+// --- Посещаемость ---
+
+/** Отметка о присутствии на занятии в журнале курса. */
+export type AttendanceStatus = 'present' | 'late' | 'absent' | 'excused'
+
+export interface AttendanceMark {
+  status: AttendanceStatus
+  /** Свободная пометка учителя («болел», «опоздал на 20 мин»). */
+  note?: string
+}
+
+/**
+ * Запись журнала посещаемости: одно занятие/встреча.
+ * Гибкая структура: обязательны только date и id; title/comment/marks —
+ * опциональны, marks — разреженная карта username → отметка.
+ */
+export interface AttendanceEntry {
+  /** Иммутабельный id = имя yml-файла. */
+  id: string
+  /** Дата занятия ГГГГ-ММ-ДД. */
+  date: string
+  /** Необязательная подпись («пара 2», «контрольная»). */
+  title?: string
+  comment?: string
+  /** Отметки по ученикам; отсутствие ключа = не отмечен. */
+  marks: Record<string, AttendanceMark>
+  /** username учителя, завёдшего запись. */
+  author: string
+  createdAt: string
+  updatedAt: string
+}
+
+/** Пассивная активность пользователя на платформе (activity/users/<u>.yml). */
+export interface UserActivity {
+  lastSeenAt: string
+  /** Даты с активностью ГГГГ-ММ-ДД. */
+  days: string[]
 }
 
 /** Событие уведомления (SSE /notify). Эфемерное — без истории. */

@@ -63,5 +63,7 @@ export default defineNuxtConfig({
     contentDir: './content',
     // одноразовые QR-токены входа (specs/09)
     qrTokensDir: './qr-tokens',
+    // пассивная активность пользователей (lastSeen + дни)
+    activityDir: './activity',
   },
 })

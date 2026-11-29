@@ -20,5 +20,6 @@ export default defineEventHandler(async (event) => {
 
   clearFailures(key)
   await createSession(event, user)
+  await useActivity().record(user.username)
   return { user }
 })

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { UserPublic } from '#shared/types'
+import type { UserActivity, UserPublic } from '#shared/types'
 import { errText } from '#shared/errors'
 import { copyText } from '~/utils/clipboard'
 import QRCode from 'qrcode'
@@ -99,7 +99,35 @@ function setPageSize(n: number) {
   void loadUsers()
 }
 
-onMounted(() => { void loadUsers() })
+// --- пассивная активность (users.activity.view; без пермишена колонка скрыта) ---
+const activity = ref<Record<string, UserActivity>>({})
+const showActivity = ref(false)
+
+async function loadActivity() {
+  try {
+    const res = await $fetch<{ activity: Record<string, UserActivity> }>('/api/users/activity')
+    activity.value = res.activity
+    showActivity.value = true
+  } catch { /* нет пермишена users.activity.view — колонку не показываем */ }
+}
+
+function formatSeen(iso: string): string {
+  const d = new Date(iso)
+  const now = new Date()
+  const sameDay = d.toDateString() === now.toDateString()
+  const time = d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
+  if (sameDay) return `сегодня ${time}`
+  return `${d.toLocaleDateString('ru-RU')} ${time}`
+}
+
+function seenText(username: string): string {
+  const a = activity.value[username]
+  if (!a?.lastSeenAt) return '—'
+  const days = a.days.length ? ` · ${a.days.length} дн.` : ''
+  return `${formatSeen(a.lastSeenAt)}${days}`
+}
+
+onMounted(() => { void loadUsers(); void loadActivity() })
 
 const roles = computed(() => rolesData.value?.roles ?? [])
 const roleTitle = (name: string) => roles.value.find(r => r.name === name)?.title ?? name
@@ -307,6 +335,7 @@ async function generateQr() {
             <th>Курсы</th>
             <th>Группы</th>
             <th>Создан</th>
+            <th v-if="showActivity">Активность</th>
             <th />
           </tr>
         </thead>
@@ -337,6 +366,9 @@ async function generateQr() {
               <span v-else class="muted">—</span>
             </td>
             <td class="muted">{{ new Date(u.createdAt).toLocaleDateString('ru-RU') }}</td>
+            <td v-if="showActivity" class="muted" :title="activity[u.username]?.days.slice(-14).join('\n') ?? ''">
+              {{ seenText(u.username) }}
+            </td>
             <td class="row-actions">
               <IconBtn icon="lucide:pencil" label="Редактировать" @click="panelUser = u" />
               <IconBtn

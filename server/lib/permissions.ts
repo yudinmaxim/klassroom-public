@@ -13,6 +13,7 @@ import { PERMISSION_CODES, type PermissionCode } from '#shared/permissions-catal
 /** Пермишены, которым нужен ресурсный контекст (курс). */
 const RESOURCE_SCOPED: string[] = [
   'courses.view', 'courses.manage', 'courses.roster.view', 'courses.roster.manage', 'courses.archive',
+  'courses.attendance.view', 'courses.attendance.manage',
   'materials.create', 'materials.edit', 'materials.view',
   'assignments.create', 'assignments.view',
   'submissions.create', 'submissions.view.all', 'submissions.view.own', 'submissions.grade', 'submissions.resubmit',
@@ -40,6 +41,7 @@ export const BUILTIN_ROLE_DEFAULTS: Record<string, Omit<RoleDef, 'builtin'>> = {
       'users.qr.generate',
       'courses.create', 'courses.view', 'courses.manage',
       'courses.roster.view', 'courses.roster.manage',
+      'courses.attendance.view', 'courses.attendance.manage',
       'materials.create', 'materials.edit', 'materials.view',
       'assignments.create', 'assignments.view',
       'submissions.view.all', 'submissions.view.own', 'submissions.grade',

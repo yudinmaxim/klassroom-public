@@ -27,6 +27,7 @@ provide(courseContextKey, {
 
 const courseData = computed(() => coursePageData.value)
 const canViewRoster = computed(() => Boolean(courseData.value?.canViewRoster))
+const canViewAttendance = computed(() => Boolean(courseData.value?.canViewAttendance))
 
 interface TabDef { id: string, label: string, to: string }
 const tabs = computed<TabDef[]>(() => {
@@ -37,6 +38,7 @@ const tabs = computed<TabDef[]>(() => {
     { id: 'assignments', label: 'Задания', to: `${base}/assignments` },
     { id: 'stream', label: 'Лента', to: `${base}/stream` },
     ...(canViewRoster.value ? [{ id: 'students', label: 'Учащиеся', to: `${base}/students` }] : []),
+    ...(canViewAttendance.value ? [{ id: 'attendance', label: 'Посещаемость', to: `${base}/attendance` }] : []),
     ...(courseData.value?.canManage ? [{ id: 'groups', label: 'Группы', to: `${base}/groups` }] : []),
   ]
 })
