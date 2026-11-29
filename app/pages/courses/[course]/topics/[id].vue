@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { TocItem, DocPayload, ExternalLink } from '#shared/types'
+import type { DocPayload, ExternalLink } from '#shared/types'
 import { errText } from '#shared/errors'
 import { normalizeExternalUrl, isHttpUrl, urlDomain } from '#shared/url'
 import { extractExternalLinks, attachmentRefMatches } from '~/utils/file-ref'
@@ -29,6 +29,12 @@ const isChildPage = computed(() => route.name !== 'courses-course-topics-id')
 const docPayload = computed<DocPayload | null>(() =>
   material.value?.type === 'doc' ? (material.value.payload as DocPayload) : null,
 )
+
+// заголовки темы — в боковое оглавление (TopicsToc)
+const topicToc = useTopicToc()
+watchEffect(() => {
+  topicToc.value = { id: material.value?.id ?? '', toc: material.value?.toc ?? [] }
+})
 
 const crumbs = useBreadcrumbs()
 watchEffect(() => {
@@ -270,14 +276,6 @@ const fmtDate = (iso: string) => new Date(iso).toLocaleString('ru-RU', { dateSty
 
     <!-- Просмотр -->
     <div v-if="!editing && docPayload" class="md-layout">
-      <details v-if="material.toc.length" class="toc">
-        <summary>Содержание</summary>
-        <ul>
-          <li v-for="t in material.toc as TocItem[]" :key="t.id" :class="`level-${t.level}`">
-            <a :href="`#${t.id}`">{{ t.text }}</a>
-          </li>
-        </ul>
-      </details>
       <div>
         <MdBody :html="material.html" :files="topicFiles" />
 

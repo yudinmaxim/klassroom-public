@@ -18,6 +18,9 @@ const materials = computed(() => data.value?.materials ?? [])
 
 const tocOpen = ref(false)
 
+// заголовки открытой темы — подзаголовки под её пунктом в списке
+const topicToc = useTopicToc()
+
 // Тултип с полным названием — только когда строка обрезана ellipsis'ом
 function onItemHover(e: MouseEvent) {
   const el = e.currentTarget as HTMLElement
@@ -39,16 +42,30 @@ function onItemHover(e: MouseEvent) {
   <aside class="toc-panel" :class="{ open: tocOpen }" aria-label="Оглавление тем">
     <div class="toc-head">Оглавление</div>
     <nav v-if="materials.length" class="toc-list">
-      <NuxtLink
-        v-for="m in materials"
-        :key="m.id"
-        :to="`/courses/${courseSlug}/topics/${m.id}`"
-        class="toc-item"
-        :class="{ active: m.id === activeId }"
-        @mouseenter="onItemHover"
-      >
-        {{ m.title }}
-      </NuxtLink>
+      <template v-for="m in materials" :key="m.id">
+        <NuxtLink
+          :to="`/courses/${courseSlug}/topics/${m.id}`"
+          class="toc-item"
+          :class="{ active: m.id === activeId }"
+          @mouseenter="onItemHover"
+          @click="tocOpen = false"
+        >
+          {{ m.title }}
+        </NuxtLink>
+        <template v-if="m.id === topicToc.id">
+          <a
+            v-for="t in topicToc.toc"
+            :key="t.id"
+            class="toc-sub"
+            :class="`lvl-${t.level}`"
+            :href="`#${t.id}`"
+            @mouseenter="onItemHover"
+            @click="tocOpen = false"
+          >
+            {{ t.text }}
+          </a>
+        </template>
+      </template>
     </nav>
     <p v-else class="muted toc-empty">Тем пока нет.</p>
   </aside>
@@ -116,6 +133,19 @@ function onItemHover(e: MouseEvent) {
   color: var(--accent);
   font-weight: 600;
 }
+.toc-sub {
+  display: block;
+  padding: var(--space-1-5) var(--space-2-5) var(--space-1-5) var(--space-6);
+  border-radius: var(--radius-control);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.toc-sub:hover { background: var(--bg-soft); color: var(--accent); }
+.toc-sub.lvl-3 { padding-left: var(--space-8); }
 .toc-empty { padding: var(--space-1) var(--space-2); margin: 0; font-size: var(--text-sm); }
 
 @media (max-width: 1100px) {
