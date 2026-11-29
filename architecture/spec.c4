@@ -1,0 +1,15 @@
+specification {
+  element person
+  element system
+  element container
+  element component
+  element datastore {
+    style {
+      shape cylinder
+      color muted
+    }
+  }
+
+  relationship sync
+  relationship async
+}

@@ -2,8 +2,13 @@
 
 Самохостная площадка для проведения занятий (Nuxt 4 + Nitro, full-stack). Контент — файлы
 Markdown/YAML в `content/` (отдельный git-репозиторий), пользователи/сессии — отдельно
-в `users/`, `sessions/`. Прочие runtime-каталоги: `roles/`, `qr-tokens/`.
+в `users/`, `sessions/`. Прочие runtime-каталоги: `roles/`, `qr-tokens/`,
+`activity/` (пассивная активность пользователей). Журнал посещаемости —
+контент курса: `content/courses/<slug>/attendance/` (спека 14).
 Локальный хлам для тестов/разработки — в `.data/` (в .gitignore).
+Архитектурная модель на LikeC4 — `architecture/` (`likec4.config.json`,
+`spec.c4`, `model.c4`, `views.c4`); валидация —
+`npx likec4 validate architecture`.
 
 ## Структура сервера
 

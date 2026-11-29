@@ -1,0 +1,28 @@
+views {
+  // Контекстная диаграмма: акторы, система, внешние зависимости.
+  view index {
+    title 'Контекст'
+    include *
+  }
+
+  // Внутренности системы: контейнеры, ядро, адаптеры, хранилища.
+  view containers of klassroom {
+    title 'Контейнеры'
+    include *
+    include gitCli
+    include internet.extSites
+  }
+
+  // Поток входа: пароль или QR-токен → сессия → cookie.
+  dynamic view auth-flow {
+    title 'Вход в систему'
+
+    student -> klassroom.web 'логин / QR-код'
+    klassroom.web -> klassroom.api 'POST /api/auth/login'
+    klassroom.api -> klassroom.core 'authenticate · createSession'
+    klassroom.core -> klassroom.users 'проверка argon2'
+    klassroom.core -> klassroom.sessions 'запись сессии'
+    klassroom.api <- klassroom.web '200 + Set-Cookie'
+    klassroom.web <- student 'редирект в курс'
+  }
+}

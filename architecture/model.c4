@@ -1,0 +1,141 @@
+// Контекст klassroom — самохостная площадка для занятий.
+// Источник истины — файлы: контент в content/ (отдельный git-репозиторий),
+// аккаунты/сессии/роли — в соседних runtime-каталогах (specs/01-architecture.md).
+
+model {
+  admin = person 'Администратор' {
+    description '''
+      Управляет пользователями, ролями и всей платформой.
+    '''
+  }
+
+  teacher = person 'Учитель' {
+    description '''
+      Ведёт курсы: материалы, задания, группы, журнал посещаемости.
+    '''
+  }
+
+  student = person 'Ученик' {
+    description '''
+      Смотрит материалы, проходит квизы, сдаёт задания.
+    '''
+  }
+
+  internet = system 'Интернет' {
+    extSites = container 'Внешние сайты' {
+      description '''
+        Произвольные URL из контента — сервер запрашивает их для link-title,
+        перед этим проходит SSRF-гард (только публичные http(s)).
+      '''
+    }
+  }
+
+  gitCli = system 'git CLI' {
+    description '''
+      Вызывается сервером для коммитов журнала в репозиторий content/
+      (specs/03-git-journal.md). Система никогда не читает git как данные.
+    '''
+  }
+
+  klassroom = system 'Классная комната' {
+    title 'Классная комната'
+    description '''
+      Nuxt 4 full-stack: Vue-интерфейс + Nitro API в одном процессе.
+      Мутатации контента сериализуются per-course write-очередью
+      и фиксируются в git-журнале от лица актора.
+    '''
+
+    web = container 'Web UI' {
+      technology 'Vue 3 · Nuxt'
+      description '''
+        Страницы и компоненты (app/): курсы, редакторы, UI-кит
+        (BaseModal, SidePanel, IconBtn…).
+      '''
+    }
+
+    api = container 'Nitro API' {
+      technology 'Nitro · h3'
+      description '''
+        Файловые роуты server/api/**, middleware (CSRF, пассивная
+        активность), SSE-канал уведомлений /notify.
+      '''
+
+      routes = component 'API-роуты' {
+        description 'server/api/** — каждый эндпоинт отдельным файлом.'
+      }
+
+      middleware = component 'Middleware' {
+        description 'server/middleware: csrf, activity.'
+      }
+
+      sse = component 'SSE /notify' {
+        description 'server/routes/notify.get.ts + server/lib/events.ts — эфемерные уведомления.'
+      }
+    }
+
+    core = container 'Доменное ядро' {
+      technology 'server/lib · server/ports · server/utils'
+      description '''
+        Чистые примитивы и порты хранилищ: markdown-рендер (markdown-it +
+        sanitize), permissions, сессии, пароли (argon2), QR-токены,
+        rate-limit, SSRF-гард, atomic-запись, slug, zod-валидация,
+        события. Роуты работают только через порты — fs/yaml/unstorage
+        напрямую не импортируются.
+      '''
+    }
+
+    stores = container 'Файловые адаптеры' {
+      technology 'server/adapters'
+      description '''
+        Реализации портов ContentStore / UserStore / RoleStore поверх
+        YAML-файлов (atomic write + per-course очередь).
+      '''
+    }
+
+    content = datastore 'content/' {
+      description 'Учебный контент: курсы, материалы, задания, журнал посещаемости. Отдельный git-репозиторий.'
+    }
+
+    users = datastore 'users/' {
+      description 'Аккаунты users/<username>.yml — вне content/, в git не попадает.'
+    }
+
+    sessions = datastore 'sessions/' {
+      description 'Файловые сессии через Nitro unstorage (fs-драйвер), TTL 7 дней.'
+    }
+
+    roles = datastore 'roles/' {
+      description 'Переопределения и собственные роли roles/<name>.yml.'
+    }
+
+    qrTokens = datastore 'qr-tokens/' {
+      description 'Одноразовые токены QR-входа, 128 бит, сгорают при использовании.'
+    }
+
+    activity = datastore 'activity/' {
+      description 'Пассивная активность: lastSeenAt + активные дни по пользователям.'
+    }
+  }
+
+  // --- Связи: акторы -> интерфейс ---
+  admin -> klassroom.web 'HTTPS'
+  teacher -> klassroom.web 'HTTPS'
+  student -> klassroom.web 'HTTPS'
+
+  // --- Внутренние слои ---
+  klassroom.web -> klassroom.api 'HTTP · JSON, SSE'
+  klassroom.api -> klassroom.core 'use*Store() · lib'
+  klassroom.core -> klassroom.stores 'порты'
+
+  // --- Хранилища ---
+  klassroom.stores -> klassroom.content 'YAML + attachments'
+  klassroom.stores -> klassroom.users 'YAML'
+  klassroom.stores -> klassroom.roles 'YAML'
+  klassroom.core -> klassroom.sessions 'unstorage fs'
+  klassroom.core -> klassroom.qrTokens 'YAML'
+  klassroom.api -> klassroom.activity '[async]' 'lastSeen + дни'
+
+  // --- Внешние системы ---
+  klassroom.stores -> gitCli '[async]' 'коммиты журнала'
+  klassroom.api -> internet.extSites '[async]' 'link-title (SSRF-гард)'
+}
