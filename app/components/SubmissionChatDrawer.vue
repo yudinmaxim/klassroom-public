@@ -83,16 +83,16 @@ async function send() {
           v-for="c in comments"
           :key="c.id"
           class="card"
-          style="margin-bottom: 8px; padding: 10px 12px;"
+          style="margin-bottom: var(--space-2); padding: var(--space-2-5) var(--space-3);"
         >
-          <p class="muted" style="margin: 0 0 4px; font-size: 12px;">
+          <p class="muted" style="margin: 0 0 var(--space-1); font-size: var(--text-xs);">
             {{ c.author }} · {{ new Date(c.createdAt).toLocaleString('ru') }}
           </p>
-          <MdBody :html="c.html" style="font-size: 14px;" />
+          <MdBody :html="c.html" style="font-size: var(--text-md);" />
         </div>
       </div>
 
-      <div class="row" style="gap: 8px; align-items: flex-end; margin-top: 10px;">
+      <div class="row" style="gap: var(--space-2); align-items: flex-end; margin-top: var(--space-2-5);">
         <textarea
           v-model="text"
           rows="2"

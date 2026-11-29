@@ -215,8 +215,8 @@ onMounted(async () => {
     height="min(860px, 90vh)"
     @close="emit('close')"
   >
-    <div v-if="loading" class="muted" style="padding: 20px;">Загрузка…</div>
-    <div v-else-if="loadError" class="error" style="padding: 20px;">{{ loadError }}</div>
+    <div v-if="loading" class="muted" style="padding: var(--space-5);">Загрузка…</div>
+    <div v-else-if="loadError" class="error" style="padding: var(--space-5);">{{ loadError }}</div>
     <div v-else class="quiz-builder">
       <div class="qb-meta">
         <label class="qb-title-field">
@@ -273,7 +273,7 @@ onMounted(async () => {
 
           <!-- fill -->
           <div v-else-if="qu.type === 'fill'" class="qb-blanks">
-            <p v-if="!blankCount(qu.prompt)" class="muted" style="margin: 4px 0;">
+            <p v-if="!blankCount(qu.prompt)" class="muted" style="margin: var(--space-1) 0;">
               Добавьте в текст пропуски вида {{ '{' }}{{ '{' }}1{{ '}' }}{{ '}' }}, {{ '{' }}{{ '{' }}2{{ '}' }}{{ '}' }}…
             </p>
             <label v-for="(b, bi) in qu.blanks ?? []" :key="bi" class="qb-blank">
@@ -284,7 +284,7 @@ onMounted(async () => {
 
           <!-- order -->
           <div v-else class="qb-order">
-            <p class="muted" style="margin: 4px 0;">Перечислите элементы в правильном порядке — ученик увидит их перемешанными.</p>
+            <p class="muted" style="margin: var(--space-1) 0;">Перечислите элементы в правильном порядке — ученик увидит их перемешанными.</p>
             <div v-for="(it, ii) in qu.items" :key="it.id" class="qb-option">
               <span class="qb-order-num">{{ ii + 1 }}</span>
               <input v-model="it.text" class="qb-option-text" placeholder="Элемент" @keydown="onOptionKeydown">
@@ -298,7 +298,7 @@ onMounted(async () => {
       </div>
 
       <div class="qb-addbar">
-        <span class="muted" style="margin-right: 8px;">Добавить вопрос:</span>
+        <span class="muted" style="margin-right: var(--space-2);">Добавить вопрос:</span>
         <button v-for="(label, t) in TYPE_LABELS" :key="t" class="qb-add" @click="addQuestion(t)">{{ label }}</button>
       </div>
 
@@ -324,51 +324,51 @@ onMounted(async () => {
 .qb-meta {
   display: flex;
   align-items: center;
-  gap: 24px;
-  padding: 12px 4px;
+  gap: var(--space-6);
+  padding: var(--space-3) var(--space-1);
   border-bottom: 1px solid var(--line);
 }
-.qb-title-field { flex: 0 1 480px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.qb-title-field { flex: 0 1 480px; display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--text-sm); }
 /* чекбокс центрируем по полю ввода (40px), а не по всему label+input блоку */
-.qb-show { display: flex; align-items: center; gap: 6px; font-size: 13px; white-space: nowrap; flex: none; align-self: flex-end; padding-bottom: 9px; }
+.qb-show { display: flex; align-items: center; gap: var(--space-1-5); font-size: var(--text-sm); white-space: nowrap; flex: none; align-self: flex-end; padding-bottom: var(--space-2-5); }
 .qb-questions {
   flex: 1;
   overflow-y: auto;
-  padding: 10px 2px;
+  padding: var(--space-2-5) var(--space-0-5);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-3);
 }
 .qb-question {
   border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 10px 12px;
+  border-radius: var(--radius-field);
+  padding: var(--space-2-5) var(--space-3);
 }
 .qb-q-head {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 8px;
+  gap: var(--space-2-5);
+  margin-bottom: var(--space-2);
 }
-.qb-q-num { font-weight: 600; font-size: 13px; }
-.qb-type { font-size: 13px; }
-.qb-points { font-size: 13px; display: flex; align-items: center; gap: 4px; }
-.qb-q-tools { margin-left: auto; display: flex; gap: 2px; }
+.qb-q-num { font-weight: 600; font-size: var(--text-sm); }
+.qb-type { font-size: var(--text-sm); }
+.qb-points { font-size: var(--text-sm); display: flex; align-items: center; gap: var(--space-1); }
+.qb-q-tools { margin-left: auto; display: flex; gap: var(--space-0-5); }
 .qb-prompt {
   width: 100%;
   resize: vertical;
   font: inherit;
-  padding: 8px;
+  padding: var(--space-2);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   background: transparent;
   color: inherit;
 }
-.qb-hint { margin: 6px 0 0; font-size: 12.5px; }
-.qb-options, .qb-blanks, .qb-order { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
-.qb-option { display: flex; align-items: center; gap: 8px; }
+.qb-hint { margin: var(--space-1-5) 0 0; font-size: var(--text-xs); }
+.qb-options, .qb-blanks, .qb-order { margin-top: var(--space-2-5); display: flex; flex-direction: column; gap: var(--space-1-5); }
+.qb-option { display: flex; align-items: center; gap: var(--space-2); }
 .qb-option-text { flex: 1; }
-.qb-blank { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.qb-blank { display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--text-sm); }
 .qb-order-num {
   width: 22px;
   height: 22px;
@@ -377,25 +377,25 @@ onMounted(async () => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
+  font-size: var(--text-xs);
   flex-shrink: 0;
 }
 .qb-addbar {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px;
-  padding: 10px 2px;
+  gap: var(--space-1-5);
+  padding: var(--space-2-5) var(--space-0-5);
   border-top: 1px solid var(--line);
 }
 .qb-add {
-  font-size: 12.5px;
-  padding: 5px 10px;
+  font-size: var(--text-xs);
+  padding: var(--space-1-5) var(--space-2-5);
   border: 1px dashed var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   background: transparent;
   color: inherit;
   cursor: pointer;
 }
-.qb-add:hover { border-color: var(--accent, #4a7); }
+.qb-add:hover { border-color: var(--accent); }
 </style>

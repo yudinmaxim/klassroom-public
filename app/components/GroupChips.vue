@@ -37,16 +37,16 @@ const groupless = computed(() => {
 <style scoped>
 .group-chip {
   display: inline-block;
-  padding: 1px 8px;
-  border-radius: 999px;
-  font-size: 11px;
-  background: var(--accent-soft, rgba(79, 70, 229, 0.1));
-  color: var(--accent, #4f46e5);
-  margin-right: 4px;
+  padding: var(--space-px) var(--space-2);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  background: var(--accent-soft);
+  color: var(--accent);
+  margin-right: var(--space-1);
   white-space: nowrap;
 }
 .group-chip.groupless {
-  background: var(--line, #e5e5e5);
-  color: var(--muted, #888);
+  background: var(--line);
+  color: var(--muted);
 }
 </style>

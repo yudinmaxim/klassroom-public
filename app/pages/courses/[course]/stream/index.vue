@@ -97,7 +97,7 @@ function openPostChat(p: StreamPost) {
   <div class="course-page">
     <div class="course-content">
       <div class="card">
-        <div class="row" style="gap: 8px; align-items: flex-end;">
+        <div class="row" style="gap: var(--space-2); align-items: flex-end;">
           <textarea
             v-model="text"
             rows="2"
@@ -108,13 +108,13 @@ function openPostChat(p: StreamPost) {
             {{ busy ? '…' : 'Отправить' }}
           </button>
         </div>
-        <div style="margin-top: 8px;">
+        <div style="margin-top: var(--space-2);">
           <GroupField v-model="postGroups" :slug="slug" />
         </div>
         <p v-if="error" class="error">{{ error }}</p>
       </div>
 
-      <div class="row" style="gap: 6px; margin: 12px 0;">
+      <div class="row" style="gap: var(--space-1-5); margin: var(--space-3) 0;">
         <button
           v-for="f in ([['all', 'Объединённая'], ['public', 'Общая'], ['group', 'Групповая']] as const)"
           :key="f[0]"
@@ -134,10 +134,10 @@ function openPostChat(p: StreamPost) {
         v-for="p in filteredPosts"
         :key="p.id"
         class="card"
-        style="margin-bottom: 10px; padding: 12px 14px;"
+        style="margin-bottom: var(--space-2-5); padding: var(--space-3) var(--space-3-5);"
       >
         <div class="row" style="align-items: center; justify-content: space-between;">
-          <p class="muted" style="margin: 0 0 4px; font-size: 12px;">
+          <p class="muted" style="margin: 0 0 var(--space-1); font-size: var(--text-xs);">
             {{ p.author }} · {{ new Date(p.createdAt).toLocaleString('ru') }}
             <GroupChips :slug="slug" :groups="p.groups" />
           </p>
@@ -162,7 +162,7 @@ function openPostChat(p: StreamPost) {
   height: 8px;
   border-radius: 50%;
   background: var(--danger);
-  margin-left: 6px;
+  margin-left: var(--space-1-5);
   vertical-align: middle;
 }
 </style>

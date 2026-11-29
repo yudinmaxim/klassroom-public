@@ -176,8 +176,8 @@ defineExpose({ validLinks })
 </template>
 
 <style scoped>
-.links-field { display: flex; flex-direction: column; gap: 8px; }
-.links-field-row { display: flex; gap: 8px; align-items: center; }
+.links-field { display: flex; flex-direction: column; gap: var(--space-2); }
+.links-field-row { display: flex; gap: var(--space-2); align-items: center; }
 .links-field-grip {
   flex: none;
   width: 18px;
@@ -191,7 +191,7 @@ defineExpose({ validLinks })
 .links-field-grip:hover { color: var(--accent); }
 .links-field-row > input { flex: 1; min-width: 0; }
 .links-field-title { position: relative; flex: 0 0 220px; display: flex; }
-.links-field-title input { width: 100%; padding-right: 32px; }
+.links-field-title input { width: 100%; padding-right: var(--space-8); }
 .links-field-refresh {
   position: absolute;
   right: 6px;
@@ -201,7 +201,7 @@ defineExpose({ validLinks })
   place-items: center;
   padding: 0;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-control);
   background: transparent;
   color: var(--muted);
   cursor: pointer;
@@ -212,11 +212,11 @@ defineExpose({ validLinks })
 .links-field-refresh.is-loading svg { animation: links-spin 0.8s linear infinite; }
 @keyframes links-spin { to { transform: rotate(360deg); } }
 .links-field-row.is-fetching > input { opacity: 0.6; }
-.links-field-item { display: flex; flex-direction: column; gap: 4px; }
+.links-field-item { display: flex; flex-direction: column; gap: var(--space-1); }
 .links-field-error {
-  margin: 0 40px 0 26px; /* от левого края поля названия до правого края поля URL */
-  font-size: 12px;
+  margin: 0 var(--space-10) 0 var(--space-7); /* от левого края поля названия до правого края поля URL */
+  font-size: var(--text-xs);
 }
-.links-field-hint { margin: 0 0 2px; font-size: 12px; line-height: 1.45; }
-.links-field-add { margin: 0 40px 0 26px; align-self: stretch; }
+.links-field-hint { margin: 0 0 var(--space-0-5); font-size: var(--text-xs); line-height: 1.45; }
+.links-field-add { margin: 0 var(--space-10) 0 var(--space-7); align-self: stretch; }
 </style>

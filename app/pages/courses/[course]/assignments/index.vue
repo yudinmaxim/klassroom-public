@@ -225,9 +225,9 @@ td { position: relative; }
   display: inline-block;
   width: 8px;
   height: 8px;
-  margin-left: 6px;
+  margin-left: var(--space-1-5);
   border-radius: 50%;
-  background: var(--danger, #b23a3a);
+  background: var(--danger);
   vertical-align: middle;
 }
 </style>

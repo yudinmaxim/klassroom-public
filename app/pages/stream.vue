@@ -86,8 +86,8 @@ function openPostChat(p: StreamFeedPost) {
       </select>
     </template>
 
-    <div v-if="courses.length" class="card" style="margin-bottom: 14px;">
-      <div class="row" style="gap: 8px; align-items: flex-end;">
+    <div v-if="courses.length" class="card" style="margin-bottom: var(--space-3-5);">
+      <div class="row" style="gap: var(--space-2); align-items: flex-end;">
         <label style="flex: 0 0 220px;">
           Курс
           <select v-model="courseSlug">
@@ -115,10 +115,10 @@ function openPostChat(p: StreamFeedPost) {
       v-for="p in visiblePosts"
       :key="`${p.course}/${p.id}`"
       class="card"
-      style="margin-bottom: 10px; padding: 12px 14px;"
+      style="margin-bottom: var(--space-2-5); padding: var(--space-3) var(--space-3-5);"
     >
       <div class="row" style="align-items: center; justify-content: space-between;">
-        <p class="muted" style="margin: 0 0 4px; font-size: 12px;">
+        <p class="muted" style="margin: 0 0 var(--space-1); font-size: var(--text-xs);">
           <NuxtLink :to="`/courses/${p.course}`">{{ p.courseTitle }}</NuxtLink>
           · {{ p.author }} · {{ new Date(p.createdAt).toLocaleString('ru') }}
         </p>
@@ -142,6 +142,6 @@ function openPostChat(p: StreamFeedPost) {
   height: 8px;
   border-radius: 50%;
   background: var(--danger);
-  margin-left: 6px;
+  margin-left: var(--space-1-5);
 }
 </style>

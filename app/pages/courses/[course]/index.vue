@@ -334,22 +334,22 @@ const scaleLabel: Record<GradingScale['type'], string> = {
   width: 100%;
   max-height: 260px;
   object-fit: cover;
-  border-radius: 12px;
-  margin: 14px 0 28px;
+  border-radius: var(--radius-card);
+  margin: var(--space-3-5) 0 var(--space-7);
 }
 .course-info-body { min-width: 0; }
 .course-info-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: var(--space-2-5);
 }
-.course-info-head .page-actions { display: inline-flex; gap: 6px; }
-.course-desc { margin: 6px 0 10px; white-space: pre-wrap; }
-.course-meta { margin: 0; font-size: 13px; }
+.course-info-head .page-actions { display: inline-flex; gap: var(--space-1-5); }
+.course-desc { margin: var(--space-1-5) 0 var(--space-2-5); white-space: pre-wrap; }
+.course-meta { margin: 0; font-size: var(--text-sm); }
 
-.cover-field { display: grid; gap: 8px; margin-bottom: 14px; }
-.cover-label { font-size: 13px; font-weight: 600; }
+.cover-field { display: grid; gap: var(--space-2); margin-bottom: var(--space-3-5); }
+.cover-label { font-size: var(--text-sm); font-weight: 600; }
 /* превью обложки — те же пропорции, что у баннера на просмотре */
 .cover-preview img {
   display: block;
@@ -357,26 +357,20 @@ const scaleLabel: Record<GradingScale['type'], string> = {
   max-height: 260px;
   object-fit: cover;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-card);
 }
-.cover-actions { display: flex; align-items: center; gap: 10px; }
+.cover-actions { display: flex; align-items: center; gap: var(--space-2-5); }
 .cover-upload-btn {
   display: inline-block;
-  padding: 7px 14px;
+  padding: var(--space-2) var(--space-3-5);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   background: var(--bg-soft);
-  font-size: 13px;
+  font-size: var(--text-sm);
   cursor: pointer;
 }
 .cover-upload-btn:hover { border-color: var(--accent); color: var(--accent); }
-.cover-hint { margin: 0; font-size: 12px; }
+.cover-hint { margin: 0; font-size: var(--text-xs); }
 
-.danger-btn {
-  background: var(--danger);
-  border-color: var(--danger);
-  color: #fff;
-}
-.danger-btn:hover:not(:disabled) { filter: brightness(1.08); }
-.modal label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); margin-top: 10px; }
+.modal label { display: grid; gap: var(--space-1); font-size: var(--text-sm); color: var(--muted); margin-top: var(--space-2-5); }
 </style>

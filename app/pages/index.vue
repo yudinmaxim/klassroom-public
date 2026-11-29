@@ -94,36 +94,36 @@ const showForm = ref(false)
 </template>
 
 <style scoped>
-.dash-sub { margin: -6px 0 18px; font-size: 14px; }
+.dash-sub { margin: calc(var(--space-1-5) * -1) 0 var(--space-5); font-size: var(--text-md); }
 
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 14px;
-  margin-bottom: 20px;
+  gap: var(--space-3-5);
+  margin-bottom: var(--space-5);
 }
 .stat-card {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 16px 18px;
+  border-radius: var(--radius-card);
+  padding: var(--space-4) var(--space-5);
   box-shadow: 0 1px 3px rgba(35, 42, 53, 0.05);
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-0-5);
 }
-.stat-value { font-size: 26px; font-weight: 700; color: var(--accent); }
-.stat-label { font-size: 13px; color: var(--muted); }
+.stat-value { font-size: var(--text-4xl); font-weight: 700; color: var(--accent); }
+.stat-label { font-size: var(--text-sm); color: var(--muted); }
 
 .courses-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 14px;
+  gap: var(--space-3-5);
 }
 .course-card {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-card);
   padding: 0;
   overflow: hidden;
   text-decoration: none;
@@ -138,7 +138,7 @@ const showForm = ref(false)
   aspect-ratio: 4 / 1;
   object-fit: cover;
 }
-.course-card-body { padding: 12px 18px 16px; }
+.course-card-body { padding: var(--space-3) var(--space-5) var(--space-4); }
 .course-card:hover {
   box-shadow: 0 4px 14px rgba(0, 144, 192, 0.14);
   transform: translateY(-1px);
@@ -147,11 +147,11 @@ const showForm = ref(false)
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 8px;
+  gap: var(--space-2-5);
+  margin-bottom: var(--space-2);
 }
 .course-title {
-  font-size: 15px;
+  font-size: var(--text-lg);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -162,8 +162,8 @@ const showForm = ref(false)
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  font-size: 13px;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
 }
 .course-count {
   color: var(--accent);

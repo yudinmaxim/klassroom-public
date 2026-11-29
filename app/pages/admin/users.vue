@@ -239,7 +239,7 @@ async function generateQr() {
         Одноразовая ссылка для входа без пароля. Ученик сканирует QR камерой телефона —
         и сразу попадает в свой аккаунт. Новая генерация отменяет прежнюю ссылку.
       </p>
-      <div class="row" style="gap: 12px; flex-wrap: wrap; align-items: flex-end;">
+      <div class="row" style="gap: var(--space-3); flex-wrap: wrap; align-items: flex-end;">
         <label style="min-width: 220px;">
           Срок действия
           <select v-model="qrTtl" @change="qrImage = ''">
@@ -249,17 +249,17 @@ async function generateQr() {
         </label>
         <button class="primary" :disabled="qrBusy" @click="generateQr">Создать QR</button>
       </div>
-      <label v-if="qrImage && qrBases.length > 1" style="margin-top: 12px; max-width: 340px;">
+      <label v-if="qrImage && qrBases.length > 1" style="margin-top: var(--space-3); max-width: 340px;">
         Адрес для телефона
         <select v-model="qrBase">
           <option v-for="b in qrBases" :key="b" :value="b">{{ b }}</option>
         </select>
       </label>
-      <p v-if="qrError" class="error" style="margin-top: 10px;">{{ qrError }}</p>
-      <div v-if="qrImage" style="margin-top: 14px;">
-        <img :src="qrImage" alt="QR-код входа" style="border: 1px solid var(--line); border-radius: 8px;">
-        <p class="muted" style="margin: 8px 0 0;">Действует до {{ qrExpires }} · одноразовый</p>
-        <p class="muted" style="word-break: break-all; margin: 4px 0 0;">{{ qrUrl }}</p>
+      <p v-if="qrError" class="error" style="margin-top: var(--space-2-5);">{{ qrError }}</p>
+      <div v-if="qrImage" style="margin-top: var(--space-3-5);">
+        <img :src="qrImage" alt="QR-код входа" style="border: 1px solid var(--line); border-radius: var(--radius-control);">
+        <p class="muted" style="margin: var(--space-2) 0 0;">Действует до {{ qrExpires }} · одноразовый</p>
+        <p class="muted" style="word-break: break-all; margin: var(--space-1) 0 0;">{{ qrUrl }}</p>
         <button class="small" @click="copyQrUrl">
           {{ copiedQr ? 'Скопировано ✓' : 'Скопировать ссылку' }}
         </button>
@@ -270,7 +270,7 @@ async function generateQr() {
 
     <div class="card">
       <h2>Все аккаунты</h2>
-      <div class="row" style="gap: 8px; flex-wrap: wrap; margin-bottom: 12px;">
+      <div class="row" style="gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-3);">
         <input
           v-model="filterQuery"
           placeholder="Логин или имя…"
@@ -358,8 +358,8 @@ async function generateQr() {
         {{ hasFilters ? 'Никого не найдено по фильтрам.' : 'Аккаунтов пока нет.' }}
       </p>
 
-      <div v-if="total > 0" class="row" style="gap: 10px; align-items: center; margin-top: 12px; flex-wrap: wrap;">
-        <span class="muted" style="font-size: 12px;">
+      <div v-if="total > 0" class="row" style="gap: var(--space-2-5); align-items: center; margin-top: var(--space-3); flex-wrap: wrap;">
+        <span class="muted" style="font-size: var(--text-xs);">
           {{ total }} акк. · стр. {{ page }} из {{ totalPages }}
         </span>
         <div class="spacer" />
@@ -413,21 +413,21 @@ async function generateQr() {
 <style scoped>
 .member-chip {
   display: inline-block;
-  padding: 1px 8px;
-  border-radius: 999px;
-  font-size: 11px;
-  background: var(--accent-soft, rgba(79, 70, 229, 0.1));
-  color: var(--accent, #4f46e5);
-  margin: 0 4px 2px 0;
+  padding: var(--space-px) var(--space-2);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  background: var(--accent-soft);
+  color: var(--accent);
+  margin: 0 var(--space-1) var(--space-0-5) 0;
   white-space: nowrap;
 }
 .course-chip { text-decoration: none; }
 .course-chip:hover { text-decoration: underline; }
-.pager { display: inline-flex; gap: 4px; align-items: center; }
+.pager { display: inline-flex; gap: var(--space-1); align-items: center; }
 .pager-num.active {
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-ink);
   border-color: var(--accent);
 }
-.pager-dots { padding: 0 2px; color: var(--muted); }
+.pager-dots { padding: 0 var(--space-0-5); color: var(--muted); }
 </style>

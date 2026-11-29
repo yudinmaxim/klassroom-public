@@ -130,7 +130,7 @@ async function removeStudent(username: string) {
 
       <SecretReveal v-if="revealedSecret" :secret="revealedSecret" @hide="revealedSecret = ''" />
 
-      <p v-if="rosterError" class="error" style="margin-bottom: 12px;">{{ rosterError }}</p>
+      <p v-if="rosterError" class="error" style="margin-bottom: var(--space-3);">{{ rosterError }}</p>
       <table v-if="roster.length" class="data-table">
         <thead>
           <tr>
@@ -208,7 +208,7 @@ async function removeStudent(username: string) {
       width="min(380px, calc(100vw - 32px))"
       @close="newGroupFor = ''"
     >
-      <p class="muted" style="margin: 0 0 10px;">
+      <p class="muted" style="margin: 0 0 var(--space-2-5);">
         Ученик будет добавлен в группу сразу после создания.
       </p>
       <input
@@ -216,7 +216,7 @@ async function removeStudent(username: string) {
         placeholder="Название группы…"
         @keyup.enter="createGroupWithStudent"
       >
-      <p v-if="newGroupError" class="error" style="margin-top: 8px;">{{ newGroupError }}</p>
+      <p v-if="newGroupError" class="error" style="margin-top: var(--space-2);">{{ newGroupError }}</p>
       <template #foot>
         <button @click="newGroupFor = ''">Отмена</button>
         <button
@@ -235,12 +235,12 @@ async function removeStudent(username: string) {
 <style scoped>
 .group-tag {
   display: inline-block;
-  padding: 1px 8px;
-  border-radius: 999px;
-  font-size: 11px;
-  background: var(--accent-soft, rgba(79, 70, 229, 0.1));
-  color: var(--accent, #4f46e5);
-  margin: 0 4px 2px 0;
+  padding: var(--space-px) var(--space-2);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  background: var(--accent-soft);
+  color: var(--accent);
+  margin: 0 var(--space-1) var(--space-0-5) 0;
   white-space: nowrap;
 }
 </style>

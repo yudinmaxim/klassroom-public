@@ -91,21 +91,21 @@ const fmtDate = (iso: string) => new Date(iso).toLocaleString('ru-RU', { dateSty
 </template>
 
 <style scoped>
-.qr-body { overflow-y: auto; padding: 4px; }
-.qr-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.qr-body { overflow-y: auto; padding: var(--space-1); }
+.qr-table { width: 100%; border-collapse: collapse; font-size: var(--text-md); }
 .qr-table th {
   text-align: left;
-  padding: 6px 10px;
+  padding: var(--space-1-5) var(--space-2-5);
   border-bottom: 1px solid var(--line);
   font-weight: 600;
 }
-.qr-table td { padding: 7px 10px; border-bottom: 1px solid var(--line); }
+.qr-table td { padding: var(--space-2) var(--space-2-5); border-bottom: 1px solid var(--line); }
 .qr-row { cursor: pointer; }
 .qr-row:hover { background: rgba(127, 127, 127, 0.06); }
 .qr-detail { background: rgba(127, 127, 127, 0.04); }
-.qr-attempt { display: flex; align-items: center; gap: 14px; padding: 4px 0; flex-wrap: wrap; }
-.qr-perq { display: flex; gap: 6px; flex-wrap: wrap; }
-.qr-mark { font-size: 12px; padding: 1px 7px; border-radius: 8px; }
-.qr-mark.ok { background: rgba(60, 160, 80, 0.15); color: #3c8f50; }
-.qr-mark.bad { background: rgba(200, 60, 60, 0.12); color: #b04444; }
+.qr-attempt { display: flex; align-items: center; gap: var(--space-3-5); padding: var(--space-1) 0; flex-wrap: wrap; }
+.qr-perq { display: flex; gap: var(--space-1-5); flex-wrap: wrap; }
+.qr-mark { font-size: var(--text-xs); padding: var(--space-px) var(--space-2); border-radius: var(--radius-control); }
+.qr-mark.ok { background: color-mix(in srgb, var(--ok) 15%, transparent); color: var(--ok); }
+.qr-mark.bad { background: color-mix(in srgb, var(--danger) 12%, transparent); color: var(--danger); }
 </style>

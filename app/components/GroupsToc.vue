@@ -57,8 +57,8 @@ function onItemHover(e: MouseEvent) {
 .toc-toggle {
   display: none;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 10px;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2-5);
 }
 .toc-toggle svg { width: 15px; height: 15px; }
 
@@ -72,25 +72,25 @@ function onItemHover(e: MouseEvent) {
   flex-direction: column;
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 12px 10px;
+  border-radius: var(--radius-card);
+  padding: var(--space-3) var(--space-2-5);
   box-shadow: 0 1px 3px rgba(35, 42, 53, 0.05);
   overflow: hidden;
   min-width: 0;
   z-index: 20;
 }
 .toc-head {
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--muted);
-  padding: 2px 8px 8px;
+  padding: var(--space-0-5) var(--space-2) var(--space-2);
 }
 .toc-list {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: var(--space-px);
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
@@ -98,10 +98,10 @@ function onItemHover(e: MouseEvent) {
 }
 .toc-item {
   display: block;
-  padding: 7px 10px;
-  border-radius: 7px;
+  padding: var(--space-2) var(--space-2-5);
+  border-radius: var(--radius-control);
   color: var(--ink);
-  font-size: 14px;
+  font-size: var(--text-md);
   text-decoration: none;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -113,7 +113,7 @@ function onItemHover(e: MouseEvent) {
   color: var(--accent);
   font-weight: 600;
 }
-.toc-empty { padding: 4px 8px; margin: 0; font-size: 13px; }
+.toc-empty { padding: var(--space-1) var(--space-2); margin: 0; font-size: var(--text-sm); }
 
 @media (max-width: 1100px) {
   .toc-toggle { display: inline-flex; }
@@ -125,7 +125,7 @@ function onItemHover(e: MouseEvent) {
     bottom: auto;
     left: auto;
     max-height: none;
-    margin-bottom: 12px;
+    margin-bottom: var(--space-3);
   }
   .toc-panel.open { display: block; }
 }

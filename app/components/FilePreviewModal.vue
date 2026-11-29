@@ -149,7 +149,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
     <template #head>
       <div class="modal-head">
         <h2 class="preview-name">{{ file.name }}</h2>
-        <div class="row" style="gap: 8px;">
+        <div class="row" style="gap: var(--space-2);">
           <template v-if="hasNav">
             <span class="tip">
               <button class="icon-btn" :aria-label="`Предыдущий файл: ${prevFile?.name}`" @click="emit('nav', -1)">
@@ -214,11 +214,11 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
 </template>
 
 <style scoped>
-.preview-count { font-size: 12px; white-space: nowrap; }
+.preview-count { font-size: var(--text-xs); white-space: nowrap; }
 .tip-file { overflow-wrap: anywhere; }
 .dl {
   border: 1px solid var(--line);
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
   text-decoration: none;
 }
@@ -247,55 +247,55 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
   width: 100%;
   min-height: 60vh;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   background: #525659;
 }
 .preview-video { width: 100%; max-height: 100%; margin: auto; }
 .preview-audio { margin: auto; width: 100%; max-width: 480px; }
 .preview-text {
   margin: 0;
-  padding: 12px;
+  padding: var(--space-3);
   font-family: Consolas, 'Courier New', Monaco, monospace;
-  font-size: 13px;
+  font-size: var(--text-sm);
   line-height: 1.55;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  background: var(--bg-soft, #f6f6f6);
+  background: var(--bg-soft);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-control);
 }
 .preview-code {
   font-family: Consolas, 'Courier New', Monaco, monospace;
-  font-size: 13px;
+  font-size: var(--text-sm);
   line-height: 1.5;
   white-space: pre;
-  background: var(--bg-soft, #f6f6f6);
+  background: var(--bg-soft);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   margin: 0;
-  padding: 8px 12px;
+  padding: var(--space-2) var(--space-3);
   overflow: auto;
 }
 .preview-csv {
   overflow: auto;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-control);
 }
-.preview-csv table { border-collapse: collapse; width: 100%; font-size: 13px; }
+.preview-csv table { border-collapse: collapse; width: 100%; font-size: var(--text-sm); }
 .preview-csv th, .preview-csv td {
   border: 1px solid var(--line);
-  padding: 6px 10px;
+  padding: var(--space-1-5) var(--space-2-5);
   text-align: left;
   white-space: nowrap;
 }
-.preview-csv th { background: var(--bg-soft, #f6f6f6); }
-.preview-md { font-size: 14px; }
+.preview-csv th { background: var(--bg-soft); }
+.preview-md { font-size: var(--text-md); }
 .preview-fallback {
   margin: auto;
   text-align: center;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-3);
   align-items: center;
 }
 </style>

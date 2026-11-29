@@ -133,7 +133,7 @@ async function remove() {
 
 <template>
   <div v-if="group">
-    <header class="page-head" style="margin-bottom: 24px;">
+    <header class="page-head" style="margin-bottom: var(--space-6);">
       <h1 class="page-title">{{ group.title }}</h1>
       <div v-if="canManage" class="page-actions">
         <IconBtn icon="lucide:pencil" label="Редактировать" @click="editOpen = true" />
@@ -166,9 +166,9 @@ async function remove() {
                   @click="addMember(r.username)"
                 >
                   {{ r.pseudonym }}
-                  <span class="muted" style="font-size: 11px;">{{ r.username }}</span>
+                  <span class="muted" style="font-size: var(--text-xs);">{{ r.username }}</span>
                 </button>
-                <p v-if="!candidates().length" class="muted" style="margin: 6px; font-size: 12px;">
+                <p v-if="!candidates().length" class="muted" style="margin: var(--space-1-5); font-size: var(--text-xs);">
                   {{ memberQuery ? 'Никого не найдено' : 'Все участники уже в группе' }}
                 </p>
               </div>
@@ -248,32 +248,32 @@ async function remove() {
   right: 0;
   z-index: 20;
   width: 260px;
-  background: var(--card, #fff);
-  border: 1px solid var(--line, #e5e5e5);
-  border-radius: 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-field);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-  padding: 8px;
+  padding: var(--space-2);
 }
-.member-combo input { width: 100%; margin-bottom: 6px; }
+.member-combo input { width: 100%; margin-bottom: var(--space-1-5); }
 .member-combo-list {
   max-height: 220px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-0-5);
 }
 .member-combo-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
-  padding: 6px 8px;
+  gap: var(--space-2);
+  padding: var(--space-1-5) var(--space-2);
   border: none;
   background: none;
   text-align: left;
-  border-radius: 6px;
+  border-radius: var(--radius-control);
   cursor: pointer;
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
-.member-combo-item:hover { background: var(--accent-soft, rgba(79, 70, 229, 0.08)); }
+.member-combo-item:hover { background: var(--accent-soft); }
 </style>

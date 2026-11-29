@@ -113,21 +113,21 @@ function onDragStart(name: string, e: DragEvent) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  margin-top: 10px;
+  gap: var(--space-1-5);
+  margin-top: var(--space-2-5);
 }
 .file-chip-wrap { position: relative; display: inline-flex; }
 .file-chip {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
-  font-size: 13px;
+  gap: var(--space-1-5);
+  padding: var(--space-1) var(--space-2-5);
+  font-size: var(--text-sm);
   color: var(--accent);
   text-decoration: none;
-  background: #fff;
+  background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 }
 a.file-chip:hover { border-color: var(--accent); }
 .file-chip svg { width: 13px; height: 13px; flex: none; }
@@ -140,10 +140,10 @@ a.file-chip:hover { border-color: var(--accent); }
   padding: 0;
   display: grid;
   place-items: center;
-  font-size: 11px;
+  font-size: var(--text-xs);
   line-height: 1;
-  color: #fff;
-  background: var(--danger, #d64545);
+  color: var(--accent-ink);
+  background: var(--danger);
   border: none;
   border-radius: 50%;
   cursor: pointer;
@@ -164,30 +164,30 @@ a.file-chip:hover { border-color: var(--accent); }
   max-width: 340px;
   display: flex;
   flex-direction: column;
-  padding: 6px;
-  background: #fff;
+  padding: var(--space-1-5);
+  background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   box-shadow: 0 4px 14px rgba(35, 42, 53, 0.12);
 }
 .files-more-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--space-2);
 }
 .files-more-row > a,
 .files-more-row > span {
   flex: 1;
   min-width: 0;
-  padding: 6px 8px;
-  font-size: 13px;
+  padding: var(--space-1-5) var(--space-2);
+  font-size: var(--text-sm);
   color: var(--ink);
   text-decoration: none;
-  border-radius: 6px;
+  border-radius: var(--radius-control);
   overflow-wrap: anywhere;
 }
-a.files-more-row > a:hover { background: var(--bg-soft, #f6f6f6); }
+a.files-more-row > a:hover { background: var(--bg-soft); }
 .files-more-row .chip-x {
   position: static;
   flex: none;

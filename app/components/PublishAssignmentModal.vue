@@ -92,11 +92,11 @@ async function save() {
       <p v-if="loadError" class="error">{{ loadError }}</p>
       <p v-else-if="loading" class="muted">Загрузка…</p>
       <template v-else>
-        <label class="enroll-item" style="margin-bottom: 6px;">
+        <label class="enroll-item" style="margin-bottom: var(--space-1-5);">
           <input v-model="scope" type="radio" value="all">
           <span class="enroll-name">Всем ученикам курса</span>
         </label>
-        <label class="enroll-item" style="margin-bottom: 10px;">
+        <label class="enroll-item" style="margin-bottom: var(--space-2-5);">
           <input v-model="scope" type="radio" value="chosen">
           <span class="enroll-name">Выбранным ученикам</span>
         </label>
@@ -108,7 +108,7 @@ async function save() {
               v-model="search"
               class="modal-search"
               placeholder="Поиск по имени…"
-              style="margin-bottom: 8px;"
+              style="margin-bottom: var(--space-2);"
             >
             <p v-if="!filteredStudents.length" class="muted">Никого не найдено.</p>
             <ul v-else class="enroll-list" style="max-height: min(430px, 55vh); overflow-y: auto;">
@@ -127,7 +127,7 @@ async function save() {
         </template>
       </template>
 
-      <div style="margin-top: 14px;">
+      <div style="margin-top: var(--space-3-5);">
         <GroupField v-model="selectedGroups" :slug="slug" />
       </div>
 

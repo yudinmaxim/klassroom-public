@@ -20,7 +20,7 @@ async function copy() {
   <div class="card">
     <h2>Пароль передан один раз — запишите его сейчас</h2>
     <div class="secret">{{ secret }}</div>
-    <p class="row" style="margin-top: 10px;">
+    <p class="row" style="margin-top: var(--space-2-5);">
       <button class="small" @click="copy">
         {{ copied ? 'Скопировано ✓' : 'Скопировать' }}
       </button>

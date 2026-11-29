@@ -129,32 +129,32 @@ const fmtDate = (iso: string) => new Date(iso).toLocaleString('ru-RU', { dateSty
 
 <style scoped>
 .quiz-section {
-  margin-top: 28px;
+  margin-top: var(--space-7);
   border-top: 1px solid var(--line);
-  padding-top: 18px;
+  padding-top: var(--space-5);
 }
 .quiz-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
 }
-.quiz-head h2 { margin: 0; font-size: 18px; }
+.quiz-head h2 { margin: 0; font-size: var(--text-2xl); }
 .quiz-list {
   list-style: none;
-  margin: 12px 0 0;
+  margin: var(--space-3) 0 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
 }
 .quiz-item {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
+  gap: var(--space-3);
+  padding: var(--space-2-5) var(--space-3-5);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius-field);
   background: var(--card, transparent);
   max-width: 480px;
   cursor: pointer;
@@ -162,7 +162,7 @@ const fmtDate = (iso: string) => new Date(iso).toLocaleString('ru-RU', { dateSty
 .quiz-item:hover { border-color: var(--accent); }
 .quiz-info { flex: 1; min-width: 0; }
 .quiz-title { font-weight: 600; }
-.quiz-meta { margin: 2px 0 0; font-size: 12.5px; }
-.quiz-actions { display: flex; gap: 4px; }
-.btn-link { font-size: 13.5px; white-space: nowrap; }
+.quiz-meta { margin: var(--space-0-5) 0 0; font-size: var(--text-xs); }
+.quiz-actions { display: flex; gap: var(--space-1); }
+.btn-link { font-size: var(--text-md); white-space: nowrap; }
 </style>

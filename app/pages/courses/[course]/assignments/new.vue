@@ -112,7 +112,7 @@ async function save() {
         Название
         <input v-model="form.title">
       </label>
-      <div class="row" style="gap: 16px;">
+      <div class="row" style="gap: var(--space-4);">
         <label>
           Дата сдачи
           <input v-model="form.due" type="date">
@@ -128,7 +128,7 @@ async function save() {
       </div>
       <div
         class="md-editor-wrap"
-        style="margin-top: 10px;"
+        style="margin-top: var(--space-2-5);"
         @dragover="descDrop.onDragover"
         @dragleave="descDrop.onDragleave"
         @drop="descDrop.onDrop"
@@ -141,11 +141,11 @@ async function save() {
           :toolbars="MD_TOOLBARS"
         />
       </div>
-      <div style="margin-top: 14px;">
-        <h3 style="margin-bottom: 6px;">Ссылки</h3>
+      <div style="margin-top: var(--space-3-5);">
+        <h3 style="margin-bottom: var(--space-1-5);">Ссылки</h3>
         <LinksField v-model="form.links" :content="form.description" :highlight="highlightInEditor" />
       </div>
-      <div style="margin-top: 14px;">
+      <div style="margin-top: var(--space-3-5);">
         <GroupField v-model="form.groups" :slug="slug" />
       </div>
     </div>

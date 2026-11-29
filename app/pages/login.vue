@@ -42,7 +42,7 @@ async function submit() {
         <p v-if="error" class="error">{{ error }}</p>
         <button class="primary" :disabled="busy">Войти</button>
       </form>
-      <p v-if="setupAvailable" class="muted" style="margin-top: 16px;">
+      <p v-if="setupAvailable" class="muted" style="margin-top: var(--space-4);">
         Первый запуск?
         <NuxtLink to="/setup">Создайте администратора →</NuxtLink>
       </p>

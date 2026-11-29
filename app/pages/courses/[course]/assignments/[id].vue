@@ -458,26 +458,26 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
       />
 
       <!-- Сдача ученика -->
-      <div v-if="!canEdit && assignment.status === 'published'" style="margin-top: 22px; border-top: 1px solid var(--line); padding-top: 16px;">
+      <div v-if="!canEdit && assignment.status === 'published'" style="margin-top: var(--space-6); border-top: 1px solid var(--line); padding-top: var(--space-4);">
         <h2>{{ studentStatusTitle }}</h2>
         <template v-if="mySubmission">
           <p class="muted">
             <template v-if="mySubmission.grade !== null">Оценка: <strong>{{ mySubmission.grade }}</strong> · </template><template v-if="fmtDate(mySubmission.submittedAt)">Сдано {{ fmtDate(mySubmission.submittedAt) }}</template>
           </p>
-          <div class="card" style="margin: 10px 0;">
+          <div class="card" style="margin: var(--space-2-5) 0;">
             <strong>Ваш ответ:</strong>
             <MdBody
               :html="mySubmission.html"
               :files="subFiles(myUsername, mySubmission.attachments)"
-              style="margin: 6px 0 0; font-size: 14px;"
+              style="margin: var(--space-1-5) 0 0; font-size: var(--text-md);"
             />
             <div v-if="mySubmission.feedback" class="card card-nested">
               <strong>Комментарий учителя:</strong>
-              <p style="white-space: pre-wrap; margin: 6px 0 0;">{{ mySubmission.feedback }}</p>
+              <p style="white-space: pre-wrap; margin: var(--space-1-5) 0 0;">{{ mySubmission.feedback }}</p>
             </div>
           </div>
           <template v-if="assignment.canResubmit">
-            <h3 style="margin: 14px 0 8px;">Ответ на задание</h3>
+            <h3 style="margin: var(--space-3-5) 0 var(--space-2);">Ответ на задание</h3>
             <div
               class="md-editor-wrap sm"
               @dragover="answerDrop.onDragover"
@@ -491,7 +491,7 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
                 :toolbars="MD_TOOLBARS"
               />
             </div>
-            <div class="row" style="margin-top: 10px; gap: 10px; align-items: center;">
+            <div class="row" style="margin-top: var(--space-2-5); gap: var(--space-2-5); align-items: center;">
               <AttachmentField
                 :items="mySubmission?.attachments ?? []"
                 :busy="attachBusy"
@@ -500,19 +500,19 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
                 @upload="uploadAttachment"
                 @remove="removeAttachment"
               />
-              <span class="muted" style="font-size: 12px; line-height: 1.5;">
+              <span class="muted" style="font-size: var(--text-xs); line-height: 1.5;">
                 до 10 МБ · файл можно перетащить прямо в текст или из чипа — в текст.
                 В тексте: <code>![подпись](имя.png)</code> — картинка, <code>[имя.pdf](имя.pdf)</code> — ссылка.
                 Удалить файл, который упоминается в ответе, нельзя.
               </span>
             </div>
           </template>
-          <p v-else class="muted" style="margin-top: 10px;">
+          <p v-else class="muted" style="margin-top: var(--space-2-5);">
             Пересдача запрещена — преподаватель не разрешил сдавать работу повторно.
           </p>
         </template>
         <template v-else>
-          <h3 style="margin: 14px 0 8px;">Ответ на задание</h3>
+          <h3 style="margin: var(--space-3-5) 0 var(--space-2);">Ответ на задание</h3>
           <div
             class="md-editor-wrap sm"
             @dragover="answerDrop.onDragover"
@@ -531,29 +531,29 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
         <button
           v-if="!mySubmission || assignment.canResubmit"
           class="primary"
-          style="margin-top: 8px;"
+          style="margin-top: var(--space-2);"
           :disabled="submitBusy || !answer.trim()"
           @click="submit"
         >
           {{ submitBusy ? 'Отправляю…' : mySubmission ? 'Пересдать' : 'Сдать' }}
         </button>
       </div>
-      <p v-else-if="!canEdit" class="muted" style="margin-top: 22px;">
+      <p v-else-if="!canEdit" class="muted" style="margin-top: var(--space-6);">
         Задание {{ statusLabel(assignment.status).toLowerCase() }}.
       </p>
 
       <!-- Сдачи учителя -->
-      <div v-if="canEdit" style="margin-top: 22px; border-top: 1px solid var(--line); padding-top: 16px;">
+      <div v-if="canEdit" style="margin-top: var(--space-6); border-top: 1px solid var(--line); padding-top: var(--space-4);">
         <h2>Сдачи ({{ submissions.length }})</h2>
         <p v-if="subsLoading" class="muted">Загрузка…</p>
         <p v-else-if="!submissions.length" class="muted">Сдач пока нет.</p>
-        <div v-for="s in submissions" :key="s.username" class="card" style="margin-bottom: 10px;">
+        <div v-for="s in submissions" :key="s.username" class="card" style="margin-bottom: var(--space-2-5);">
           <div class="row sub-head" style="justify-content: space-between;" @click="toggleSub(s.username)">
             <div>
               <strong>{{ pseudo(s.username) }}</strong>
               <span class="muted"> · {{ s.username }}</span>
             </div>
-            <div class="row" style="gap: 10px;">
+            <div class="row" style="gap: var(--space-2-5);">
               <span v-if="openSub !== s.username && datesLabel(s.submittedAt, s.updatedAt)" class="muted">
                 {{ datesLabel(s.submittedAt, s.updatedAt) }}
               </span>
@@ -572,7 +572,7 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
               />
             </div>
           </div>
-          <div v-if="openSub === s.username" style="margin-top: 10px;">
+          <div v-if="openSub === s.username" style="margin-top: var(--space-2-5);">
             <!-- Текущая версия сдачи -->
             <div class="sub-answer">
               <div class="row sub-meta">
@@ -598,13 +598,13 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
             </div>
 
             <!-- История версий — как диалог -->
-            <div style="margin-top: 12px;">
+            <div style="margin-top: var(--space-3);">
               <button class="small" @click="toggleHistory(s.username)">
                 {{ historyOpen[s.username] ? 'Скрыть историю' : 'Показать историю' }}
                 <template v-if="historyFor[s.username]?.length"> ({{ historyFor[s.username].length }})</template>
               </button>
-              <p v-if="historyLoading === s.username" class="muted" style="margin: 6px 0 0;">Загрузка…</p>
-              <p v-else-if="historyOpen[s.username] && !historyFor[s.username]?.length" class="muted" style="margin: 6px 0 0;">
+              <p v-if="historyLoading === s.username" class="muted" style="margin: var(--space-1-5) 0 0;">Загрузка…</p>
+              <p v-else-if="historyOpen[s.username] && !historyFor[s.username]?.length" class="muted" style="margin: var(--space-1-5) 0 0;">
                 Предыдущих версий нет — это первая сдача.
               </p>
               <div v-else-if="historyOpen[s.username]" class="sub-history">
@@ -637,10 +637,10 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
               </div>
             </div>
 
-            <div class="form" style="margin-top: 27px;">
+            <div class="form" style="margin-top: var(--space-7);">
               <h3 class="sub-grade-title">Оценивание</h3>
               <div class="row">
-                <label style="display: flex; align-items: center; gap: 8px;">
+                <label style="display: flex; align-items: center; gap: var(--space-2);">
                   Оценка
                   <input
                     v-model.number="gradeForms[s.username].grade"
@@ -687,13 +687,13 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
     </div>
 
     <!-- Редактирование -->
-    <div v-if="editing" style="margin-top: 14px;">
+    <div v-if="editing" style="margin-top: var(--space-3-5);">
       <div class="form">
         <label>
           Название
           <input v-model="form.title">
         </label>
-        <div class="row" style="gap: 16px;">
+        <div class="row" style="gap: var(--space-4);">
           <label>
             Дата сдачи
             <input v-model="form.due" type="date">
@@ -709,7 +709,7 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
         </div>
         <div
           class="md-editor-wrap"
-          style="margin-top: 10px;"
+          style="margin-top: var(--space-2-5);"
           @dragover="descDrop.onDragover"
           @dragleave="descDrop.onDragleave"
           @drop="descDrop.onDrop"
@@ -722,11 +722,11 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
             :toolbars="MD_TOOLBARS"
           />
         </div>
-        <div style="margin-top: 14px;">
-          <h3 style="margin-bottom: 6px;">Ссылки</h3>
+        <div style="margin-top: var(--space-3-5);">
+          <h3 style="margin-bottom: var(--space-1-5);">Ссылки</h3>
           <LinksField v-model="form.links" :content="form.description" :highlight="highlightDescRef" />
         </div>
-        <div style="margin-top: 14px;">
+        <div style="margin-top: var(--space-3-5);">
           <GroupField v-model="form.groups" :slug="slug" />
         </div>
       </div>
@@ -769,13 +769,13 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
 <style scoped>
 .sub-head {
   cursor: pointer;
-  border-radius: 8px;
-  padding: 2px 4px;
-  margin: -2px -4px;
+  border-radius: var(--radius-control);
+  padding: var(--space-0-5) var(--space-1);
+  margin: calc(var(--space-0-5) * -1) calc(var(--space-1) * -1);
 }
 .sub-caret {
   align-self: center;
-  color: var(--muted, #888);
+  color: var(--muted);
   flex-shrink: 0;
 }
 .chat-btn { position: relative; }
@@ -786,45 +786,45 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: var(--danger, #d64545);
+  background: var(--danger);
 }
 .sub-grade-title {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--text-lg);
 }
 .sub-answer {
   border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 12px 14px;
-  background: var(--card, #fff);
+  border-radius: var(--radius-field);
+  padding: var(--space-3) var(--space-3-5);
+  background: var(--card);
 }
 .sub-meta {
   justify-content: space-between;
   align-items: baseline;
-  gap: 12px;
+  gap: var(--space-3);
 }
 .sub-body {
-  margin: 8px 0 0;
-  font-size: 14px;
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-md);
 }
 .sub-body-sm {
   white-space: pre-wrap;
-  margin: 6px 0 0;
-  font-size: 13px;
+  margin: var(--space-1-5) 0 0;
+  font-size: var(--text-sm);
 }
 .sub-history {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-top: 10px;
+  gap: var(--space-2);
+  margin-top: var(--space-2-5);
 }
 .sub-version {
-  padding: 10px 12px;
-  background: var(--bg-soft, #f6f6f6);
+  padding: var(--space-2-5) var(--space-3);
+  background: var(--bg-soft);
   border: 1px solid var(--line);
   border-left: 3px solid color-mix(in srgb, var(--accent) 55%, var(--line));
-  border-radius: 8px;
+  border-radius: var(--radius-control);
 }
 /* комментарий учителя внутри версии — белая подложка, чтобы не сливался с фоном блока */
-.sub-version .card-nested { background: var(--card, #fff); }
+.sub-version .card-nested { background: var(--card); }
 </style>

@@ -35,11 +35,4 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   </BaseModal>
 </template>
 
-<style scoped>
-.danger-btn {
-  background: var(--danger);
-  border-color: var(--danger);
-  color: #fff;
-}
-.danger-btn:hover:not(:disabled) { filter: brightness(1.08); }
-</style>
+

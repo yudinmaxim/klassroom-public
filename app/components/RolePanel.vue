@@ -68,11 +68,11 @@ async function save() {
         <fieldset
           v-for="g in PERMISSION_GROUPS"
           :key="g"
-          style="border: 1px solid var(--line); border-radius: 8px; padding: 12px;"
+          style="border: 1px solid var(--line); border-radius: var(--radius-control); padding: var(--space-3);"
         >
-          <legend style="padding: 0 6px; color: var(--muted); font-size: 13px;">{{ GROUP_TITLES[g] }}</legend>
-          <div v-for="p in PERMISSION_CATALOG.filter(p => p.group === g)" :key="p.code" class="tip" style="margin: 4px 0;">
-            <label style="display: flex; gap: 8px; align-items: center; color: var(--ink); font-size: 14px;">
+          <legend style="padding: 0 var(--space-1-5); color: var(--muted); font-size: var(--text-sm);">{{ GROUP_TITLES[g] }}</legend>
+          <div v-for="p in PERMISSION_CATALOG.filter(p => p.group === g)" :key="p.code" class="tip" style="margin: var(--space-1) 0;">
+            <label style="display: flex; gap: var(--space-2); align-items: center; color: var(--ink); font-size: var(--text-md);">
               <input
                 type="checkbox"
                 :checked="permissions.has(p.code)"

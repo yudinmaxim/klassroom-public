@@ -90,7 +90,7 @@ function avgClass(avg: number | null) {
     <p v-if="error" class="error">{{ error }}</p>
     <p v-else-if="!visibleSections.length" class="muted">Нет курсов с опубликованными заданиями.</p>
 
-    <div v-for="s in visibleSections" :key="s.course.slug" class="card gb-card" style="margin-bottom: 16px;">
+    <div v-for="s in visibleSections" :key="s.course.slug" class="card gb-card" style="margin-bottom: var(--space-4);">
       <div class="gb-course-head">
         <h2 style="margin: 0;">
           Курс: <NuxtLink :to="`/courses/${s.course.slug}`">{{ s.course.title }}</NuxtLink>
@@ -174,15 +174,15 @@ function avgClass(avg: number | null) {
 .table-wrap {
   overflow-x: auto;
 }
-.gb-card { padding: 18px 20px 10px; }
+.gb-card { padding: var(--space-5) var(--space-5) var(--space-2-5); }
 .gb-course-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
 }
-.gb-stats { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.gb-stats { font-size: var(--text-sm); color: var(--muted); white-space: nowrap; }
 
 .gradebook {
   /* separate, не collapse — иначе sticky-колонка глючит с border-collapse */
@@ -192,7 +192,7 @@ function avgClass(avg: number | null) {
 }
 .gradebook th,
 .gradebook td {
-  padding: 8px 12px;
+  padding: var(--space-2) var(--space-3);
   border-bottom: 1px solid var(--line);
   text-align: center;
   white-space: nowrap;
@@ -202,7 +202,7 @@ function avgClass(avg: number | null) {
 .gradebook tbody tr:hover td { background: color-mix(in srgb, var(--accent) 6%, var(--bg-soft)); }
 
 .gradebook th {
-  font-size: 11px;
+  font-size: var(--text-xs);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -213,14 +213,14 @@ function avgClass(avg: number | null) {
   display: inline-flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: var(--space-0-5);
   text-decoration: none;
   color: var(--ink);
   max-width: 140px;
 }
 .gb-asg-link:hover .gb-asg-title { color: var(--accent); text-decoration: underline; }
 .gb-asg-title {
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 600;
   text-transform: none;
   letter-spacing: 0;
@@ -229,7 +229,7 @@ function avgClass(avg: number | null) {
   white-space: nowrap;
   max-width: 140px;
 }
-.gb-asg-due { font-size: 10px; font-weight: 400; color: var(--muted); text-transform: none; letter-spacing: 0; }
+.gb-asg-due { font-size: var(--text-2xs); font-weight: 400; color: var(--muted); text-transform: none; letter-spacing: 0; }
 
 .gb-student {
   text-align: left !important;
@@ -247,48 +247,48 @@ function avgClass(avg: number | null) {
 .gb-who {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   font-weight: 500;
 }
 .gb-who-text { display: flex; flex-direction: column; line-height: 1.25; }
-.gb-who-name { font-size: 13px; }
-.gb-who-login { font-size: 11px; }
+.gb-who-name { font-size: var(--text-sm); }
+.gb-who-login { font-size: var(--text-xs); }
 .avatar-xs {
   width: 22px;
   height: 22px;
-  font-size: 10px;
-  border-radius: 7px;
+  font-size: var(--text-2xs);
+  border-radius: var(--radius-control);
 }
 
 .gb-badge {
   display: inline-flex;
   align-items: baseline;
   justify-content: center;
-  gap: 1px;
+  gap: var(--space-px);
   min-width: 34px;
-  padding: 3px 9px;
-  border-radius: 999px;
-  font-size: 13px;
+  padding: var(--space-1) var(--space-2-5);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
   font-weight: 600;
   line-height: 1.3;
 }
-.gb-badge small { font-size: 10px; font-weight: 500; opacity: 0.75; }
+.gb-badge small { font-size: var(--text-2xs); font-weight: 500; opacity: 0.75; }
 .gb-badge.ok {
-  background: color-mix(in srgb, var(--ok) 14%, #fff);
+  background: color-mix(in srgb, var(--ok) 14%, var(--card));
   color: var(--ok);
 }
 .gb-badge.done {
-  background: color-mix(in srgb, var(--ok) 10%, #fff);
+  background: color-mix(in srgb, var(--ok) 10%, var(--card));
   color: var(--ok);
 }
 .gb-badge.wait {
-  background: color-mix(in srgb, var(--warn) 30%, #fff);
+  background: color-mix(in srgb, var(--warn) 30%, var(--card));
   color: var(--warn-ink);
 }
 .gb-none { color: var(--muted); opacity: 0.5; }
 
 .gb-avg { font-weight: 600; }
-.gb-avg-val { font-size: 13px; }
+.gb-avg-val { font-size: var(--text-sm); }
 .avg-good { color: var(--ok); }
 .avg-mid { color: var(--accent); }
 .avg-bad { color: var(--danger); }

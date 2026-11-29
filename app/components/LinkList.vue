@@ -80,34 +80,34 @@ function titleTip(e: MouseEvent, full: string) {
 .ext-links {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  margin-top: 16px;
+  gap: var(--space-1-5);
+  margin-top: var(--space-4);
 }
 .ext-link {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
   border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--card, #fff);
+  border-radius: var(--radius-control);
+  background: var(--card);
   color: var(--ink);
   text-decoration: none;
-  font-size: 14px;
+  font-size: var(--text-md);
   max-width: 480px;
 }
 .ext-link:hover { border-color: var(--accent); }
 .ext-link svg { width: 15px; height: 15px; flex: none; color: var(--accent); }
 .ext-link-title { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.ext-link-domain { color: var(--muted); font-size: 12px; flex: none; }
-.ext-link-stats { color: var(--muted); font-size: 12px; flex: none; }
+.ext-link-domain { color: var(--muted); font-size: var(--text-xs); flex: none; }
+.ext-link-stats { color: var(--muted); font-size: var(--text-xs); flex: none; }
 .ext-link-info {
   flex: none;
   width: 16px; height: 16px;
   border-radius: 50%;
   border: 1px solid var(--line);
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--text-xs);
   display: inline-grid;
   place-items: center;
   cursor: default;
