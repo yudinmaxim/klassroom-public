@@ -9,6 +9,8 @@ import type { RenderedMaterial, TocEntry } from '../ports/material-plugin'
  *
  * Особенности:
  *  - raw HTML в markdown игнорируется (html: false) + санитизация после;
+ *  - breaks: true — одиночный перенос строки → <br> (GFM-поведение,
+ *    совпадает с превью md-editor-v3 в редакторе);
  *  - заголовки 2–3 уровня получают стабильные id → оглавление (TOC);
  *  - `[[slug]]` — внутренние ссылки между материалами курса;
  *  - `![alt](файл.png)` / `[текст](файл.pdf)` — вложения материала,
@@ -27,7 +29,7 @@ const AUTO_MIN_RELEVANCE = 3
 const md = new MarkdownIt({
   html: false,
   linkify: true,
-  breaks: false,
+  breaks: true,
   // подсветка кода в fenced-блоках ```lang (highlight.js, common-сборка)
   highlight(code, lang) {
     try {

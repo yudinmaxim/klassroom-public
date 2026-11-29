@@ -125,6 +125,12 @@ test('renderDocMarkdown: подсветка кода генерирует langua
   assert.ok(r.html.includes('language-python'))
 })
 
+test('renderDocMarkdown: одиночный перенос строки → <br>, пустая строка — новый абзац', () => {
+  const r = renderDocMarkdown('строка один\nстрока два\n\nновый абзац', renderCtx)
+  assert.ok(r.html.includes('строка один<br />\nстрока два'), r.html)
+  assert.ok(r.html.includes('</p>\n<p>новый абзац'), r.html)
+})
+
 // --- пермишены ---
 
 test('permissions: admin имеет все пермишены', () => {
