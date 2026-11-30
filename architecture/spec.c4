@@ -12,4 +12,11 @@ specification {
 
   relationship sync
   relationship async
+  // «uses» — логическое обращение раздела UI к API/хранилищам
+  // (точечный пунктир + янтарный), в отличие от нейтральных
+  // линий реального пути данных api → core → stores → datastore.
+  relationship uses {
+    line dotted
+    color amber
+  }
 }

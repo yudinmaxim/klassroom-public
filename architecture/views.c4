@@ -1,16 +1,98 @@
 views {
   // Контекстная диаграмма: акторы, система, внешние зависимости.
+  // Компоненты web/api исключены — у них отдельные виды ниже.
   view index {
     title 'Контекст'
     include *
+    exclude klassroom.web.*
+    exclude klassroom.api.*
   }
 
-  // Внутренности системы: контейнеры, ядро, адаптеры, хранилища.
+  // Инфраструктурный вид: контейнеры, ядро, адаптеры, хранилища.
+  // Разделы Web UI и компоненты API здесь не показываем —
+  // у web-разделов отдельные карты ниже.
   view containers of klassroom {
     title 'Контейнеры'
     include *
+    // Связи разделов web.* (в обе стороны) не поднимаем до контейнера:
+    // они показаны на отдельных картах разделов ниже.
+    exclude klassroom.web.* -> *
+    exclude * -> klassroom.web.*
     include gitCli
     include internet.extSites
+  }
+
+  // ------------------------------------------------------------------
+  // Карты разделов Web UI: страница → API-цепочка → её хранилища.
+  // Прямые связи «раздел → datastore» подписаны эндпоинтами;
+  // цепочка api → core → stores → datastore показывает реальный путь.
+  // ------------------------------------------------------------------
+
+  view auth-pages {
+    title 'Auth-страницы'
+    include klassroom.web
+    include klassroom.web.authPages
+    include klassroom.api
+    include klassroom.core
+    include klassroom.stores
+    include klassroom.users
+    include klassroom.sessions
+    include klassroom.qrTokens
+  }
+
+  view home {
+    title 'Главная — курсы'
+    include klassroom.web
+    include klassroom.web.home
+    include klassroom.api
+    include klassroom.core
+    include klassroom.stores
+    include klassroom.content
+  }
+
+  view grades {
+    title 'Журнал оценок'
+    include klassroom.web
+    include klassroom.web.grades
+    include klassroom.api
+    include klassroom.core
+    include klassroom.stores
+    include klassroom.content
+    include klassroom.users
+  }
+
+  view feed {
+    title 'Лента'
+    include klassroom.web
+    include klassroom.web.feed
+    include klassroom.api
+    include klassroom.core
+    include klassroom.stores
+    include klassroom.content
+  }
+
+  view admin {
+    title 'Админка'
+    include klassroom.web
+    include klassroom.web.admin
+    include klassroom.api
+    include klassroom.core
+    include klassroom.stores
+    include klassroom.users
+    include klassroom.activity
+    include klassroom.roles
+    include klassroom.qrTokens
+    include klassroom.content
+  }
+
+  view course {
+    title 'Раздел курса'
+    include klassroom.web
+    include klassroom.web.course
+    include klassroom.api
+    include klassroom.core
+    include klassroom.stores
+    include klassroom.content
   }
 
   // Поток входа: пароль или QR-токен → сессия → cookie.

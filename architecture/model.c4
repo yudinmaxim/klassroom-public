@@ -6,114 +6,275 @@ model {
   admin = person 'Администратор' {
     description '''
       Управляет пользователями, ролями и всей платформой.
+      Не привязан к курсу: видит все курсы, может сбрасывать пароли,
+      выдавать QR-токены и настраивать роли.
     '''
   }
 
   teacher = person 'Учитель' {
     description '''
       Ведёт курсы: материалы, задания, группы, журнал посещаемости.
+      Права действуют только в пределах своих курсов
+      (resource-scoped пермишены).
     '''
   }
 
   student = person 'Ученик' {
     description '''
       Смотрит материалы, проходит квизы, сдаёт задания.
+      Видит только курсы, в которые зачислен.
     '''
   }
 
   internet = system 'Интернет' {
     extSites = container 'Внешние сайты' {
       description '''
-        Произвольные URL из контента — сервер запрашивает их для link-title,
-        перед этим проходит SSRF-гард (только публичные http(s)).
+        Произвольные URL из контента (поле «ссылка» в редакторе).
+        Сервер запрашивает их для link-title — превью заголовка страницы.
+        Перед запросом URL проходит SSRF-гард: только публичные http(s),
+        loopback/private/link-local/metadata-адреса отклоняются —
+        чтобы контент не мог заставить сервер ходить во внутреннюю сеть.
       '''
     }
   }
 
   gitCli = system 'git CLI' {
     description '''
-      Вызывается сервером для коммитов журнала в репозиторий content/
-      (specs/03-git-journal.md). Система никогда не читает git как данные.
+      Вызывается сервером (execFile) для коммитов журнала в репозиторий
+      content/ (specs/03-git-journal.md). Зачем: git — это аудит изменений
+      (кто/когда/что) и транспорт бэкапов; истина остаётся в файлах,
+      система никогда не читает git как данные.
+      Мутации коалесцируются в один коммит через debounce-окно (~10 c),
+      коммиты сериализуются одним воркером.
     '''
   }
 
   klassroom = system 'Классная комната' {
     title 'Классная комната'
     description '''
-      Nuxt 4 full-stack: Vue-интерфейс + Nitro API в одном процессе.
-      Мутатации контента сериализуются per-course write-очередью
-      и фиксируются в git-журнале от лица актора.
+      Самохостная площадка для проведения занятий (один процесс, без БД).
+      Архитектурный принцип: **ни один роут не трогает fs/yaml напрямую** —
+      всё идёт через порты хранилищ, поэтому файловый адаптер можно
+      заменить на SQLite/другое без переписывания API.
+      Мутации контента сериализуются per-course write-очередью
+      и фиксируются в git-журнале от лица актора (псевдоним).
     '''
 
     web = container 'Web UI' {
       technology 'Vue 3 · Nuxt'
       description '''
         Страницы и компоненты (app/): курсы, редакторы, UI-кит
-        (BaseModal, SidePanel, IconBtn…).
+        (BaseModal, SidePanel, IconBtn…). Данные грузит только
+        родительская страница раздела и раздаёт детям через
+        provide/inject — вкладки не дублируют запросы.
+        Фронт не проверяет права сам — только прячет недоступные
+        кнопки по флагам из ответа API (canManage, canViewRoster…);
+        реальные проверки — на сервере.
+        Каждый авторизованный запрос дополнительно читает
+        sessions/ (requireUser → снапшот UserPublic), поэтому
+        сессии не показаны отдельными связями на каждом разделе.
       '''
+
+      authPages = component 'Auth-страницы' {
+        description '''
+          /login, /login/qr, /setup — единственные страницы без
+          сайдбара/топбара (bare layout в AppNav). Вход по
+          логину+паролю, по QR-токену и первичная настройка
+          первого администратора. Сессия — httpOnly-кука.
+        '''
+      }
+
+      home = component 'Главная /' {
+        description '''
+          Дашборд курсов: статистика и сетка карточек доступных
+          курсов (GET /api/courses — список уже отфильтрован
+          сервером по области роли). Кнопка «Создать курс»
+          видна при пермишене courses.create; создание делает
+          пользователя владельцем курса.
+        '''
+      }
+
+      grades = component 'Журнал оценок /grades' {
+        description '''
+          Сводная ведомость (GET /api/grades): строки — ученики,
+          колонки — задания по всем доступным курсам. Видимость
+          ячеек определяется сервером: ученик видит свои работы
+          (submissions.view.own), проверяющий — всех
+          (submissions.view.all). Экспорт в CSV/Markdown.
+        '''
+      }
+
+      feed = component 'Лента /stream' {
+        description '''
+          Глобальная лента постов по всем доступным курсам
+          (GET/POST /api/stream) + live-обновление через SSE
+          /notify. Посты создаются в контексте курса, но
+          отображаются общим потоком с фильтром по курсу.
+        '''
+      }
+
+      admin = component 'Админка /admin/*' {
+        description '''
+          Платформенный раздел, пункты меню видны только роли
+          admin (AppNav проверяет user.role, сервер — пермишены):
+          /admin/users — аккаунты: список с фильтрами/пагинацией,
+          сброс пароля, правка роли/псевдонима, QR-вход, колонка
+          «Активность» (lastSeenAt + дни из activity/);
+          пермишены users.view.platform, users.manage,
+          users.activity.view, users.qr.generate.
+          /admin/roles — роли и наборы пермишенов (roles.manage);
+          переопределения хранятся в roles/<name>.yml.
+        '''
+      }
+
+      course = component 'Раздел курса /courses/<slug>' {
+        description '''
+          Лейаут с панелью вкладок — каждая вкладка часть пути
+          (F5 и прямая ссылка работают). Родитель грузит
+          GET /api/courses/<slug> и раздаёт данные + флаги прав
+          (canManage, canMaterials, canAssignments, canViewRoster,
+          canViewAttendance, canManageAttendance) через
+          provide/inject; скрытые вкладки сервер всё равно
+          отфильтрует по пермишенам.
+          Вкладки:
+          - «Информация» — карточка курса, courses.view;
+          - «Темы» — материалы курса: дерево тем, документы
+            (markdown-рендер, вложения), квизы; чтение
+            materials.view, правки materials.edit;
+          - «Задания» — ДЗ: список, создание (assignments.create),
+            сдачи и проверка (submissions.*), чат по сдаче;
+          - «Лента» — поток постов курса;
+          - «Учащиеся» — ростер и группы, courses.roster.view /
+            courses.roster.manage (скрыта без права);
+          - «Посещаемость» — журнал занятий и отметки,
+            courses.attendance.view / courses.attendance.manage
+            (скрыта без права);
+          - «Группы» — управление группами курса, courses.manage
+            (видна только при canManage).
+        '''
+      }
     }
 
     api = container 'Nitro API' {
       technology 'Nitro · h3'
       description '''
-        Файловые роуты server/api/**, middleware (CSRF, пассивная
-        активность), SSE-канал уведомлений /notify.
+        Файловый роутинг server/api/**: каждый эндпоинт — отдельный
+        файл вида `<ресурс>/index.get.ts`. Проверки прав — только здесь
+        и в адаптерах; фронт лишь прячет недоступные кнопки по флагам
+        из ответа. Также middleware (CSRF, пассивная активность)
+        и SSE-канал уведомлений.
       '''
 
       routes = component 'API-роуты' {
-        description 'server/api/** — каждый эндпоинт отдельным файлом.'
+        description '''
+          server/api/** — доменные эндпоинты: курсы, материалы,
+          задания, квизы, группы, посещаемость, пользователи, роли.
+          Входные данные валидируются zod-схемами до доменной логики.
+        '''
       }
 
       middleware = component 'Middleware' {
-        description 'server/middleware: csrf, activity.'
+        description '''
+          server/middleware: csrf — проверка Origin/токена на мутации;
+          activity — троттлированная запись lastSeenAt/дней активности
+          для авторизованных запросов (основа «пассивной посещаемости»).
+        '''
       }
 
       sse = component 'SSE /notify' {
-        description 'server/routes/notify.get.ts + server/lib/events.ts — эфемерные уведомления.'
+        description '''
+          server/routes/notify.get.ts + server/lib/events.ts.
+          Эфемерные уведомления онлайн-участникам после мутаций
+          (новый пост, комментарий, оценка). Истории нет — кто офлайн,
+          увидит состояние при следующей загрузке. Держит in-memory
+          реестр подключений, heartbeat 25 c.
+        '''
       }
     }
 
     core = container 'Доменное ядро' {
       technology 'server/lib · server/ports · server/utils'
       description '''
-        Чистые примитивы и порты хранилищ: markdown-рендер (markdown-it +
-        sanitize), permissions, сессии, пароли (argon2), QR-токены,
-        rate-limit, SSRF-гард, atomic-запись, slug, zod-валидация,
-        события. Роуты работают только через порты — fs/yaml/unstorage
-        напрямую не импортируются.
+        Чистые примитивы и контракты хранилищ — без привязки к fs.
+        lib: markdown-рендер (markdown-it + sanitize-html, breaks: true),
+        permissions (каталог кодов + resource-scope), сессии,
+        пароли (argon2), QR-токены, rate-limit, SSRF-гард, atomic-запись
+        (temp+rename), slug, zod-валидация, SSE-события.
+        ports: интерфейсы ContentStore / UserStore / RoleStore /
+        MaterialPlugin. utils: DI-синглтоны use*Store() — адаптер
+        выбирается один раз за жизнь процесса.
       '''
     }
 
     stores = container 'Файловые адаптеры' {
       technology 'server/adapters'
       description '''
-        Реализации портов ContentStore / UserStore / RoleStore поверх
-        YAML-файлов (atomic write + per-course очередь).
+        Реализации портов поверх YAML-файлов + бинарных вложений.
+        Права доступа — часть домена: адаптер сам проверяет пермишены
+        по actor (роуты не дублируют проверки). Записи атомарны,
+        мутации контента сериализуются per-course write-очередью,
+        каждая мутация вызывает git-journal.record().
       '''
     }
 
     content = datastore 'content/' {
-      description 'Учебный контент: курсы, материалы, задания, журнал посещаемости. Отдельный git-репозиторий.'
+      description '''
+        Учебный контент — **отдельный git-репозиторий** (источник истины
+        для курса): courses/<slug>/{course.yml, roster.yml, materials/,
+        assignments/, groups/, attendance/, stream/…}.
+        Markdown/YAML; _index.yml — производный указатель slug→id,
+        пересобираемый сканом (specs/10). Вложения — бинарные файлы
+        рядом с yml. Всё попадает в git-журнал: аудит + undo + бэкап.
+      '''
     }
 
     users = datastore 'users/' {
-      description 'Аккаунты users/<username>.yml — вне content/, в git не попадает.'
+      description '''
+        Аккаунты users/<username>.yml (логин, псевдоним, роль, хэш argon2).
+        Намеренно **вне content/**: секреты и PII не должны попадать
+        в контентный git-репозиторий и его историю/бэкапы.
+      '''
     }
 
     sessions = datastore 'sessions/' {
-      description 'Файловые сессии через Nitro unstorage (fs-драйвер), TTL 7 дней.'
+      description '''
+        Файловые сессии через Nitro unstorage (fs-драйвер), ключ —
+        случайный id из httpOnly-куки wr_session, TTL 7 дней.
+        Хранит снапшот UserPublic — поэтому смена роли/псевдонима
+        подхватывается при следующем логине, а не мгновенно.
+        Переживает рестарт процесса.
+      '''
     }
 
     roles = datastore 'roles/' {
-      description 'Переопределения и собственные роли roles/<name>.yml.'
+      description '''
+        roles/<name>.yml — переопределения и собственные роли
+        (набор пермишенов). Файла нет → роль = системный дефолт;
+        builtin-роль можно «сбросить» удалением файла.
+        Вне content/ — конфигурация платформы, не учебный контент.
+      '''
     }
 
     qrTokens = datastore 'qr-tokens/' {
-      description 'Одноразовые токены QR-входа, 128 бит, сгорают при использовании.'
+      description '''
+        Одноразовые токены QR-входа (specs/09): qr-tokens/<token>.yml,
+        128 бит случайности, TTL, без персональных данных.
+        Использование сжигает токен (файл удаляется); регенерация
+        для пользователя гасит прежний. Позволяет войти с телефона
+        без ввода пароля — типичный сценарий «проектор + ученики».
+      '''
     }
 
     activity = datastore 'activity/' {
-      description 'Пассивная активность: lastSeenAt + активные дни по пользователям.'
+      description '''
+        Пассивная активность пользователей: activity/users/<username>.yml
+        — lastSeenAt + множество активных дат (до ~400).
+        Пишется middleware с троттлингом (~1 раз/мин на пользователя),
+        чтобы не спамить диск. Зачем отдельно от content/: это
+        телеметрия рантайма, не контент — не версионируется и не
+        уезжает в git-журнал; при этом даёт админу «когда был»
+        и статистику дней по платформе.
+      '''
     }
   }
 
@@ -122,8 +283,194 @@ model {
   teacher -> klassroom.web 'HTTPS'
   student -> klassroom.web 'HTTPS'
 
-  // --- Внутренние слои ---
+  // --- Web UI -> API ---
   klassroom.web -> klassroom.api 'HTTP · JSON, SSE'
+
+  // --- Разделы UI -> API и хранилища ---
+  // Связи пунктиром (-[uses]->, янтарные) — ЛОГИЧЕСКИЕ:
+  //  - раздел → api: какие эндпоинты раздел вызывает
+  //    (description — структуры запроса/ответа по каждому);
+  //  - datastore → раздел: из каких хранилищ раздел получает данные
+  //    (стрелка в сторону страницы = направление данных).
+  // Сплошные линии api → core → stores → datastore — реальный
+  // путь данных; прямого доступа web к fs нет.
+  // (Между одной парой узлов параллельные связи сливаются в одну,
+  // поэтому эндпоинты собраны в description одной связи.)
+
+  // Auth-страницы: /login, /login/qr, /setup
+  klassroom.web.authPages -[uses]-> klassroom.api 'auth: login · qr · setup' {
+    technology 'HTTP JSON'
+    description '''
+      - `POST /api/auth/login` — req `{ username, password }` →
+        `{ user: UserPublic }` + `Set-Cookie: wr_session`.
+        UserPublic: `{ username, pseudonym, role, createdAt }`.
+        Ошибки: 401, 429 rate-limit.
+      - `POST /api/auth/qr` — req `{ token }` → `{ user }` + cookie.
+        Токен одноразовый (qr-tokens/<token>.yml), при успехе сгорает.
+      - `GET /api/setup` → `{ needsSetup: boolean }`;
+        `POST /api/setup` — req `{ username, password, pseudonym }` →
+        `{ user }` + cookie (первый админ).
+    '''
+  }
+  klassroom.users -[uses]-> klassroom.web.authPages 'логин/создание админа' {
+    description '''
+      users/<username>.yml — argon2-хэш для проверки пароля,
+      псевдоним/роль в UserPublic; setup пишет первого админа.
+    '''
+  }
+  klassroom.sessions -[uses]-> klassroom.web.authPages 'создание/гашение сессии' {
+    description '''
+      sessions/<id> (unstorage fs) — запись при входе,
+      удаление при logout/смене пароля; TTL 7 дней.
+    '''
+  }
+  klassroom.qrTokens -[uses]-> klassroom.web.authPages 'consume QR-токена' {
+    description '''
+      qr-tokens/<token>.yml — чтение + удаление (одноразовый).
+    '''
+  }
+
+  // Главная: дашборд курсов
+  klassroom.web.home -[uses]-> klassroom.api 'courses: list · create' {
+    technology 'HTTP JSON'
+    description '''
+      - `GET /api/courses` → `{ courses: CourseSummary[] }`:
+        `{ slug, title, teacher, studentCount, cover? }` —
+        отфильтровано сервером по области роли.
+      - `POST /api/courses` — req `{ title, description?, cover? }` →
+        `{ course }`; создатель становится владельцем.
+    '''
+  }
+  klassroom.content -[uses]-> klassroom.web.home 'карточки курсов' {
+    description '''
+      courses/<slug>/course.yml (title, teacher, cover) +
+      roster.yml (studentCount) по каждому доступному курсу;
+      cover.<ext> — бинарь обложки.
+    '''
+  }
+
+  // Журнал оценок
+  klassroom.web.grades -[uses]-> klassroom.api 'grades: list · export' {
+    technology 'HTTP JSON'
+    description '''
+      - `GET /api/grades` → `GradebookSection[]`:
+        `{ course: { slug, title }, book: Gradebook }`;
+        Gradebook = `assignments[]` + `rows[]` (ученик × ячейки
+        `{ assignmentSlug, status, grade, maxPoints, submittedAt }`).
+        Видимость ячеек считает сервер (own/all).
+      - `GET /api/grades/export?format=csv|md&course=<slug>` → файл.
+    '''
+  }
+  klassroom.content -[uses]-> klassroom.web.grades 'ДЗ и сдачи' {
+    description '''
+      courses/<slug>/assignments/** — описания ДЗ и submissions
+      (сдачи, оценки, статусы) по всем доступным курсам.
+    '''
+  }
+  klassroom.users -[uses]-> klassroom.web.grades 'псевдонимы строк ведомости' {
+    description '''
+      users/<username>.yml — username → pseudonym для строк
+      ведомости (сами логины не показываются).
+    '''
+  }
+
+  // Лента
+  klassroom.web.feed -[uses]-> klassroom.api 'stream: list · post' {
+    technology 'HTTP JSON'
+    description '''
+      - `GET /api/stream` → `StreamFeedPost[]`: StreamPost
+        `{ id, author, text, html, createdAt, groups[] }` +
+        `{ course, courseTitle }` по всем доступным курсам.
+      - `POST /api/stream` — req `{ course, text: markdown,
+        groups? }` → `{ post }`; html рендерится на сервере,
+        live — через SSE /notify.
+    '''
+  }
+  klassroom.content -[uses]-> klassroom.web.feed 'посты всех курсов' {
+    description '''
+      courses/<slug>/stream/*.yml — посты и comments/
+      по всем доступным курсам, новые сверху.
+    '''
+  }
+
+  // Админка: /admin/users + /admin/roles
+  klassroom.web.admin -[uses]-> klassroom.api 'users · activity · roles' {
+    technology 'HTTP JSON'
+    description '''
+      - `GET /api/users?q&role&course&group&page&pageSize` →
+        `{ users: UserPublic[], total, page, pageSize,
+        memberships, options }`.
+      - `PATCH /api/users/<u>` `{ pseudonym?, role? }`;
+        `POST …/password` `{ password }` (гасит сессии);
+        `POST …/qr` `{ ttl }` → `{ token }` (секрет — один раз).
+      - `GET /api/users/activity` → карта username →
+        `{ lastSeenAt, days[] }` (users.activity.view).
+      - `/api/roles*` — GET `{ roles: RoleDef[] }`
+        (`{ name, permissions[], scope }`); POST/PATCH/DELETE;
+        DELETE builtin-роли = сброс переопределения (roles.manage).
+    '''
+  }
+  klassroom.users -[uses]-> klassroom.web.admin 'аккаунты, роли, QR-scope' {
+    description '''
+      users/<username>.yml — список, PATCH (pseudonym/role),
+      password.post (новый argon2-хэш), проверка области
+      для QR-выпуска.
+    '''
+  }
+  klassroom.activity -[uses]-> klassroom.web.admin 'lastSeen + дни' {
+    description '''
+      activity/users/<username>.yml — `{ lastSeenAt, days[] }`,
+      колонка «Активность» в таблице.
+    '''
+  }
+  klassroom.roles -[uses]-> klassroom.web.admin 'наборы пермишенов' {
+    description '''
+      roles/<name>.yml — переопределения и свои роли;
+      DELETE файла = сброс builtin-роли к дефолту.
+    '''
+  }
+  klassroom.qrTokens -[uses]-> klassroom.web.admin 'issue QR-входа' {
+    description '''
+      POST /api/users/<u>/qr → запись qr-tokens/<token>.yml
+      (128 бит, TTL); регенерация гасит прежний токен.
+    '''
+  }
+  klassroom.content -[uses]-> klassroom.web.admin 'составы курсов для фильтров' {
+    description '''
+      courses/*/roster.yml + course.yml — memberships для
+      фильтров списка и проверки «ученик ли цель QR».
+    '''
+  }
+
+  // Раздел курса: все вкладки
+  klassroom.web.course -[uses]-> klassroom.api 'courses/<slug>/* — все вкладки' {
+    technology 'HTTP JSON'
+    description '''
+      - `GET /api/courses/<slug>` → CoursePageData:
+        `{ course: Course, canManage, canMaterials, canAssignments,
+        canViewRoster, canViewAttendance, canManageAttendance }`.
+      - Семейства эндпоинтов: `/topics*` (материалы, квизы,
+        вложения), `/assignments*` + `/submissions*` (ДЗ, сдачи,
+        comments, history), `/stream*` (посты + comments),
+        `/roster*`, `/attendance*` (журнал: `{ date, title?,
+        comment?, marks: { username → { status:
+        present|late|absent|excused, note? } } }`),
+        `/groups*`, `/cover`, `/grades`, `/link-stats`.
+      - Мутации — YAML в content/ через per-course очередь
+        + git-журнал.
+    '''
+  }
+  klassroom.content -[uses]-> klassroom.web.course 'topics · assignments · stream · roster · attendance · groups' {
+    description '''
+      Всё содержимое курса: course.yml, roster.yml,
+      materials/ (md + вложения + квизы), assignments/
+      (ДЗ + submissions), stream/, attendance/ (журнал),
+      groups/, cover.<ext>. Запись — per-course очередь
+      + git-журнал.
+    '''
+  }
+
+  // --- Внутренние слои ---
   klassroom.api -> klassroom.core 'use*Store() · lib'
   klassroom.core -> klassroom.stores 'порты'
 
