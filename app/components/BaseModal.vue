@@ -6,6 +6,16 @@
  */
 defineProps<{ title: string, width?: string, height?: string }>()
 const emit = defineEmits<{ close: [] }>()
+
+// блокируем скролл страницы, пока модалка открыта
+let prevOverflow = ''
+onMounted(() => {
+  prevOverflow = document.body.style.overflow
+  document.body.style.overflow = 'hidden'
+})
+onBeforeUnmount(() => {
+  document.body.style.overflow = prevOverflow
+})
 </script>
 
 <template>
@@ -25,7 +35,9 @@ const emit = defineEmits<{ close: [] }>()
           </button>
         </div>
       </slot>
-      <slot />
+      <div class="modal-body">
+        <slot />
+      </div>
       <div v-if="$slots.foot" class="modal-foot">
         <slot name="foot" />
       </div>
