@@ -1,5 +1,11 @@
+// Демо-режим: DEMO=1 → SPA без Nitro (ssr:false), API обслуживает
+// клиентский mock (app/utils/demo) через fetch-перехватчик.
+const isDemo = process.env.DEMO === '1'
+
 export default defineNuxtConfig({
   compatibilityDate: '2026-11-11',
+
+  ssr: !isDemo,
 
   modules: ['@nuxt/icon', '@nuxt/eslint'],
 
@@ -40,19 +46,18 @@ export default defineNuxtConfig({
   css: ['~/assets/css/main.css', 'highlight.js/styles/github.css'],
 
   app: {
+    // DEMO_BASE_URL — префикс деплоя (GitHub Pages: /klassroom-public/)
+    baseURL: process.env.DEMO_BASE_URL ?? '/',
     head: {
       link: [{ rel: 'icon', type: 'image/png', href: '/icon.png' }],
     },
   },
 
-  nitro: {
-    storage: {
-      // файловые сессии (см. specs/02-data-model.md); переживают рестарт
-      sessions: { driver: 'fs', base: './sessions' },
-    },
-  },
-
   runtimeConfig: {
+    // true → приложение работает на клиентском mock-API (app/utils/demo)
+    public: {
+      demo: isDemo,
+    },
     // Секрет первичной настройки (задаётся через NUXT_SETUP_SECRET).
     setupSecret: '',
     // каталог аккаунтов users/ — вне content/, в git не попадает (specs/02-data-model.md)
@@ -65,5 +70,12 @@ export default defineNuxtConfig({
     qrTokensDir: './qr-tokens',
     // пассивная активность пользователей (lastSeen + дни)
     activityDir: './activity',
+  },
+
+  nitro: {
+    storage: {
+      // файловые сессии (см. specs/02-data-model.md); переживают рестарт
+      sessions: { driver: 'fs', base: './sessions' },
+    },
   },
 })

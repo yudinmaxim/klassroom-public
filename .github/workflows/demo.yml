@@ -1,0 +1,46 @@
+name: demo
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Статическая демка (SPA + клиентский mock-API) → GitHub Pages.
+# Собирается только в публичном репозитории klassroom-public.
+jobs:
+  deploy:
+    if: github.repository == 'yudinmaxim/klassroom-public'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build demo SPA
+        run: npx nuxt generate
+        env:
+          DEMO: '1'
+          # GitHub Pages хостит проект из /<repo>/ — baseURL обязателен
+          DEMO_BASE_URL: /${{ github.event.repository.name }}/
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .output/public
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

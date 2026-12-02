@@ -1,8 +1,7 @@
-import { randomInt } from 'node:crypto'
-
 /**
  * Slug из произвольного заголовка (в т.ч. с кириллицей): «Геометрия 9А» → `geometriya-9a`.
  * Гарантированно непустой: при пустом результате — `course-<random>`.
+ * Изоморфный: используется и сервером, и демо-сборкой в браузере.
  */
 
 const CYR: Record<string, string> = {
@@ -24,5 +23,9 @@ export function slugify(title: string): string {
     .slice(0, 40)
     .replace(/-+$/g, '')
 
-  return slug || `course-${randomInt(100, 1000)}`
+  if (slug) return slug
+  // crypto.getRandomValues — и в Node 19+, и в браузере (без node:crypto)
+  const buf = new Uint32Array(1)
+  globalThis.crypto.getRandomValues(buf)
+  return `course-${100 + (buf[0]! % 900)}`
 }
