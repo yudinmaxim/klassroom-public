@@ -470,7 +470,7 @@ async function deleteSlot() {
 .sch-view-toggle button + button { border-left: none; border-radius: 0 var(--radius-control) var(--radius-control) 0; }
 .sch-view-toggle button:first-child { border-radius: var(--radius-control) 0 0 var(--radius-control); }
 .sch-group-filter {
-  height: 32px;
+  height: 40px;
   font-size: var(--text-sm);
   max-width: 200px;
 }
