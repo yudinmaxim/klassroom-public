@@ -180,10 +180,10 @@ async function confirmDelete() {
         <p v-if="formError" class="error" style="margin-bottom: var(--space-3);">{{ formError }}</p>
 
         <p v-if="!days.length" class="muted">
-          Занятий пока нет.{{ canManage ? ' Нажмите «+», чтобы добавить первое.' : '' }}
+          Занятий пока нет — добавленные дни появятся колонками таблицы.
         </p>
 
-        <div v-else-if="!roster.length" class="muted">
+        <div v-if="!roster.length" class="muted">
           В курсе пока нет учеников.
         </div>
 
@@ -192,6 +192,9 @@ async function confirmDelete() {
             <thead>
               <tr>
                 <th class="att-sticky">Ученик</th>
+                <th v-if="!days.length" class="att-day">
+                  <span class="att-day-date muted">День занятия</span>
+                </th>
                 <th v-for="d in days" :key="d.id" class="att-day">
                   <div class="att-day-head">
                     <span class="att-day-date">{{ dayTitle(d.date) }}</span>
@@ -209,6 +212,7 @@ async function confirmDelete() {
                 <td class="att-sticky att-student">
                   {{ s.pseudonym }} <span class="muted">({{ s.username }})</span>
                 </td>
+                <td v-if="!days.length" class="att-cell muted">—</td>
                 <td v-for="d in days" :key="d.id" class="att-cell">
                   <select
                     v-if="canManage"
@@ -244,7 +248,7 @@ async function confirmDelete() {
                 </td>
               </tr>
             </tbody>
-            <tfoot>
+            <tfoot v-if="days.length">
               <tr>
                 <td class="att-sticky att-student muted">Был(а)</td>
                 <td v-for="d in days" :key="d.id" class="att-cell muted">
