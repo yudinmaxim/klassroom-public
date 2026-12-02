@@ -146,6 +146,24 @@ function monthOverflow(date: Date): number {
   return Math.max(0, slotsOn(date).length - MONTH_VISIBLE)
 }
 
+// --- модалка дня: все слоты выбранной даты ---
+const dayModalDate = ref<Date | null>(null)
+const dayModalSlots = computed(() =>
+  dayModalDate.value ? slotsOn(dayModalDate.value) : [],
+)
+const dayModalTitle = computed(() =>
+  dayModalDate.value
+    ? dayModalDate.value.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' })
+    : '',
+)
+function openDay(d: Date) {
+  dayModalDate.value = startOfDay(d)
+}
+function editFromDay(s: ScheduleSlot) {
+  dayModalDate.value = null
+  openEdit(s)
+}
+
 function slotTitle(s: ScheduleSlot): string {
   const parts = [repeatLabel(s), `${s.time}, ${s.durationMin} мин`]
   if (s.note) parts.push(s.note)
@@ -353,7 +371,14 @@ async function deleteSlot() {
                   <span v-if="s.note" class="sch-slot-note">{{ s.note }}</span>
                 </span>
               </template>
-              <span v-if="monthOverflow(d)" class="sch-more muted">+{{ monthOverflow(d) }}</span>
+              <button
+                v-if="monthOverflow(d)"
+                type="button"
+                class="sch-more muted"
+                @click="openDay(d)"
+              >
+                +{{ monthOverflow(d) }}
+              </button>
             </div>
           </div>
         </div>
@@ -493,6 +518,34 @@ async function deleteSlot() {
           </button>
         </template>
       </BaseModal>
+
+      <BaseModal
+        v-if="dayModalDate"
+        :title="dayModalTitle"
+        width="min(480px, calc(100vw - 32px))"
+        @close="dayModalDate = null"
+      >
+        <div v-if="dayModalSlots.length" class="sch-day-modal">
+          <button
+            v-for="s in dayModalSlots"
+            :key="s.id"
+            type="button"
+            class="sch-slot sch-slot-wide"
+            :class="[{ 'is-group': !s.groups.includes(PUBLIC_GROUP) }, slotColorClass(s), { 'is-static': !canManage }]"
+            :title="slotTitle(s)"
+            @click="canManage ? editFromDay(s) : null"
+          >
+            <span class="sch-slot-time">{{ s.time }}</span>
+            <span v-if="repeatOf(s) !== 'weekly'" class="sch-slot-dur muted">{{ repeatLabel(s) }}</span>
+            <span class="sch-slot-dur muted">{{ s.durationMin }} мин</span>
+            <span v-if="s.note" class="sch-slot-note">{{ s.note }}</span>
+            <span v-if="!s.groups.includes(PUBLIC_GROUP)" class="sch-slot-groups muted">
+              {{ s.groups.map(groupTitle).join(', ') }}
+            </span>
+          </button>
+        </div>
+        <p v-else class="muted">На этот день слотов нет.</p>
+      </BaseModal>
     </div>
   </div>
 </template>
@@ -608,7 +661,18 @@ async function deleteSlot() {
 .sch-slot-dur { font-size: var(--text-2xs); }
 .sch-slot-groups { font-size: var(--text-2xs); }
 .sch-slot-wide { padding: var(--space-1-5); margin-bottom: var(--space-1-5); }
-.sch-more { font-size: var(--text-2xs); padding-left: var(--space-1); }
+.sch-more {
+  font-size: var(--text-2xs);
+  padding: 0 var(--space-1);
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+}
+.sch-more:hover { color: var(--ink); }
+.sch-day-modal { display: grid; }
+.sch-slot.is-static { cursor: default; }
+.sch-slot.is-static:hover { border-color: var(--line); }
 .sch-empty-day { padding: var(--space-3) 0; text-align: center; }
 
 .sch-week {
