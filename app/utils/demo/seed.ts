@@ -41,7 +41,7 @@ function seedWebDev() {
   return {
     slug,
     title: 'Веб-разработка',
-    description: 'Современный фронтенд: HTML, CSS, JavaScript и немного про то, как это всё работает.',
+    description: 'Интенсив по фронтенду с нуля: как устроен интернет и браузер, вёрстка на HTML и CSS (семантика, Flexbox и Grid, адаптив), основы JavaScript — переменные, функции, массивы. В курсе 6 конспектов со встроенными проверочными квизами, лабораторная по вёрстке лендинга и домашние задания с проверкой. Лента для вопросов, журнал посещаемости и оценки 2–5. Это демо: войдите как demo-student (пароль любой) и попробуйте сдать задание или пройти квиз.',
     teacher: 'demo-teacher',
     gradingScale: { type: 'grade5' } as const,
     createdAt: iso(-60),
@@ -474,11 +474,11 @@ function seedAlgebra() {
   return {
     slug: 'algebra',
     title: 'Алгебра и геометрия',
-    description: 'Курс для 9 «Б»: тригонометрия, векторы, начала стереометрии.',
+    description: 'Курс для 9 «Б»: тригонометрические функции и уравнения, векторы, начала стереометрии. Конспекты с формулами и разбором задач, домашние задания, лента для вопросов, журнал посещаемости и оценивание по 100-балльной шкале. Курс ведёт demo-colleague — войдите под ним, чтобы увидеть свой журнал и список учеников.',
     teacher: 'demo-colleague',
     gradingScale: { type: 'points', max: 100 } as const,
     createdAt: iso(-45),
-    students: [],
+    students: ['demo-student2'],
     groups: [],
     materials: [
       {
@@ -523,7 +523,20 @@ function seedAlgebra() {
         links: [],
         groups: ['public'],
         allowResubmit: true,
-        submissions: {},
+        submissions: {
+          'demo-student2': {
+            username: 'demo-student2',
+            status: 'submitted',
+            grade: null,
+            feedback: '',
+            answer: 'Фото тетради с решениями уравнений №3, №7, №12 — во вложении.',
+            html: '<p>Фото тетради с решениями уравнений №3, №7, №12 — во вложении.</p>',
+            submittedAt: iso(-2, 20),
+            updatedAt: iso(-2, 20),
+            attachments: [],
+            comments: [],
+          },
+        },
       },
     ],
     stream: [
@@ -541,8 +554,14 @@ function seedAlgebra() {
       {
         id: 'att1', date: date(-10), title: 'Векторы',
         comment: '',
-        marks: {},
+        marks: { 'demo-student2': { status: 'present', note: '' } },
         author: 'demo-colleague', createdAt: iso(-10, 14), updatedAt: iso(-10, 14),
+      },
+      {
+        id: 'att2', date: date(-3), title: 'Тригонометрические уравнения',
+        comment: '',
+        marks: { 'demo-student2': { status: 'late', note: 'Опоздала на 10 минут' } },
+        author: 'demo-colleague', createdAt: iso(-3, 14), updatedAt: iso(-3, 14),
       },
     ],
   } as never
