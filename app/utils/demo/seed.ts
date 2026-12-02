@@ -476,6 +476,17 @@ el.addEventListener('click', fn)     // подписаться на событи
         { id: 'slot-daily', repeat: 'daily', time: '19:00', durationMin: 45, groups: ['public'], color: 'gray', note: 'Разбор задач дня' },
         { id: 'slot-wd-once', repeat: 'once', date: date(14), time: '12:00', durationMin: 45, groups: ['public'], color: 'red', note: 'Экзамен по вёрстке' },
         { id: 'slot-once-past', repeat: 'once', date: date(-9), time: '18:00', durationMin: 90, groups: ['public'], note: 'Вводное занятие' },
+        // плотный день: 10 слотов во вторник — проверка переполнения «+N»
+        { id: 'slot-tue-1', repeat: 'weekly', weekday: 2, time: '09:00', durationMin: 45, groups: ['public'], color: 'blue', note: 'Утренний клуб' },
+        { id: 'slot-tue-2', repeat: 'weekly', weekday: 2, time: '10:30', durationMin: 60, groups: ['grp-a'], color: 'violet' },
+        { id: 'slot-tue-3', repeat: 'weekly', weekday: 2, time: '12:00', durationMin: 45, groups: ['public'], color: 'green', note: 'Разбор ДЗ' },
+        { id: 'slot-tue-4', repeat: 'weekly', weekday: 2, time: '13:30', durationMin: 90, groups: ['grp-b'], color: 'amber', note: 'Поток Б' },
+        { id: 'slot-tue-5', repeat: 'weekly', weekday: 2, time: '15:30', durationMin: 60, groups: ['public'], color: 'red' },
+        { id: 'slot-tue-6', repeat: 'weekly', weekday: 2, time: '17:00', durationMin: 45, groups: ['grp-a'], color: 'gray', note: 'Практикум' },
+        { id: 'slot-tue-7', repeat: 'weekly', weekday: 2, time: '18:00', durationMin: 60, groups: ['public'], color: 'violet', note: 'Лекция' },
+        { id: 'slot-tue-8', repeat: 'weekly', weekday: 2, time: '19:30', durationMin: 45, groups: ['public'], color: 'blue' },
+        { id: 'slot-tue-9', repeat: 'weekly', weekday: 2, time: '21:00', durationMin: 60, groups: ['grp-b'], color: 'green', note: 'Вечерняя группа' },
+        { id: 'slot-tue-10', repeat: 'weekly', weekday: 2, time: '22:30', durationMin: 30, groups: ['public'], color: 'amber', note: 'Кинопросмотр' },
       ],
     },
   } as never
