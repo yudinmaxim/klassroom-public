@@ -52,6 +52,20 @@ test('на странице задания слева панель «Задан�
   await expect(panel.locator('.toc-item').first()).toBeVisible()
 })
 
+test('композер ленты — плавающая панель внизу', async ({ page }) => {
+  await page.goto('login')
+  await page.getByLabel('Логин').fill('demo-teacher')
+  await page.getByLabel('Пароль').fill('demo')
+  await page.getByRole('button', { name: 'Войти' }).click()
+  await page.waitForURL(/\/$/)
+
+  await page.goto('courses/web-dev/stream')
+  const composer = page.locator('.stream-composer')
+  await expect(composer).toBeVisible()
+  const pos = await composer.evaluate(el => getComputedStyle(el).position)
+  expect(pos).toBe('fixed')
+})
+
 test('вход ученика видит только свои курсы', async ({ page }) => {
   await page.goto('login')
   await page.getByLabel('Логин').fill('demo-student')

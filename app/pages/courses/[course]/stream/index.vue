@@ -96,7 +96,7 @@ function openPostChat(p: StreamPost) {
 <template>
   <div class="course-page">
     <div class="course-content">
-      <div class="card">
+      <div class="card stream-composer">
         <div class="row" style="gap: var(--space-2); align-items: flex-end;">
           <textarea
             v-model="text"
@@ -156,6 +156,23 @@ function openPostChat(p: StreamPost) {
 </template>
 
 <style scoped>
+/* Композер ленты — плавающая панель внизу экрана, всегда на виду.
+   Центрируем по контентной колонке: сайдбар 200px + половина остатка. */
+.course-content { padding-bottom: 220px; }
+.stream-composer {
+  position: fixed;
+  bottom: var(--space-4);
+  left: calc(50vw + 100px);
+  transform: translateX(-50%);
+  width: min(720px, calc(100vw - 264px));
+  z-index: 15;
+}
+@media (max-width: 800px) {
+  .stream-composer {
+    left: 50%;
+    width: calc(100vw - 32px);
+  }
+}
 .unread-dot {
   display: inline-block;
   width: 8px;
