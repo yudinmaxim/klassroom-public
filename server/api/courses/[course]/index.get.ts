@@ -19,6 +19,18 @@ export default defineEventHandler(async (event) => {
   const canAssignments = await canOnCourse(actor, 'assignments.create', course)
   const canViewAttendance = await canOnCourse(actor, 'courses.attendance.view', course)
   const canManageAttendance = await canOnCourse(actor, 'courses.attendance.manage', course)
+  const canViewSchedule = await canOnCourse(actor, 'schedule.view', course)
+  const canManageSchedule = await canOnCourse(actor, 'schedule.manage', course)
 
-  return { course, canManage, canMaterials, canAssignments, canViewRoster, canViewAttendance, canManageAttendance }
+  return {
+    course,
+    canManage,
+    canMaterials,
+    canAssignments,
+    canViewRoster,
+    canViewAttendance,
+    canManageAttendance,
+    canViewSchedule,
+    canManageSchedule,
+  }
 })

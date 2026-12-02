@@ -320,3 +320,18 @@ export const updateAttendanceBodySchema = z.object({
   // карта username → отметка; ключи валидируются по usernameSchema
   marks: z.record(usernameSchema, attendanceMarkSchema).optional(),
 })
+
+// --- Недельное расписание курса (courses/<slug>/schedule.yml, specs/07) ---
+
+export const scheduleSlotSchema = z.object({
+  id: z.string().regex(/^[\w-]{1,64}$/).optional(),
+  weekday: z.number().int().min(1, 'День недели: 1 (пн) … 7 (вс)').max(7, 'День недели: 1 (пн) … 7 (вс)'),
+  time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Время: формат ЧЧ:ММ'),
+  durationMin: z.number().int().min(5, 'Длительность: минимум 5 минут').max(600, 'Длительность: максимум 600 минут'),
+  groups: groupsFieldSchema,
+  note: z.string().trim().max(200).optional(),
+})
+
+export const updateScheduleBodySchema = z.object({
+  slots: z.array(scheduleSlotSchema).max(100, 'Слишком много слотов'),
+})

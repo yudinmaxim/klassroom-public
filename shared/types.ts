@@ -391,6 +391,8 @@ export interface CoursePageData {
   canViewRoster: boolean
   canViewAttendance: boolean
   canManageAttendance: boolean
+  canViewSchedule: boolean
+  canManageSchedule: boolean
 }
 
 // --- Посещаемость ---
@@ -423,6 +425,31 @@ export interface AttendanceEntry {
   author: string
   createdAt: string
   updatedAt: string
+}
+
+// --- Расписание курса (specs/07, срез «вкладка курса») ---
+
+/**
+ * Регулярный слот недельного расписания. Слот либо общий
+ * (groups=[public]), либо групповой (groups=[<gid>, …]).
+ */
+export interface ScheduleSlot {
+  /** Иммутабельный id слота. */
+  id: string
+  /** День недели: 1 = пн … 7 = вс. */
+  weekday: number
+  /** Время начала 'HH:MM' (локальное время сервера, без таймзоны). */
+  time: string
+  durationMin: number
+  /** Группы видимости; [public] = все, [] = «без группы» (ученикам скрыто). */
+  groups: string[]
+  /** Необязательная подпись («ОГЭ-тренажёр», «консультация»). */
+  note?: string
+}
+
+/** Недельное расписание курса — файл courses/<slug>/schedule.yml. */
+export interface CourseSchedule {
+  slots: ScheduleSlot[]
 }
 
 /** Пассивная активность пользователя на платформе (activity/users/<u>.yml). */

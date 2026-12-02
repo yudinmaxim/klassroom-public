@@ -1,4 +1,4 @@
-import type { Assignment, AssignmentSummary, AttendanceEntry, AttendanceMark, Course, CourseGroup, CourseSummary, ExternalLink, Gradebook, GradebookSection, GradingScale, LinkStat, Material, MaterialSummary, Quiz, QuizAttempt, QuizSummary, StreamComment, StreamFeedPost, StreamPost, Submission, SubmissionComment, SubmissionVersion, UserPublic } from '#shared/types'
+import type { Assignment, AssignmentSummary, AttendanceEntry, AttendanceMark, Course, CourseGroup, CourseSchedule, CourseSummary, ExternalLink, Gradebook, GradebookSection, GradingScale, LinkStat, Material, MaterialSummary, Quiz, QuizAttempt, QuizSummary, StreamComment, StreamFeedPost, StreamPost, Submission, SubmissionComment, SubmissionVersion, UserPublic } from '#shared/types'
 
 /**
  * Порт хранилища учебного контента (specs/01-architecture.md) — первый срез:
@@ -334,6 +334,31 @@ export interface ContentStore {
 
   /** Удалить запись журнала (manage). */
   deleteAttendance(actor: UserPublic, courseSlug: string, entryId: string): Promise<void>
+
+  // --- Недельное расписание курса (courses/<slug>/schedule.yml, specs/07) ---
+
+  /**
+   * Слоты расписания, видимые actor: schedule.view в области роли;
+   * ученик получает только общие слоты и слоты своих групп.
+   */
+  getSchedule(actor: UserPublic, courseSlug: string): Promise<CourseSchedule>
+
+  /**
+   * Полная замена слотов расписания (schedule.manage — владелец/admin).
+   * id слота сохраняется, если передан; иначе генерируется.
+   */
+  updateSchedule(
+    actor: UserPublic,
+    courseSlug: string,
+    slots: Array<{
+      id?: string
+      weekday: number
+      time: string
+      durationMin: number
+      groups?: string[]
+      note?: string
+    }>,
+  ): Promise<CourseSchedule>
 
   /** Тред комментариев поста ленты (участник курса). */
   listStreamComments(

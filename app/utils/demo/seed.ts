@@ -467,6 +467,13 @@ el.addEventListener('click', fn)     // подписаться на событи
         author: 'demo-teacher', createdAt: iso(-1, 15), updatedAt: iso(-1, 15),
       },
     ],
+    schedule: {
+      slots: [
+        { id: 'slot-wd-1', weekday: 1, time: '18:00', durationMin: 90, groups: ['public'], note: 'Теория + практика' },
+        { id: 'slot-wd-3', weekday: 3, time: '18:00', durationMin: 90, groups: ['grp-a'], note: 'Поток А: разбор ДЗ' },
+        { id: 'slot-wd-5', weekday: 5, time: '17:00', durationMin: 60, groups: ['public'], note: 'Консультации' },
+      ],
+    },
   } as never
 }
 
@@ -564,5 +571,11 @@ function seedAlgebra() {
         author: 'demo-colleague', createdAt: iso(-3, 14), updatedAt: iso(-3, 14),
       },
     ],
+    schedule: {
+      slots: [
+        { id: 'slot-al-2', weekday: 2, time: '16:00', durationMin: 60, groups: ['public'] },
+        { id: 'slot-al-4', weekday: 4, time: '16:00', durationMin: 60, groups: ['public'], note: 'Повторение' },
+      ],
+    },
   } as never
 }

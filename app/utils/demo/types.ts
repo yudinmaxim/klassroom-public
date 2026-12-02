@@ -6,6 +6,7 @@ import type {
   AttendanceEntry,
   Assignment,
   CourseGroup,
+  CourseSchedule,
   ExternalLink,
   Material,
   Quiz,
@@ -52,6 +53,7 @@ export interface DemoCourse {
   stream: DemoStreamPost[]
   attendance: AttendanceEntry[]
   groups: CourseGroup[]
+  schedule: CourseSchedule
 }
 
 export interface DemoActivity {

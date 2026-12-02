@@ -1,4 +1,4 @@
-import type { AssignmentSummary, AttendanceEntry, AttendanceMark, CourseGroup, ExternalLink, LinkStat, RoleDef, Course, CourseSummary, Gradebook, GradebookSection, GradingScale, Material, MaterialSummary, Quiz, QuizAnswersFile, QuizAttempt, QuizSummary, StreamFeedPost, StreamPost, Submission, SubmissionComment, SubmissionVersion, UserPublic } from '#shared/types'
+import type { AssignmentSummary, AttendanceEntry, AttendanceMark, CourseGroup, ExternalLink, LinkStat, RoleDef, Course, CourseSummary, Gradebook, GradebookSection, GradingScale, Material, MaterialSummary, Quiz, QuizAnswersFile, QuizAttempt, QuizSummary, ScheduleSlot, StreamFeedPost, StreamPost, Submission, SubmissionComment, SubmissionVersion, UserPublic } from '#shared/types'
 import { PUBLIC_GROUP } from '#shared/types'
 import { renderDocMarkdown } from '../lib/md'
 import { readdir, rename, rm, stat, type Dirent } from 'node:fs/promises'
@@ -240,6 +240,54 @@ function toAttendanceEntry(f: AttendanceFile): AttendanceEntry {
     createdAt: f.createdAt,
     updatedAt: f.updatedAt,
   }
+}
+
+// --- недельное расписание курса: courses/<slug>/schedule.yml (specs/07) ---
+
+/** groups опциональны в файле: отсутствие = legacy → [public]. */
+interface ScheduleFile {
+  slots?: Array<Omit<ScheduleSlot, 'groups'> & { groups?: string[] }>
+}
+
+/** Чтение расписания: schedule.view в пределах области роли. */
+function canViewSchedule(actor: UserPublic, role: RoleDef, course: CourseFile, roster: string[]): boolean {
+  if (role.name === 'admin') return true
+  if (!role.permissions.includes('schedule.view')) return false
+  if (role.scope === 'owner') return course.teacher === actor.username
+  if (role.scope === 'member') return roster.includes(actor.username)
+  return false
+}
+
+/** Ведение расписания: schedule.manage — только владелец курса или admin. */
+function canManageSchedule(actor: UserPublic, role: RoleDef, course: CourseFile): boolean {
+  if (role.name === 'admin') return true
+  if (!role.permissions.includes('schedule.manage')) return false
+  if (role.scope === 'owner') return course.teacher === actor.username
+  return false
+}
+
+function scheduleFilePath(baseDir: string, courseSlug: string): string {
+  return resolveDataPath(courseDir(baseDir, courseSlug), 'schedule.yml')
+}
+async function readScheduleFile(baseDir: string, courseSlug: string): Promise<ScheduleFile | null> {
+  return readYaml<ScheduleFile>(scheduleFilePath(baseDir, courseSlug))
+}
+
+const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/
+
+function toScheduleSlot(f: NonNullable<ScheduleFile['slots']>[number]): ScheduleSlot {
+  return {
+    id: f.id,
+    weekday: f.weekday,
+    time: f.time,
+    durationMin: f.durationMin,
+    groups: normalizeGroups(f.groups),
+    ...(f.note ? { note: f.note } : {}),
+  }
+}
+
+function sortSlots(slots: ScheduleSlot[]): ScheduleSlot[] {
+  return [...slots].sort((a, b) => a.weekday - b.weekday || a.time.localeCompare(b.time))
 }
 
 export function createFilesContentStore(baseDir: string, journal: GitJournal, roles: RoleStore): ContentStore {
@@ -1426,6 +1474,16 @@ export function createFilesContentStore(baseDir: string, journal: GitJournal, ro
           }
         }
       } catch { /* нет ленты */ }
+      // слоты расписания
+      try {
+        const sf = await readScheduleFile(baseDir, norm)
+        if (sf?.slots?.some(s => s.groups?.includes(groupId))) {
+          for (const s of sf.slots) {
+            if (s.groups?.includes(groupId)) s.groups = strip(s.groups) ?? []
+          }
+          await writeYaml(scheduleFilePath(baseDir, norm), sf)
+        }
+      } catch { /* нет расписания */ }
 
       await atomicDelete(groupFilePath(baseDir, norm, groupId))
       journal.record(actor.pseudonym, `удалил группу «${g.title}» из ${norm}`)
@@ -1514,6 +1572,73 @@ export function createFilesContentStore(baseDir: string, journal: GitJournal, ro
       if (!f) httpError(404, 'Запись журнала не найдена')
       await atomicDelete(attendanceFilePath(baseDir, norm, entryId))
       journal.record(actor.pseudonym, `удалил запись журнала ${f.date} из ${norm}`)
+    },
+
+    // --- недельное расписание ---
+
+    async getSchedule(actor, courseSlug) {
+      const norm = normalizeSlug(courseSlug)
+      const course = await readCourse(baseDir, norm)
+      if (!course) httpError(404, 'Курс не найден')
+      const roster = await readRoster(baseDir, norm)
+      const role = await roleOf(actor)
+      if (!canSee(actor, role, course, roster)) httpError(404, 'Курс не найден')
+      if (!canViewSchedule(actor, role, course, roster)) {
+        httpError(403, 'Нет доступа к расписанию')
+      }
+      // ученик видит общие слоты и слоты своих групп; учитель — все
+      const viewerGroups = role.scope === 'member'
+        ? await viewerGroupIds(norm, actor.username)
+        : null
+      const f = await readScheduleFile(baseDir, norm)
+      const slots = (f?.slots ?? [])
+        .map(toScheduleSlot)
+        .filter(s => !viewerGroups || contentVisibleToGroups(s.groups, viewerGroups))
+      return { slots: sortSlots(slots) }
+    },
+
+    async updateSchedule(actor, courseSlug, input) {
+      const norm = normalizeSlug(courseSlug)
+      const course = await readCourse(baseDir, norm)
+      if (!course) httpError(404, 'Курс не найден')
+      const role = await roleOf(actor)
+      if (!canManageSchedule(actor, role, course)) {
+        httpError(403, 'Недостаточно прав')
+      }
+      if (input.length > 100) httpError(400, 'Слишком много слотов')
+
+      const allowedGroups = await assertGroupIds(norm, undefined)
+      const seenIds = new Set<string>()
+      const slots: ScheduleSlot[] = []
+      for (const s of input) {
+        if (!Number.isInteger(s.weekday) || s.weekday < 1 || s.weekday > 7) {
+          httpError(400, 'День недели: 1 (пн) … 7 (вс)')
+        }
+        if (typeof s.time !== 'string' || !TIME_RE.test(s.time)) {
+          httpError(400, 'Время: формат ЧЧ:ММ')
+        }
+        if (!Number.isInteger(s.durationMin) || s.durationMin < 5 || s.durationMin > 600) {
+          httpError(400, 'Длительность: от 5 до 600 минут')
+        }
+        const groups = await assertGroupIds(norm, s.groups ?? [PUBLIC_GROUP], allowedGroups)
+        const id = typeof s.id === 'string' && /^[\w-]{1,64}$/.test(s.id) && !seenIds.has(s.id)
+          ? s.id
+          : newEntityId()
+        seenIds.add(id)
+        const note = s.note?.trim()
+        slots.push({
+          id,
+          weekday: s.weekday,
+          time: s.time,
+          durationMin: s.durationMin,
+          groups: groups ?? [PUBLIC_GROUP],
+          ...(note ? { note: note.slice(0, 200) } : {}),
+        })
+      }
+
+      await writeYaml(scheduleFilePath(baseDir, norm), { slots: sortSlots(slots) })
+      journal.record(actor.pseudonym, `обновил расписание в ${norm}`)
+      return { slots: sortSlots(slots) }
     },
 
     // --- материалы ---

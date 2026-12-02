@@ -37,6 +37,7 @@ const tabs = computed<TabDef[]>(() => {
     { id: 'topics', label: 'Темы', to: `${base}/topics` },
     { id: 'assignments', label: 'Задания', to: `${base}/assignments` },
     { id: 'stream', label: 'Лента', to: `${base}/stream` },
+    ...(courseData.value?.canViewSchedule ? [{ id: 'schedule', label: 'Расписание', to: `${base}/schedule` }] : []),
     ...(canViewRoster.value ? [{ id: 'students', label: 'Учащиеся', to: `${base}/students` }] : []),
     ...(canViewAttendance.value ? [{ id: 'attendance', label: 'Посещаемость', to: `${base}/attendance` }] : []),
     ...(courseData.value?.canManage ? [{ id: 'groups', label: 'Группы', to: `${base}/groups` }] : []),

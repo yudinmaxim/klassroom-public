@@ -469,3 +469,59 @@ test('attendance: CRUD + отметки + права', async () => {
   assert.equal((await store.listAttendance(teacher, SLUG)).length, 1)
   await assert.rejects(store.deleteAttendance(teacher, SLUG, e.id))
 })
+
+test('schedule: CRUD + групповая видимость + права', async () => {
+  // пустое расписание
+  assert.deepEqual((await store.getSchedule(teacher, SLUG)).slots, [])
+
+  // группа и слоты: общий, групповой, «без группы»
+  const g = await store.createGroup(teacher, SLUG, { title: 'Поток А', members: [s1.username] })
+  const saved = await store.updateSchedule(teacher, SLUG, [
+    { weekday: 5, time: '17:00', durationMin: 60, groups: [] },
+    { weekday: 3, time: '18:00', durationMin: 90, groups: [g.id], note: 'поток А' },
+    { weekday: 1, time: '18:00', durationMin: 90, groups: ['public'], note: 'общее' },
+  ])
+  assert.equal(saved.slots.length, 3)
+  assert.ok(saved.slots.every(s => s.id))
+  // сортировка пн → вс
+  assert.deepEqual(saved.slots.map(s => s.weekday), [1, 3, 5])
+
+  // учитель видит все слоты, включая «без группы»
+  assert.equal((await store.getSchedule(teacher, SLUG)).slots.length, 3)
+
+  // s1 состоит в группе: public + групповой слот, «без группы» скрыт
+  const s1slots = (await store.getSchedule(s1, SLUG)).slots
+  assert.equal(s1slots.length, 2)
+  assert.ok(s1slots.some(s => s.groups.includes(g.id)))
+
+  // s2 без группы: только public
+  const s2slots = (await store.getSchedule(s2, SLUG)).slots
+  assert.equal(s2slots.length, 1)
+  assert.deepEqual(s2slots[0]!.groups, ['public'])
+
+  // валидация
+  await assert.rejects(
+    store.updateSchedule(teacher, SLUG, [{ weekday: 8, time: '18:00', durationMin: 60 }]),
+  )
+  await assert.rejects(
+    store.updateSchedule(teacher, SLUG, [{ weekday: 1, time: '25:00', durationMin: 60 }]),
+  )
+  await assert.rejects(
+    store.updateSchedule(teacher, SLUG, [{ weekday: 1, time: '18:00', durationMin: 2 }]),
+  )
+  await assert.rejects(
+    store.updateSchedule(teacher, SLUG, [{ weekday: 1, time: '18:00', durationMin: 60, groups: ['nope'] }]),
+  )
+
+  // права: ученик не управляет, чужой учитель не видит
+  await assert.rejects(store.updateSchedule(s1, SLUG, []))
+  await assert.rejects(store.getSchedule(outsider, SLUG))
+
+  // id слотов сохраняются при повторном PUT
+  const again = await store.updateSchedule(teacher, SLUG, saved.slots)
+  assert.deepEqual(again.slots.map(s => s.id), saved.slots.map(s => s.id))
+
+  // удаление группы отвязывает слот → groups=[] → ученикам скрыт
+  await store.deleteGroup(teacher, SLUG, g.id)
+  assert.equal((await store.getSchedule(s1, SLUG)).slots.length, 1)
+})

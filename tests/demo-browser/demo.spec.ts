@@ -106,3 +106,37 @@ test('вход ученика видит только свои курсы', asyn
   // курс коллеги-учителя (алгебра) ученику недоступен
   await expect(page.getByText('Алгебра и геометрия').first()).toHaveCount(0)
 })
+
+test('вкладка «Расписание»: календарь со слотами, фильтр групп', async ({ page }) => {
+  await page.goto('login')
+  await page.getByLabel('Логин').fill('demo-teacher')
+  await page.getByLabel('Пароль').fill('demo')
+  await page.getByRole('button', { name: 'Войти' }).click()
+  await page.waitForURL(/\/$/)
+
+  await page.goto('courses/web-dev/schedule')
+  // месяц по умолчанию: сетка 7×6, слоты из сида видны в ячейках дней
+  await expect(page.locator('.sch-month')).toBeVisible()
+  await expect(page.locator('.sch-slot').first()).toBeVisible()
+  await expect(page.locator('.sch-slot', { hasText: '18:00' }).first()).toBeVisible()
+
+  // неделя: 7 колонок, групповой слот помечен
+  await page.getByRole('button', { name: 'Неделя' }).click()
+  await expect(page.locator('.sch-wday')).toHaveCount(7)
+  await expect(page.locator('.sch-slot.is-group').first()).toBeVisible()
+
+  // фильтр по группе «Поток А» — остаются общие + её слоты
+  await page.getByRole('button', { name: 'Поток А', exact: true }).click()
+  await expect(page.locator('.sch-slot').first()).toBeVisible()
+
+  // ученик: нет кнопки добавления слота
+  await page.goto('login')
+  await page.getByLabel('Логин').fill('demo-student')
+  await page.getByLabel('Пароль').fill('demo')
+  await page.getByRole('button', { name: 'Войти' }).click()
+  await page.waitForURL(/\/$/)
+  await page.goto('courses/web-dev/schedule')
+  await expect(page.locator('.sch-month')).toBeVisible()
+  await expect(page.locator('.sch-slot').first()).toBeVisible()
+  await expect(page.getByLabel('Добавить слот')).toHaveCount(0)
+})

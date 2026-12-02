@@ -18,6 +18,7 @@ import type {
   QuizAttempt,
   QuizQuestion,
   RoleDef,
+  ScheduleSlot,
   StreamComment,
   StreamFeedPost,
   Submission,
@@ -541,6 +542,7 @@ async function route(method: string, r: string[], query: URLSearchParams, body: 
         teacher: u.username, gradingScale: { type: 'grade5' },
         createdAt: new Date().toISOString(), students: [],
         materials: [], assignments: [], stream: [], attendance: [], groups: [],
+        schedule: { slots: [] },
       }
       s.courses.push(c)
       persist()
@@ -559,6 +561,8 @@ async function route(method: string, r: string[], query: URLSearchParams, body: 
           canViewRoster: canOnCourse(u, 'courses.roster.view', course),
           canViewAttendance: canOnCourse(u, 'courses.attendance.view', course),
           canManageAttendance: canOnCourse(u, 'courses.attendance.manage', course),
+          canViewSchedule: canOnCourse(u, 'schedule.view', course),
+          canManageSchedule: canOnCourse(u, 'schedule.manage', course),
         }
         const data: CoursePageData = { course: toCourse(course), ...flags }
         return data
@@ -700,6 +704,52 @@ async function route(method: string, r: string[], query: URLSearchParams, body: 
         sub.attendance = sub.attendance.filter(x => x.id !== d)
         persist()
         return { ok: true }
+      }
+    }
+
+    // --- schedule ---
+    if (c === 'schedule') {
+      if (method === 'GET' && !d) {
+        if (!canOnCourse(u, 'schedule.view', sub)) err(403, 'Нет доступа к расписанию')
+        const isManager = canOnCourse(u, 'schedule.manage', sub)
+        const mine = userGroupIds(sub, u.username)
+        const slots = [...(sub.schedule?.slots ?? [])]
+          .filter(s => {
+            const g = s.groups ?? []
+            // [] = «без группы» — ученикам скрыто (как на сервере)
+            return isManager || g.includes(PUB) || g.some(x => mine.has(x))
+          })
+          .sort((x, y) => x.weekday - y.weekday || x.time.localeCompare(y.time))
+        return { slots }
+      }
+      if (method === 'PUT' && !d) {
+        if (!canOnCourse(u, 'schedule.manage', sub)) err(403, 'Недостаточно прав')
+        const inp = (body ?? {}) as { slots?: Array<Partial<ScheduleSlot>> }
+        const knownGroups = new Set([PUB, ...sub.groups.map(g => g.id)])
+        const slots: ScheduleSlot[] = (inp.slots ?? []).map((s) => {
+          if (!Number.isInteger(s.weekday) || (s.weekday ?? 0) < 1 || (s.weekday ?? 0) > 7) {
+            err(400, 'День недели: 1 (пн) … 7 (вс)')
+          }
+          if (typeof s.time !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(s.time)) {
+            err(400, 'Время: формат ЧЧ:ММ')
+          }
+          if (!Number.isInteger(s.durationMin) || (s.durationMin ?? 0) < 5 || (s.durationMin ?? 0) > 600) {
+            err(400, 'Длительность: от 5 до 600 минут')
+          }
+          if ((s.groups ?? []).some(g => !knownGroups.has(g))) err(400, 'Неизвестная группа')
+          const groups = [...new Set(s.groups ?? [PUB])]
+          return {
+            id: typeof s.id === 'string' && s.id ? s.id : newId('slot'),
+            weekday: s.weekday!,
+            time: s.time!,
+            durationMin: s.durationMin!,
+            groups,
+            ...(s.note?.trim() ? { note: s.note.trim().slice(0, 200) } : {}),
+          }
+        })
+        sub.schedule = { slots: slots.sort((x, y) => x.weekday - y.weekday || x.time.localeCompare(y.time)) }
+        persist()
+        return sub.schedule
       }
     }
 
