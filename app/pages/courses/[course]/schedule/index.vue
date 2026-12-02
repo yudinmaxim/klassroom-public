@@ -596,10 +596,6 @@ async function deleteSlot() {
 }
 .sch-cell.is-out { background: var(--bg-soft); }
 .sch-cell.is-out .sch-day-num { color: var(--muted); opacity: .5; }
-.sch-cell:has(.sch-more:hover) {
-  background: var(--accent-soft);
-  box-shadow: inset 0 0 0 1px var(--accent);
-}
 .sch-day-num {
   font-size: var(--text-sm);
   font-weight: 600;
@@ -667,13 +663,18 @@ async function deleteSlot() {
 .sch-slot-wide { padding: var(--space-1-5); margin-bottom: var(--space-1-5); }
 .sch-more {
   font-size: var(--text-2xs);
-  padding: 0 var(--space-1);
-  background: none;
-  border: none;
+  padding: var(--space-px) var(--space-1-5);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
   cursor: pointer;
   text-align: left;
+  align-self: flex-start;
 }
-.sch-more:hover { color: var(--ink); }
+.sch-more:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--ink);
+}
 .sch-day-modal { display: grid; }
 .sch-slot.is-static { cursor: default; }
 .sch-slot.is-static:hover { border-color: var(--line); }
