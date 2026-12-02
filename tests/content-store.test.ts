@@ -526,17 +526,15 @@ test('schedule: CRUD + групповая видимость + права', asyn
   assert.equal((await store.getSchedule(s1, SLUG)).slots.length, 1)
 })
 
-test('schedule: повторяемость once/daily/monthly', async () => {
+test('schedule: повторяемость once/daily/weekly', async () => {
   const saved = await store.updateSchedule(teacher, SLUG, [
     { repeat: 'once', date: '2026-12-24', time: '12:00', durationMin: 45, groups: ['public'] },
     { repeat: 'daily', time: '08:00', durationMin: 15, groups: ['public'] },
-    { repeat: 'monthly', dayOfMonth: 15, time: '16:00', durationMin: 60, groups: ['public'] },
     { repeat: 'weekly', weekday: 2, time: '18:00', durationMin: 90, groups: ['public'] },
   ])
-  assert.equal(saved.slots.length, 4)
+  assert.equal(saved.slots.length, 3)
   const byId = Object.fromEntries(saved.slots.map(s => [s.repeat, s]))
   assert.equal(byId.once?.date, '2026-12-24')
-  assert.equal(byId.monthly?.dayOfMonth, 15)
   assert.equal(byId.weekly?.weekday, 2)
   assert.equal(byId.daily?.weekday, undefined)
 
@@ -545,12 +543,10 @@ test('schedule: повторяемость once/daily/monthly', async () => {
     store.updateSchedule(teacher, SLUG, [{ repeat: 'once', time: '12:00', durationMin: 45 }]),
   )
   await assert.rejects(
-    store.updateSchedule(teacher, SLUG, [{ repeat: 'monthly', time: '12:00', durationMin: 45 }]),
-  )
-  await assert.rejects(
     store.updateSchedule(teacher, SLUG, [{ repeat: 'weekly', time: '12:00', durationMin: 45 }]),
   )
+  // monthly убран из модели
   await assert.rejects(
-    store.updateSchedule(teacher, SLUG, [{ repeat: 'monthly', dayOfMonth: 32, time: '12:00', durationMin: 45 }]),
+    store.updateSchedule(teacher, SLUG, [{ repeat: 'monthly' as never, time: '12:00', durationMin: 45 }]),
   )
 })

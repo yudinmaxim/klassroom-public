@@ -323,13 +323,12 @@ export const updateAttendanceBodySchema = z.object({
 
 // --- Недельное расписание курса (courses/<slug>/schedule.yml, specs/07) ---
 
-export const scheduleRepeatSchema = z.enum(['once', 'daily', 'weekly', 'monthly'])
+export const scheduleRepeatSchema = z.enum(['once', 'daily', 'weekly'])
 
 export const scheduleSlotSchema = z.object({
   id: z.string().regex(/^[\w-]{1,64}$/).optional(),
   repeat: scheduleRepeatSchema.optional(),
   weekday: z.number().int().min(1).max(7).optional(),
-  dayOfMonth: z.number().int().min(1).max(31).optional(),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Дата: ГГГГ-ММ-ДД').optional(),
   time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Время: формат ЧЧ:ММ'),
   durationMin: z.number().int().min(5, 'Длительность: минимум 5 минут').max(600, 'Длительность: максимум 600 минут'),

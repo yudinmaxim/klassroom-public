@@ -249,7 +249,6 @@ interface ScheduleFileSlot {
   id: string
   repeat?: ScheduleRepeat
   weekday?: number
-  dayOfMonth?: number
   date?: string
   time: string
   durationMin: number
@@ -286,14 +285,13 @@ async function readScheduleFile(baseDir: string, courseSlug: string): Promise<Sc
 
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
-const REPEATS: ScheduleRepeat[] = ['once', 'daily', 'weekly', 'monthly']
+const REPEATS: ScheduleRepeat[] = ['once', 'daily', 'weekly']
 
 function toScheduleSlot(f: ScheduleFileSlot): ScheduleSlot {
   return {
     id: f.id,
     repeat: f.repeat ?? 'weekly',
     ...(f.weekday !== undefined ? { weekday: f.weekday } : {}),
-    ...(f.dayOfMonth !== undefined ? { dayOfMonth: f.dayOfMonth } : {}),
     ...(f.date ? { date: f.date } : {}),
     time: f.time,
     durationMin: f.durationMin,
@@ -302,15 +300,14 @@ function toScheduleSlot(f: ScheduleFileSlot): ScheduleSlot {
   }
 }
 
-/** Порядок в API: weekly по дням, monthly по числам, daily, разовые по дате. */
+/** Порядок в API: weekly по дням, daily, разовые по дате. */
 function repeatRank(s: ScheduleSlot): number {
-  return { weekly: 0, monthly: 1, daily: 2, once: 3 }[s.repeat ?? 'weekly']
+  return { weekly: 0, daily: 1, once: 2 }[s.repeat ?? 'weekly']
 }
 function sortSlots(slots: ScheduleSlot[]): ScheduleSlot[] {
-  const dayKey = (s: ScheduleSlot) => s.weekday ?? s.dayOfMonth ?? 0
   return [...slots].sort((a, b) =>
     repeatRank(a) - repeatRank(b)
-    || dayKey(a) - dayKey(b)
+    || (a.weekday ?? 0) - (b.weekday ?? 0)
     || a.time.localeCompare(b.time)
     || (a.date ?? '').localeCompare(b.date ?? ''))
 }
@@ -1648,9 +1645,6 @@ export function createFilesContentStore(baseDir: string, journal: GitJournal, ro
         if (repeat === 'weekly' && (!Number.isInteger(s.weekday) || (s.weekday ?? 0) < 1 || (s.weekday ?? 0) > 7)) {
           httpError(400, 'День недели: 1 (пн) … 7 (вс)')
         }
-        if (repeat === 'monthly' && (!Number.isInteger(s.dayOfMonth) || (s.dayOfMonth ?? 0) < 1 || (s.dayOfMonth ?? 0) > 31)) {
-          httpError(400, 'Число месяца: 1–31')
-        }
         if (repeat === 'once' && (typeof s.date !== 'string' || !DATE_RE.test(s.date) || Number.isNaN(Date.parse(s.date)))) {
           httpError(400, 'Дата: ГГГГ-ММ-ДД')
         }
@@ -1664,7 +1658,6 @@ export function createFilesContentStore(baseDir: string, journal: GitJournal, ro
           id,
           repeat,
           ...(repeat === 'weekly' ? { weekday: s.weekday! } : {}),
-          ...(repeat === 'monthly' ? { dayOfMonth: s.dayOfMonth! } : {}),
           ...(repeat === 'once' ? { date: s.date! } : {}),
           time: s.time,
           durationMin: s.durationMin,

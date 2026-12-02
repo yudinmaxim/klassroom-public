@@ -38,13 +38,11 @@ const REPEAT_OPTIONS: { value: ScheduleRepeat, label: string }[] = [
   { value: 'once', label: 'Разово' },
   { value: 'daily', label: 'Каждый день' },
   { value: 'weekly', label: 'Раз в неделю' },
-  { value: 'monthly', label: 'Раз в месяц' },
 ]
 const REPEAT_LABEL: Record<ScheduleRepeat, string> = {
   once: 'разово',
   daily: 'ежедневно',
   weekly: 'еженедельно',
-  monthly: 'ежемесячно',
 }
 function repeatOf(s: ScheduleSlot): ScheduleRepeat {
   return s.repeat ?? 'weekly'
@@ -85,7 +83,6 @@ function slotMatchesDate(s: ScheduleSlot, d: Date): boolean {
   switch (repeatOf(s)) {
     case 'once': return s.date === isoDay(d)
     case 'daily': return true
-    case 'monthly': return s.dayOfMonth === d.getDate()
     default: return s.weekday === weekdayOf(d)
   }
 }
@@ -151,7 +148,6 @@ const editing = ref<ScheduleSlot | null>(null)
 const form = ref({
   repeat: 'weekly' as ScheduleRepeat,
   weekday: 1,
-  dayOfMonth: 1,
   date: '',
   time: '18:00',
   durationMin: 60,
@@ -166,7 +162,6 @@ function openCreate(weekday = weekdayOf(new Date())) {
   form.value = {
     repeat: 'weekly',
     weekday,
-    dayOfMonth: new Date().getDate(),
     date: isoDay(new Date()),
     time: '18:00',
     durationMin: 60,
@@ -181,7 +176,6 @@ function openEdit(s: ScheduleSlot) {
   form.value = {
     repeat: repeatOf(s),
     weekday: s.weekday ?? 1,
-    dayOfMonth: s.dayOfMonth ?? 1,
     date: s.date ?? isoDay(new Date()),
     time: s.time,
     durationMin: s.durationMin,
@@ -200,7 +194,6 @@ async function persistSlots(next: ScheduleSlot[]) {
         id: s.id,
         repeat: repeatOf(s),
         weekday: s.weekday,
-        dayOfMonth: s.dayOfMonth,
         date: s.date,
         time: s.time,
         durationMin: s.durationMin,
@@ -220,7 +213,6 @@ async function saveSlot() {
     id: editing.value?.id ?? `tmp-${Date.now().toString(36)}`,
     repeat: form.value.repeat,
     ...(form.value.repeat === 'weekly' ? { weekday: form.value.weekday } : {}),
-    ...(form.value.repeat === 'monthly' ? { dayOfMonth: form.value.dayOfMonth } : {}),
     ...(form.value.repeat === 'once' ? { date: form.value.date } : {}),
     time: form.value.time,
     durationMin: form.value.durationMin,
@@ -436,10 +428,6 @@ async function deleteSlot() {
               <select v-model.number="form.weekday">
                 <option v-for="(name, i) in WEEKDAY_NAMES" :key="name" :value="i + 1">{{ name }}</option>
               </select>
-            </label>
-            <label v-else-if="form.repeat === 'monthly'" style="flex: 1;">
-              Число месяца
-              <input v-model.number="form.dayOfMonth" type="number" min="1" max="31">
             </label>
             <label v-else-if="form.repeat === 'once'" style="flex: 1;">
               Дата

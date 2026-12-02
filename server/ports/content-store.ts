@@ -354,7 +354,6 @@ export interface ContentStore {
       id?: string
       repeat?: ScheduleRepeat
       weekday?: number
-      dayOfMonth?: number
       date?: string
       time: string
       durationMin: number

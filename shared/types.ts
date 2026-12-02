@@ -430,12 +430,12 @@ export interface AttendanceEntry {
 // --- Расписание курса (specs/07, срез «вкладка курса») ---
 
 /** Повторяемость слота расписания. */
-export type ScheduleRepeat = 'once' | 'daily' | 'weekly' | 'monthly'
+export type ScheduleRepeat = 'once' | 'daily' | 'weekly'
 
 /**
  * Слот расписания курса. Слот либо общий (groups=[public]),
  * либо групповой (groups=[<gid>, …]). Поля повторения зависят
- * от repeat: weekly → weekday, monthly → dayOfMonth, once → date.
+ * от repeat: weekly → weekday, once → date.
  */
 export interface ScheduleSlot {
   /** Иммутабельный id слота. */
@@ -444,8 +444,6 @@ export interface ScheduleSlot {
   repeat: ScheduleRepeat
   /** weekly: день недели 1 = пн … 7 = вс. */
   weekday?: number
-  /** monthly: число месяца 1–31. */
-  dayOfMonth?: number
   /** once: конкретная дата ГГГГ-ММ-ДД. */
   date?: string
   /** Время начала 'HH:MM' (локальное время сервера, без таймзоны). */

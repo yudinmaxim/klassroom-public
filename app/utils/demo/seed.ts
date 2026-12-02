@@ -575,7 +575,7 @@ function seedAlgebra() {
     schedule: {
       slots: [
         { id: 'slot-al-2', repeat: 'weekly', weekday: 2, time: '16:00', durationMin: 60, groups: ['public'] },
-        { id: 'slot-al-4', repeat: 'monthly', dayOfMonth: 15, time: '16:00', durationMin: 60, groups: ['public'], note: 'Контрольная' },
+        { id: 'slot-al-4', repeat: 'weekly', weekday: 4, time: '16:00', durationMin: 60, groups: ['public'], note: 'Повторение' },
       ],
     },
   } as never

@@ -15,9 +15,8 @@ content/courses/<slug>/schedule.yml
 
 ```yaml
 slots:
-  - repeat: weekly        # once | daily | weekly | monthly (default weekly)
+  - repeat: weekly        # once | daily | weekly (default weekly)
     weekday: 2            # weekly: 1=пн … 7=вс
-    dayOfMonth: 15        # monthly: 1–31
     date: "2026-12-24"    # once: конкретная дата ГГГГ-ММ-ДД
     time: "18:00"         # локальное время, без таймзоны (см. ниже)
     durationMin: 60
@@ -27,7 +26,7 @@ slots:
 
 - Редактирует учитель курса (или админ) на странице курса.
 - Повторяемость слота: разово (`once` + `date`), каждый день (`daily`),
-  раз в неделю (`weekly` + `weekday`), раз в месяц (`monthly` + `dayOfMonth`).
+  раз в неделю (`weekly` + `weekday`).
 - Слот может быть общим (`groups: [public]`) или групповым (`groups: [<gid>]`);
   `[]` — «без группы», ученикам скрыто.
 - Пустой/отсутствующий файл = занятий нет.
