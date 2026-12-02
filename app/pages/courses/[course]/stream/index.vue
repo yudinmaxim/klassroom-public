@@ -96,24 +96,6 @@ function openPostChat(p: StreamPost) {
 <template>
   <div class="course-page">
     <div class="course-content">
-      <div class="card stream-composer">
-        <div class="row" style="gap: var(--space-2); align-items: flex-end;">
-          <textarea
-            v-model="text"
-            rows="2"
-            placeholder="Сообщение для курса…"
-            style="flex: 1;"
-          />
-          <button class="primary" :disabled="busy || !text.trim()" @click="send">
-            {{ busy ? '…' : 'Отправить' }}
-          </button>
-        </div>
-        <div style="margin-top: var(--space-2);">
-          <GroupField v-model="postGroups" :slug="slug" />
-        </div>
-        <p v-if="error" class="error">{{ error }}</p>
-      </div>
-
       <div class="row" style="gap: var(--space-1-5); margin: var(--space-3) 0;">
         <button
           v-for="f in ([['all', 'Объединённая'], ['public', 'Общая'], ['group', 'Групповая']] as const)"
@@ -151,27 +133,36 @@ function openPostChat(p: StreamPost) {
         </div>
         <MdBody :html="p.html" />
       </div>
+
+      <div class="card stream-composer">
+        <div class="row" style="gap: var(--space-2); align-items: flex-end;">
+          <textarea
+            v-model="text"
+            rows="2"
+            placeholder="Сообщение для курса…"
+            style="flex: 1;"
+          />
+          <button class="primary" :disabled="busy || !text.trim()" @click="send">
+            {{ busy ? '…' : 'Отправить' }}
+          </button>
+        </div>
+        <div style="margin-top: var(--space-2);">
+          <GroupField v-model="postGroups" :slug="slug" />
+        </div>
+        <p v-if="error" class="error">{{ error }}</p>
+      </div>
     </div>
   </div>
 </template>
 
 <style scoped>
-/* Композер ленты — плавающая панель внизу экрана, всегда на виду.
-   Центрируем по контентной колонке: сайдбар 200px + половина остатка. */
-.course-content { padding-bottom: 220px; }
+/* Композер ленты — sticky-панель внизу контентной колонки: ширина
+   совпадает с карточками постов, при прокрутке прилипает к низу экрана. */
 .stream-composer {
-  position: fixed;
+  position: sticky;
   bottom: var(--space-4);
-  left: calc(50vw + 100px);
-  transform: translateX(-50%);
-  width: min(720px, calc(100vw - 264px));
   z-index: 15;
-}
-@media (max-width: 800px) {
-  .stream-composer {
-    left: 50%;
-    width: calc(100vw - 32px);
-  }
+  margin-top: var(--space-3);
 }
 .unread-dot {
   display: inline-block;

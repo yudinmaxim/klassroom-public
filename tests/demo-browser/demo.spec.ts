@@ -52,7 +52,7 @@ test('на странице задания слева панель «Задан�
   await expect(panel.locator('.toc-item').first()).toBeVisible()
 })
 
-test('композер ленты — плавающая панель внизу', async ({ page }) => {
+test('композер ленты — липкая панель внизу на ширине ленты', async ({ page }) => {
   await page.goto('login')
   await page.getByLabel('Логин').fill('demo-teacher')
   await page.getByLabel('Пароль').fill('demo')
@@ -63,7 +63,13 @@ test('композер ленты — плавающая панель внизу
   const composer = page.locator('.stream-composer')
   await expect(composer).toBeVisible()
   const pos = await composer.evaluate(el => getComputedStyle(el).position)
-  expect(pos).toBe('fixed')
+  expect(pos).toBe('sticky')
+  // ширина совпадает с карточкой поста над ним
+  const [cw, pw] = await composer.evaluate((el) => {
+    const post = el.previousElementSibling as HTMLElement
+    return [el.getBoundingClientRect().width, post?.getBoundingClientRect().width ?? 0]
+  })
+  expect(Math.abs(cw - pw)).toBeLessThan(2)
 })
 
 test('вход ученика видит только свои курсы', async ({ page }) => {
