@@ -425,6 +425,12 @@ async function deleteSlot() {
                 <option v-for="r in REPEAT_OPTIONS" :key="r.value" :value="r.value">{{ r.label }}</option>
               </select>
             </label>
+            <label style="flex: 1;">
+              Длительность, мин
+              <input v-model.number="form.durationMin" type="number" min="5" max="600" step="5">
+            </label>
+          </div>
+          <div class="row" style="gap: var(--space-3); align-items: flex-end;">
             <label v-if="form.repeat === 'weekly'" style="flex: 1;">
               День недели
               <select v-model.number="form.weekday">
@@ -439,15 +445,10 @@ async function deleteSlot() {
               Дата
               <input v-model="form.date" type="date">
             </label>
-          </div>
-          <div class="row" style="gap: var(--space-3);">
+            <span v-else style="flex: 1;" />
             <label style="flex: 1;">
               Время
               <input v-model="form.time" type="time">
-            </label>
-            <label style="flex: 1;">
-              Длительность, мин
-              <input v-model.number="form.durationMin" type="number" min="5" max="600" step="5">
             </label>
           </div>
           <GroupField v-model="form.groups" :slug="slug" />
