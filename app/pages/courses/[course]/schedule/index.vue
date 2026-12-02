@@ -596,6 +596,10 @@ async function deleteSlot() {
 }
 .sch-cell.is-out { background: var(--bg-soft); }
 .sch-cell.is-out .sch-day-num { color: var(--muted); opacity: .5; }
+.sch-cell:has(.sch-more:hover) {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
 .sch-day-num {
   font-size: var(--text-sm);
   font-weight: 600;
