@@ -272,24 +272,15 @@ async function deleteSlot() {
                   Неделя
                 </button>
               </div>
-              <div class="row" style="gap: var(--space-1-5); flex-wrap: wrap;">
-                <button
-                  class="small secondary"
-                  :class="{ 'is-active': filterGroup === 'all' }"
-                  @click="filterGroup = 'all'"
-                >
-                  Все
-                </button>
-                <button
-                  v-for="g in groups ?? []"
-                  :key="g.id"
-                  class="small secondary"
-                  :class="{ 'is-active': filterGroup === g.id }"
-                  @click="filterGroup = filterGroup === g.id ? 'all' : g.id"
-                >
-                  {{ g.title }}
-                </button>
-              </div>
+              <select
+                class="sch-group-filter"
+                aria-label="Фильтр по группе"
+                :value="filterGroup"
+                @change="filterGroup = ($event.target as HTMLSelectElement).value"
+              >
+                <option value="all">Все группы</option>
+                <option v-for="g in groups ?? []" :key="g.id" :value="g.id">{{ g.title }}</option>
+              </select>
               <IconBtn
                 v-if="canManage"
                 icon="lucide:plus"
@@ -478,11 +469,10 @@ async function deleteSlot() {
 .sch-view-toggle { display: flex; gap: var(--space-1); }
 .sch-view-toggle button + button { border-left: none; border-radius: 0 var(--radius-control) var(--radius-control) 0; }
 .sch-view-toggle button:first-child { border-radius: var(--radius-control) 0 0 var(--radius-control); }
-.sch-view-toggle button.is-active,
-button.small.secondary.is-active {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--accent);
+.sch-group-filter {
+  height: 32px;
+  font-size: var(--text-sm);
+  max-width: 200px;
 }
 
 .sch-nav { margin-top: var(--space-3); }

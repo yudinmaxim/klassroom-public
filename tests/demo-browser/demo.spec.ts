@@ -126,7 +126,7 @@ test('вкладка «Расписание»: календарь со слот�
   await expect(page.locator('.sch-slot.is-group').first()).toBeVisible()
 
   // фильтр по группе «Поток А» — остаются общие + её слоты
-  await page.getByRole('button', { name: 'Поток А', exact: true }).click()
+  await page.getByLabel('Фильтр по группе').selectOption({ label: 'Поток А' })
   await expect(page.locator('.sch-slot').first()).toBeVisible()
 
   // ученик: нет кнопки добавления слота
