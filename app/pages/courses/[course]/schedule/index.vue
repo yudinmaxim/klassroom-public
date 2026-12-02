@@ -44,6 +44,19 @@ const REPEAT_LABEL: Record<ScheduleRepeat, string> = {
   daily: 'ежедневно',
   weekly: 'еженедельно',
 }
+/** Палитра цвета слота — ключи совпадают с .sch-slot.c-* в стилях. */
+const COLOR_OPTIONS = [
+  { value: '', label: 'Без цвета' },
+  { value: 'blue', label: 'Синий' },
+  { value: 'green', label: 'Зелёный' },
+  { value: 'amber', label: 'Янтарный' },
+  { value: 'red', label: 'Красный' },
+  { value: 'violet', label: 'Фиолетовый' },
+  { value: 'gray', label: 'Серый' },
+] as const
+function slotColorClass(s: ScheduleSlot): string {
+  return s.color ? `c-${s.color}` : ''
+}
 function repeatOf(s: ScheduleSlot): ScheduleRepeat {
   return s.repeat ?? 'weekly'
 }
@@ -152,6 +165,7 @@ const form = ref({
   time: '18:00',
   durationMin: 60,
   groups: [PUBLIC_GROUP] as string[],
+  color: '',
   note: '',
 })
 const formError = ref('')
@@ -166,6 +180,7 @@ function openCreate(weekday = weekdayOf(new Date())) {
     time: '18:00',
     durationMin: 60,
     groups: [PUBLIC_GROUP],
+    color: '',
     note: '',
   }
   formError.value = ''
@@ -180,6 +195,7 @@ function openEdit(s: ScheduleSlot) {
     time: s.time,
     durationMin: s.durationMin,
     groups: [...s.groups],
+    color: s.color ?? '',
     note: s.note ?? '',
   }
   formError.value = ''
@@ -198,6 +214,7 @@ async function persistSlots(next: ScheduleSlot[]) {
         time: s.time,
         durationMin: s.durationMin,
         groups: s.groups,
+        color: s.color || undefined,
         note: s.note || undefined,
       })),
     },
@@ -217,6 +234,7 @@ async function saveSlot() {
     time: form.value.time,
     durationMin: form.value.durationMin,
     groups: form.value.groups.length ? [...form.value.groups] : [],
+    ...(form.value.color ? { color: form.value.color } : {}),
     ...(form.value.note.trim() ? { note: form.value.note.trim() } : {}),
   }
   const next = editing.value
@@ -318,7 +336,7 @@ async function deleteSlot() {
                   v-if="canManage"
                   type="button"
                   class="sch-slot"
-                  :class="{ 'is-group': !s.groups.includes(PUBLIC_GROUP) }"
+                  :class="[{ 'is-group': !s.groups.includes(PUBLIC_GROUP) }, slotColorClass(s)]"
                   :title="slotTitle(s)"
                   @click="openEdit(s)"
                 >
@@ -328,7 +346,7 @@ async function deleteSlot() {
                 <span
                   v-else
                   class="sch-slot"
-                  :class="{ 'is-group': !s.groups.includes(PUBLIC_GROUP) }"
+                  :class="[{ 'is-group': !s.groups.includes(PUBLIC_GROUP) }, slotColorClass(s)]"
                   :title="slotTitle(s)"
                 >
                   <span class="sch-slot-time">{{ s.time }}</span>
@@ -359,7 +377,7 @@ async function deleteSlot() {
                     v-if="canManage"
                     type="button"
                     class="sch-slot sch-slot-wide"
-                    :class="{ 'is-group': !s.groups.includes(PUBLIC_GROUP) }"
+                    :class="[{ 'is-group': !s.groups.includes(PUBLIC_GROUP) }, slotColorClass(s)]"
                     :title="slotTitle(s)"
                     @click="openEdit(s)"
                   >
@@ -375,7 +393,7 @@ async function deleteSlot() {
                     v-else
                     :key="`${s.id}-v`"
                     class="sch-slot sch-slot-wide"
-                    :class="{ 'is-group': !s.groups.includes(PUBLIC_GROUP) }"
+                    :class="[{ 'is-group': !s.groups.includes(PUBLIC_GROUP) }, slotColorClass(s)]"
                     :title="slotTitle(s)"
                   >
                     <span class="sch-slot-time">{{ s.time }}</span>
@@ -434,6 +452,21 @@ async function deleteSlot() {
             </label>
           </div>
           <GroupField v-model="form.groups" :slug="slug" />
+          <div style="margin-top: var(--space-3);">
+            <span class="muted" style="font-size: var(--text-sm);">Цвет</span>
+            <div class="row" style="gap: var(--space-2); flex-wrap: wrap; margin-top: var(--space-1);">
+              <button
+                v-for="c in COLOR_OPTIONS"
+                :key="c.value"
+                type="button"
+                class="sch-color-dot"
+                :class="[`c-${c.value || 'none'}`, { 'is-active': form.color === c.value }]"
+                :title="c.label"
+                :aria-label="c.label"
+                @click="form.color = c.value"
+              />
+            </div>
+          </div>
           <label style="margin-top: var(--space-3);">
             Подпись (необязательно)
             <input v-model="form.note" placeholder="ОГЭ-тренажёр, консультация…" maxlength="200">
@@ -541,6 +574,29 @@ async function deleteSlot() {
 }
 .sch-slot:hover { border-color: var(--accent); }
 .sch-slot.is-group { background: var(--accent-soft); border-color: var(--accent); }
+.sch-slot.c-blue { background: color-mix(in srgb, #2b7aad 14%, var(--card)); border-color: #2b7aad; }
+.sch-slot.c-green { background: color-mix(in srgb, #2e9e5b 14%, var(--card)); border-color: #2e9e5b; }
+.sch-slot.c-amber { background: color-mix(in srgb, #d9a520 18%, var(--card)); border-color: #d9a520; }
+.sch-slot.c-red { background: color-mix(in srgb, #ce3f3f 12%, var(--card)); border-color: #ce3f3f; }
+.sch-slot.c-violet { background: color-mix(in srgb, #7c5cd6 13%, var(--card)); border-color: #7c5cd6; }
+.sch-slot.c-gray { background: var(--bg-soft); border-color: var(--muted); }
+
+.sch-color-dot {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--line);
+  cursor: pointer;
+}
+.sch-color-dot.is-active { border-color: var(--ink); }
+.sch-color-dot.c-none { background: var(--card); }
+.sch-color-dot.c-blue { background: #2b7aad; }
+.sch-color-dot.c-green { background: #2e9e5b; }
+.sch-color-dot.c-amber { background: #d9a520; }
+.sch-color-dot.c-red { background: #ce3f3f; }
+.sch-color-dot.c-violet { background: #7c5cd6; }
+.sch-color-dot.c-gray { background: var(--muted); }
 .sch-slot-time { font-weight: 600; font-size: var(--text-xs); }
 .sch-slot-note {
   color: var(--muted);

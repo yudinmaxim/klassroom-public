@@ -731,6 +731,7 @@ async function route(method: string, r: string[], query: URLSearchParams, body: 
         const inp = (body ?? {}) as { slots?: Array<Partial<ScheduleSlot>> }
         const knownGroups = new Set([PUB, ...sub.groups.map(g => g.id)])
         const REPEATS = ['once', 'daily', 'weekly'] as const
+        const COLORS = new Set(['blue', 'green', 'amber', 'red', 'violet', 'gray'])
         const slots: ScheduleSlot[] = (inp.slots ?? []).map((s) => {
           const repeat = s.repeat ?? 'weekly'
           if (!REPEATS.includes(repeat)) err(400, 'Повторяемость: once|daily|weekly')
@@ -747,6 +748,7 @@ async function route(method: string, r: string[], query: URLSearchParams, body: 
             err(400, 'Дата: ГГГГ-ММ-ДД')
           }
           if ((s.groups ?? []).some(g => !knownGroups.has(g))) err(400, 'Неизвестная группа')
+          if (s.color !== undefined && !COLORS.has(s.color)) err(400, 'Неизвестный цвет')
           const groups = [...new Set(s.groups ?? [PUB])]
           return {
             id: typeof s.id === 'string' && s.id ? s.id : newId('slot'),
@@ -756,6 +758,7 @@ async function route(method: string, r: string[], query: URLSearchParams, body: 
             time: s.time!,
             durationMin: s.durationMin!,
             groups,
+            ...(s.color ? { color: s.color } : {}),
             ...(s.note?.trim() ? { note: s.note.trim().slice(0, 200) } : {}),
           }
         })

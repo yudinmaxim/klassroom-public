@@ -253,6 +253,7 @@ interface ScheduleFileSlot {
   time: string
   durationMin: number
   groups?: string[]
+  color?: string
   note?: string
 }
 interface ScheduleFile {
@@ -286,6 +287,8 @@ async function readScheduleFile(baseDir: string, courseSlug: string): Promise<Sc
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 const REPEATS: ScheduleRepeat[] = ['once', 'daily', 'weekly']
+/** Допустимые ключи цвета чипа (см. палитру .sch-slot.c-* на клиенте). */
+const SLOT_COLORS = new Set(['blue', 'green', 'amber', 'red', 'violet', 'gray'])
 
 function toScheduleSlot(f: ScheduleFileSlot): ScheduleSlot {
   return {
@@ -296,6 +299,7 @@ function toScheduleSlot(f: ScheduleFileSlot): ScheduleSlot {
     time: f.time,
     durationMin: f.durationMin,
     groups: normalizeGroups(f.groups),
+    ...(f.color && SLOT_COLORS.has(f.color) ? { color: f.color } : {}),
     ...(f.note ? { note: f.note } : {}),
   }
 }
@@ -1649,6 +1653,9 @@ export function createFilesContentStore(baseDir: string, journal: GitJournal, ro
           httpError(400, 'Дата: ГГГГ-ММ-ДД')
         }
         const groups = await assertGroupIds(norm, s.groups ?? [PUBLIC_GROUP], allowedGroups)
+        if (s.color !== undefined && !SLOT_COLORS.has(s.color)) {
+          httpError(400, `Цвет: ${[...SLOT_COLORS].join(', ')}`)
+        }
         const id = typeof s.id === 'string' && /^[\w-]{1,64}$/.test(s.id) && !seenIds.has(s.id)
           ? s.id
           : newEntityId()
@@ -1662,6 +1669,7 @@ export function createFilesContentStore(baseDir: string, journal: GitJournal, ro
           time: s.time,
           durationMin: s.durationMin,
           groups: groups ?? [PUBLIC_GROUP],
+          ...(s.color ? { color: s.color } : {}),
           ...(note ? { note: note.slice(0, 200) } : {}),
         })
       }

@@ -469,10 +469,10 @@ el.addEventListener('click', fn)     // подписаться на событи
     ],
     schedule: {
       slots: [
-        { id: 'slot-wd-1', repeat: 'weekly', weekday: 1, time: '18:00', durationMin: 90, groups: ['public'], note: 'Теория + практика' },
-        { id: 'slot-wd-3', repeat: 'weekly', weekday: 3, time: '18:00', durationMin: 90, groups: ['grp-a'], note: 'Поток А: разбор ДЗ' },
-        { id: 'slot-wd-5', repeat: 'weekly', weekday: 5, time: '17:00', durationMin: 60, groups: ['public'], note: 'Консультации' },
-        { id: 'slot-wd-once', repeat: 'once', date: date(14), time: '12:00', durationMin: 45, groups: ['public'], note: 'Экзамен по вёрстке' },
+        { id: 'slot-wd-1', repeat: 'weekly', weekday: 1, time: '18:00', durationMin: 90, groups: ['public'], color: 'blue', note: 'Теория + практика' },
+        { id: 'slot-wd-3', repeat: 'weekly', weekday: 3, time: '18:00', durationMin: 90, groups: ['grp-a'], color: 'violet', note: 'Поток А: разбор ДЗ' },
+        { id: 'slot-wd-5', repeat: 'weekly', weekday: 5, time: '17:00', durationMin: 60, groups: ['public'], color: 'green', note: 'Консультации' },
+        { id: 'slot-wd-once', repeat: 'once', date: date(14), time: '12:00', durationMin: 45, groups: ['public'], color: 'red', note: 'Экзамен по вёрстке' },
       ],
     },
   } as never
@@ -574,8 +574,8 @@ function seedAlgebra() {
     ],
     schedule: {
       slots: [
-        { id: 'slot-al-2', repeat: 'weekly', weekday: 2, time: '16:00', durationMin: 60, groups: ['public'] },
-        { id: 'slot-al-4', repeat: 'weekly', weekday: 4, time: '16:00', durationMin: 60, groups: ['public'], note: 'Повторение' },
+        { id: 'slot-al-2', repeat: 'weekly', weekday: 2, time: '16:00', durationMin: 60, groups: ['public'], color: 'amber' },
+        { id: 'slot-al-4', repeat: 'weekly', weekday: 4, time: '16:00', durationMin: 60, groups: ['public'], color: 'gray', note: 'Повторение' },
       ],
     },
   } as never

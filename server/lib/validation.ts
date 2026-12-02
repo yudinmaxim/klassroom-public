@@ -333,6 +333,7 @@ export const scheduleSlotSchema = z.object({
   time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Время: формат ЧЧ:ММ'),
   durationMin: z.number().int().min(5, 'Длительность: минимум 5 минут').max(600, 'Длительность: максимум 600 минут'),
   groups: groupsFieldSchema,
+  color: z.string().regex(/^[a-z]{3,12}$/).optional(),
   note: z.string().trim().max(200).optional(),
 })
 

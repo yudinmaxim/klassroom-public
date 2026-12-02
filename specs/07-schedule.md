@@ -21,6 +21,7 @@ slots:
     time: "18:00"         # локальное время, без таймзоны (см. ниже)
     durationMin: 60
     groups: [public]      # [public] = для всех, [<gid>] = группа, [] = без группы
+    color: blue           # опц.: blue|green|amber|red|violet|gray — цвет чипа в календаре
     note: "ОГЭ-тренажёр"
 ```
 

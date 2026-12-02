@@ -358,6 +358,7 @@ export interface ContentStore {
       time: string
       durationMin: number
       groups?: string[]
+      color?: string
       note?: string
     }>,
   ): Promise<CourseSchedule>
