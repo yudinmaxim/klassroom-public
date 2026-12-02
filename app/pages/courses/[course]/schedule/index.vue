@@ -419,7 +419,7 @@ async function deleteSlot() {
         @close="editorOpen = false"
       >
         <div class="sch-form">
-          <div class="row" style="gap: var(--space-3); align-items: flex-end;">
+          <div class="row" style="gap: var(--space-3);">
             <label style="flex: 1;">
               Повторяемость
               <select v-model="form.repeat">
@@ -434,7 +434,7 @@ async function deleteSlot() {
               </span>
             </label>
           </div>
-          <div class="row" style="gap: var(--space-3); align-items: flex-end;">
+          <div class="row" style="gap: var(--space-3);">
             <label v-if="form.repeat === 'weekly'" style="flex: 1;">
               День недели
               <select v-model.number="form.weekday">
@@ -452,7 +452,7 @@ async function deleteSlot() {
             </label>
           </div>
           <GroupField v-model="form.groups" :slug="slug" />
-          <div style="margin-top: var(--space-3);">
+          <div>
             <span class="muted" style="font-size: var(--text-sm);">Цвет</span>
             <div class="row" style="gap: var(--space-2); flex-wrap: wrap; margin-top: var(--space-1);">
               <button
@@ -467,7 +467,7 @@ async function deleteSlot() {
               />
             </div>
           </div>
-          <label style="margin-top: var(--space-3);">
+          <label>
             Подпись (необязательно)
             <input v-model="form.note" placeholder="ОГЭ-тренажёр, консультация…" maxlength="200">
           </label>
@@ -635,7 +635,9 @@ async function deleteSlot() {
 .sch-wday-name { font-size: var(--text-xs); font-weight: 600; color: var(--muted); }
 .sch-wday-slots { display: flex; flex-direction: column; }
 
-.sch-form label { display: block; margin-bottom: var(--space-3); }
+.sch-form { display: grid; gap: var(--space-3); }
+.sch-form label { display: grid; gap: var(--space-1); margin-bottom: 0; }
+.sch-form .row { align-items: stretch; }
 .sch-dur-field { position: relative; display: block; }
 .sch-dur-field input { width: 100%; padding-right: var(--space-7); }
 .sch-dur-suffix {
