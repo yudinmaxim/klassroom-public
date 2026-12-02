@@ -466,7 +466,7 @@ async function deleteSlot() {
 
 <style scoped>
 .sch-toolbar { gap: var(--space-2); flex-wrap: wrap; }
-.sch-view-toggle { display: flex; gap: var(--space-1); }
+.sch-view-toggle { display: flex; }
 .sch-view-toggle button {
   height: 40px;
   padding: 0 var(--space-4);
