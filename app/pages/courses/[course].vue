@@ -67,6 +67,15 @@ const showToc = computed(() => {
   return inTopic.value && typeof t === 'string' && t.length > 0 && t !== 'new'
 })
 const topicId = computed(() => (inTopic.value && route.params.id ? String(route.params.id) : undefined))
+
+// панель заданий — только на странице просмотра задания (/assignments/<id>,
+// не на списке /assignments и не на /assignments/new)
+const inAssignment = computed(() => route.path.includes('/assignments/'))
+const showAssignmentsToc = computed(() => {
+  const id = route.params.id
+  return inAssignment.value && typeof id === 'string' && id.length > 0 && id !== 'new'
+})
+const assignmentId = computed(() => (inAssignment.value && route.params.id ? String(route.params.id) : undefined))
 </script>
 
 <template>
@@ -87,6 +96,7 @@ const topicId = computed(() => (inTopic.value && route.params.id ? String(route.
     </nav>
 
     <TopicsToc v-if="showToc" :course-slug="slug" :active-id="topicId" />
+    <AssignmentsToc v-if="showAssignmentsToc" :course-slug="slug" :active-id="assignmentId" />
 
     <div class="course-body">
       <NuxtPage />

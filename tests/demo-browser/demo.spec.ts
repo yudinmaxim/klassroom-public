@@ -35,6 +35,23 @@ test('раздел курса открывается и показывает т�
   await expect(page.getByText('Как устроен интернет').first()).toBeVisible()
 })
 
+test('на странице задания слева панель «Задания»', async ({ page }) => {
+  await page.goto('login')
+  await page.getByLabel('Логин').fill('demo-teacher')
+  await page.getByLabel('Пароль').fill('demo')
+  await page.getByRole('button', { name: 'Войти' }).click()
+  await page.waitForURL(/\/$/)
+
+  await page.goto('courses/web-dev/assignments')
+  await page.locator('.data-table tbody tr').first().click()
+  await page.waitForLoadState('networkidle')
+
+  const panel = page.locator('.toc-panel')
+  await expect(panel).toBeVisible()
+  await expect(panel.locator('.toc-head')).toHaveText('Задания')
+  await expect(panel.locator('.toc-item').first()).toBeVisible()
+})
+
 test('вход ученика видит только свои курсы', async ({ page }) => {
   await page.goto('login')
   await page.getByLabel('Логин').fill('demo-student')

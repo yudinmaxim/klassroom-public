@@ -5,7 +5,9 @@
 import type { DemoState } from './types'
 import { seedState } from './seed'
 
-const STORAGE_KEY = 'klassroom-demo-v1'
+// версия в ключе: при изменении seed старое состояние в localStorage
+// отбрасывается и пересоздаётся (bump при каждом breaking-change сида)
+const STORAGE_KEY = 'klassroom-demo-v2'
 
 let state: DemoState | null = null
 
