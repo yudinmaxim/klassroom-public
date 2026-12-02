@@ -72,6 +72,21 @@ test('композер ленты — липкая панель внизу на 
   expect(Math.abs(cw - pw)).toBeLessThan(2)
 })
 
+test('посещаемость — матрица ученики × дни', async ({ page }) => {
+  await page.goto('login')
+  await page.getByLabel('Логин').fill('demo-teacher')
+  await page.getByLabel('Пароль').fill('demo')
+  await page.getByRole('button', { name: 'Войти' }).click()
+  await page.waitForURL(/\/$/)
+
+  await page.goto('courses/web-dev/attendance')
+  const matrix = page.locator('.att-matrix')
+  await expect(matrix).toBeVisible()
+  // строки — ученики, колонки — дни занятий
+  await expect(matrix.locator('tbody tr').first().locator('td').first()).toContainText('demo-student')
+  await expect(matrix.locator('thead th').nth(1)).toBeVisible()
+})
+
 test('вход ученика видит только свои курсы', async ({ page }) => {
   await page.goto('login')
   await page.getByLabel('Логин').fill('demo-student')

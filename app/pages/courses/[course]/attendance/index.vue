@@ -45,6 +45,15 @@ function formatDate(date: string): string {
   })
 }
 
+/** Дни занятий по возрастанию даты — колонки матрицы. */
+const days = computed(() => [...entries.value].sort((a, b) => a.date.localeCompare(b.date)))
+
+function dayTitle(date: string): string {
+  return new Date(`${date}T00:00:00`).toLocaleDateString('ru-RU', {
+    day: 'numeric', month: 'short', weekday: 'short',
+  })
+}
+
 // --- создание/редактирование записи ---
 const formOpen = ref(false)
 const formEntry = ref<AttendanceEntry | null>(null) // null = создание
@@ -162,7 +171,7 @@ async function confirmDelete() {
     <div class="course-content">
       <div class="card">
         <SectionHead>
-          Журнал посещаемости ({{ entries.length }})
+          Журнал посещаемости ({{ days.length }}{{ days.length === 1 ? ' занятие' : ' занятий' }})
           <template v-if="canManage" #actions>
             <IconBtn icon="lucide:plus" label="Новая запись" @click="openCreate" />
           </template>
@@ -170,45 +179,44 @@ async function confirmDelete() {
 
         <p v-if="formError" class="error" style="margin-bottom: var(--space-3);">{{ formError }}</p>
 
-        <p v-if="!entries.length" class="muted">
-          Записей пока нет.{{ canManage ? ' Нажмите «+», чтобы добавить занятие.' : '' }}
+        <p v-if="!days.length" class="muted">
+          Занятий пока нет.{{ canManage ? ' Нажмите «+», чтобы добавить первое.' : '' }}
         </p>
 
-        <div v-for="e in entries" :key="e.id" class="att-entry">
-          <div class="att-entry-head">
-            <div>
-              <strong>{{ formatDate(e.date) }}</strong>
-              <span v-if="e.title" class="att-title"> · {{ e.title }}</span>
-            </div>
-            <div class="row" style="gap: var(--space-2); align-items: center;">
-              <span class="muted att-stats">
-                был(а): {{ attendedCount(e) }} из {{ roster.length }}
-              </span>
-              <template v-if="canManage">
-                <IconBtn icon="lucide:pencil" label="Редактировать" @click="openEdit(e)" />
-                <IconBtn icon="lucide:trash-2" label="Удалить" danger @click="deleteTarget = e" />
-              </template>
-            </div>
-          </div>
-          <p v-if="e.comment" class="muted att-comment">{{ e.comment }}</p>
+        <div v-else-if="!roster.length" class="muted">
+          В курсе пока нет учеников.
+        </div>
 
-          <table v-if="roster.length" class="data-table att-table">
+        <div v-else class="att-matrix-wrap">
+          <table class="data-table att-matrix">
             <thead>
               <tr>
-                <th>Ученик</th>
-                <th>Отметка</th>
-                <th v-if="canManage">Заметка</th>
+                <th class="att-sticky">Ученик</th>
+                <th v-for="d in days" :key="d.id" class="att-day">
+                  <div class="att-day-head">
+                    <span class="att-day-date">{{ dayTitle(d.date) }}</span>
+                    <span v-if="d.title" class="att-day-title">{{ d.title }}</span>
+                    <span v-if="canManage" class="att-day-actions">
+                      <IconBtn icon="lucide:pencil" label="Изменить занятие" @click="openEdit(d)" />
+                      <IconBtn icon="lucide:trash-2" label="Удалить занятие" danger @click="deleteTarget = d" />
+                    </span>
+                  </div>
+                </th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="s in roster" :key="s.username">
-                <td>{{ s.pseudonym }} <span class="muted">({{ s.username }})</span></td>
-                <td>
+                <td class="att-sticky att-student">
+                  {{ s.pseudonym }} <span class="muted">({{ s.username }})</span>
+                </td>
+                <td v-for="d in days" :key="d.id" class="att-cell">
                   <select
                     v-if="canManage"
-                    :value="e.marks[s.username]?.status ?? ''"
+                    class="att-status-select"
+                    :class="`st-${d.marks[s.username]?.status ?? 'none'}`"
+                    :value="d.marks[s.username]?.status ?? ''"
                     :disabled="markBusy !== ''"
-                    @change="setStatus(e, s.username, ($event.target as HTMLSelectElement).value)"
+                    @change="setStatus(d, s.username, ($event.target as HTMLSelectElement).value)"
                   >
                     <option value="">—</option>
                     <option v-for="st in STATUS_ORDER" :key="st" :value="st">{{ STATUS_LABEL[st] }}</option>
@@ -216,25 +224,43 @@ async function confirmDelete() {
                   <span
                     v-else
                     class="att-status"
-                    :class="`st-${e.marks[s.username]?.status ?? 'none'}`"
+                    :class="`st-${d.marks[s.username]?.status ?? 'none'}`"
                   >
-                    {{ statusLabel(e.marks[s.username]?.status) }}
-                    <span v-if="e.marks[s.username]?.note" class="muted"> — {{ e.marks[s.username]?.note }}</span>
+                    {{ statusLabel(d.marks[s.username]?.status) }}
                   </span>
-                </td>
-                <td v-if="canManage">
                   <input
-                    :value="e.marks[s.username]?.note ?? ''"
-                    :disabled="!e.marks[s.username] || markBusy !== ''"
-                    placeholder="необязательно"
-                    @change="setNote(e, s.username, ($event.target as HTMLInputElement).value)"
+                    v-if="canManage && d.marks[s.username]"
+                    class="att-note"
+                    :value="d.marks[s.username]?.note ?? ''"
+                    :disabled="markBusy !== ''"
+                    placeholder="заметка"
+                    @change="setNote(d, s.username, ($event.target as HTMLInputElement).value)"
                   >
+                  <span
+                    v-else-if="d.marks[s.username]?.note"
+                    class="att-note-view"
+                    :title="d.marks[s.username]?.note"
+                  >{{ d.marks[s.username]?.note }}</span>
                 </td>
               </tr>
             </tbody>
+            <tfoot>
+              <tr>
+                <td class="att-sticky att-student muted">Был(а)</td>
+                <td v-for="d in days" :key="d.id" class="att-cell muted">
+                  {{ attendedCount(d) }}/{{ roster.length }}
+                </td>
+              </tr>
+            </tfoot>
           </table>
-          <p v-else class="muted">В курсе пока нет учеников.</p>
         </div>
+
+        <p v-if="days.length" class="muted att-legend">
+          Отметки: <span class="att-status st-present">Был</span> ·
+          <span class="att-status st-late">Опоздал</span> ·
+          <span class="att-status st-absent">Не был</span> ·
+          <span class="att-status st-excused">Уваж. причина</span>
+        </p>
       </div>
 
       <BaseModal
@@ -278,33 +304,68 @@ async function confirmDelete() {
 </template>
 
 <style scoped>
-.att-entry {
-  border-top: 1px solid var(--line);
-  padding-top: var(--space-3);
-  margin-top: var(--space-4);
+.att-matrix-wrap { overflow-x: auto; margin-top: var(--space-3); }
+.att-matrix { min-width: 100%; }
+.att-matrix th, .att-matrix td {
+  vertical-align: top;
+  padding: var(--space-1-5) var(--space-2);
 }
-.att-entry:first-of-type {
-  border-top: none;
-  padding-top: 0;
-  margin-top: var(--space-3);
-}
-.att-entry-head {
+.att-day { min-width: 120px; }
+.att-day-head {
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
   align-items: center;
-  gap: var(--space-3);
-  flex-wrap: wrap;
+  gap: var(--space-0-5);
 }
-.att-title { color: var(--muted); font-weight: normal; }
-.att-stats { font-size: var(--text-xs); white-space: nowrap; }
-.att-comment { margin: var(--space-1-5) 0 0; font-size: var(--text-sm); }
-.att-table { margin-top: var(--space-3); }
-.att-table select { width: 150px; }
-.att-table input { width: 100%; max-width: 220px; }
-.att-status { font-weight: 600; }
+.att-day-date { font-weight: 600; white-space: nowrap; }
+.att-day-title {
+  font-size: var(--text-2xs);
+  font-weight: normal;
+  color: var(--muted);
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.att-day-actions {
+  display: flex;
+  gap: var(--space-0-5);
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+.att-day:hover .att-day-actions { opacity: 1; }
+.att-sticky {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--card);
+  min-width: 160px;
+  max-width: 200px;
+}
+.att-student { font-weight: 500; }
+.att-cell { min-width: 120px; }
+.att-status-select { width: 100%; font-size: var(--text-sm); }
+.att-note {
+  width: 100%;
+  margin-top: var(--space-1);
+  font-size: var(--text-2xs);
+  padding: var(--space-1) var(--space-1-5);
+}
+.att-note-view {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: var(--text-2xs);
+  color: var(--muted);
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.att-status { font-weight: 600; font-size: var(--text-sm); }
 .att-status.st-present { color: var(--ok); }
 .att-status.st-late { color: var(--warn-ink); }
 .att-status.st-absent { color: var(--danger); }
 .att-status.st-excused { color: var(--muted); }
 .att-status.st-none { color: var(--muted); font-weight: normal; }
+.att-legend { margin-top: var(--space-3); font-size: var(--text-sm); }
 </style>
