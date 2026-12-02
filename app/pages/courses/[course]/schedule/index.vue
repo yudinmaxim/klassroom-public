@@ -418,8 +418,11 @@ async function deleteSlot() {
               </select>
             </label>
             <label style="flex: 1;">
-              Длительность, мин
-              <input v-model.number="form.durationMin" type="number" min="5" max="600" step="5">
+              Длительность
+              <span class="sch-dur-field">
+                <input v-model.number="form.durationMin" type="number" min="5" max="600" step="5">
+                <span class="sch-dur-suffix">мин</span>
+              </span>
             </label>
           </div>
           <div class="row" style="gap: var(--space-3); align-items: flex-end;">
@@ -584,5 +587,16 @@ button.small.secondary.is-active {
 .sch-wday-slots { display: flex; flex-direction: column; }
 
 .sch-form label { display: block; margin-bottom: var(--space-3); }
+.sch-dur-field { position: relative; display: block; }
+.sch-dur-field input { width: 100%; padding-right: var(--space-7); }
+.sch-dur-suffix {
+  position: absolute;
+  right: var(--space-3);
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: var(--text-sm);
+  color: var(--muted);
+  pointer-events: none;
+}
 .grow { flex: 1; }
 </style>
