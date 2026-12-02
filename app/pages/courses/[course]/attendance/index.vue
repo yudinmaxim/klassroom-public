@@ -123,13 +123,13 @@ async function saveMarks(entry: AttendanceEntry, marks: AttendanceEntry['marks']
 }
 
 function setStatus(entry: AttendanceEntry, username: string, status: string) {
+  const cur = entry.marks[username]
   const marks = Object.fromEntries(
-    Object.entries(entry.marks)
-      .filter(([u]) => u !== username || status !== '')
-      .map(([u, m]) => [u, u === username && status
-        ? { status: status as AttendanceStatus, note: m.note }
-        : m]),
+    Object.entries(entry.marks).filter(([u]) => u !== username),
   ) as AttendanceEntry['marks']
+  if (status) {
+    marks[username] = { status: status as AttendanceStatus, ...(cur?.note ? { note: cur.note } : {}) }
+  }
   void saveMarks(entry, marks)
 }
 

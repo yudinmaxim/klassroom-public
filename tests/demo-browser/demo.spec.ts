@@ -85,6 +85,14 @@ test('посещаемость — матрица ученики × дни', asy
   // строки — ученики, колонки — дни занятий
   await expect(matrix.locator('tbody tr').first().locator('td').first()).toContainText('demo-student')
   await expect(matrix.locator('thead th').nth(1)).toBeVisible()
+
+  // выбор статуса сохраняется: сброс в «—», затем установка —
+  // регрессия: отметка для ученика без marks не добавлялась
+  const sel = matrix.locator('tbody tr').first().locator('td').nth(1).locator('select')
+  await sel.selectOption('')
+  await page.waitForTimeout(300)
+  await sel.selectOption('absent')
+  await expect(sel).toHaveValue('absent')
 })
 
 test('вход ученика видит только свои курсы', async ({ page }) => {
