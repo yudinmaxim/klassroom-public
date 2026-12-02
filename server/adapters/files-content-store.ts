@@ -1,4 +1,4 @@
-import type { AssignmentSummary, AttendanceEntry, AttendanceMark, CourseGroup, ExternalLink, LinkStat, RoleDef, Course, CourseSummary, Gradebook, GradebookSection, GradingScale, Material, MaterialSummary, Quiz, QuizAnswersFile, QuizAttempt, QuizSummary, ScheduleSlot, StreamFeedPost, StreamPost, Submission, SubmissionComment, SubmissionVersion, UserPublic } from '#shared/types'
+import type { AssignmentSummary, AttendanceEntry, AttendanceMark, CourseGroup, ExternalLink, LinkStat, RoleDef, Course, CourseSummary, Gradebook, GradebookSection, GradingScale, Material, MaterialSummary, Quiz, QuizAnswersFile, QuizAttempt, QuizSummary, ScheduleRepeat, ScheduleSlot, StreamFeedPost, StreamPost, Submission, SubmissionComment, SubmissionVersion, UserPublic } from '#shared/types'
 import { PUBLIC_GROUP } from '#shared/types'
 import { renderDocMarkdown } from '../lib/md'
 import { readdir, rename, rm, stat, type Dirent } from 'node:fs/promises'
@@ -244,9 +244,20 @@ function toAttendanceEntry(f: AttendanceFile): AttendanceEntry {
 
 // --- недельное расписание курса: courses/<slug>/schedule.yml (specs/07) ---
 
-/** groups опциональны в файле: отсутствие = legacy → [public]. */
+/** Поля повторения опциональны в файле: repeat без значения = legacy → weekly. */
+interface ScheduleFileSlot {
+  id: string
+  repeat?: ScheduleRepeat
+  weekday?: number
+  dayOfMonth?: number
+  date?: string
+  time: string
+  durationMin: number
+  groups?: string[]
+  note?: string
+}
 interface ScheduleFile {
-  slots?: Array<Omit<ScheduleSlot, 'groups'> & { groups?: string[] }>
+  slots?: ScheduleFileSlot[]
 }
 
 /** Чтение расписания: schedule.view в пределах области роли. */
@@ -274,11 +285,16 @@ async function readScheduleFile(baseDir: string, courseSlug: string): Promise<Sc
 }
 
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
+const REPEATS: ScheduleRepeat[] = ['once', 'daily', 'weekly', 'monthly']
 
-function toScheduleSlot(f: NonNullable<ScheduleFile['slots']>[number]): ScheduleSlot {
+function toScheduleSlot(f: ScheduleFileSlot): ScheduleSlot {
   return {
     id: f.id,
-    weekday: f.weekday,
+    repeat: f.repeat ?? 'weekly',
+    ...(f.weekday !== undefined ? { weekday: f.weekday } : {}),
+    ...(f.dayOfMonth !== undefined ? { dayOfMonth: f.dayOfMonth } : {}),
+    ...(f.date ? { date: f.date } : {}),
     time: f.time,
     durationMin: f.durationMin,
     groups: normalizeGroups(f.groups),
@@ -286,8 +302,17 @@ function toScheduleSlot(f: NonNullable<ScheduleFile['slots']>[number]): Schedule
   }
 }
 
+/** Порядок в API: weekly по дням, monthly по числам, daily, разовые по дате. */
+function repeatRank(s: ScheduleSlot): number {
+  return { weekly: 0, monthly: 1, daily: 2, once: 3 }[s.repeat ?? 'weekly']
+}
 function sortSlots(slots: ScheduleSlot[]): ScheduleSlot[] {
-  return [...slots].sort((a, b) => a.weekday - b.weekday || a.time.localeCompare(b.time))
+  const dayKey = (s: ScheduleSlot) => s.weekday ?? s.dayOfMonth ?? 0
+  return [...slots].sort((a, b) =>
+    repeatRank(a) - repeatRank(b)
+    || dayKey(a) - dayKey(b)
+    || a.time.localeCompare(b.time)
+    || (a.date ?? '').localeCompare(b.date ?? ''))
 }
 
 export function createFilesContentStore(baseDir: string, journal: GitJournal, roles: RoleStore): ContentStore {
@@ -1611,14 +1636,23 @@ export function createFilesContentStore(baseDir: string, journal: GitJournal, ro
       const seenIds = new Set<string>()
       const slots: ScheduleSlot[] = []
       for (const s of input) {
-        if (!Number.isInteger(s.weekday) || s.weekday < 1 || s.weekday > 7) {
-          httpError(400, 'День недели: 1 (пн) … 7 (вс)')
-        }
+        const repeat = s.repeat ?? 'weekly'
+        if (!REPEATS.includes(repeat)) httpError(400, 'Повторяемость: once|daily|weekly|monthly')
         if (typeof s.time !== 'string' || !TIME_RE.test(s.time)) {
           httpError(400, 'Время: формат ЧЧ:ММ')
         }
         if (!Number.isInteger(s.durationMin) || s.durationMin < 5 || s.durationMin > 600) {
           httpError(400, 'Длительность: от 5 до 600 минут')
+        }
+        // поле повторения обязательно и валидно для своего типа
+        if (repeat === 'weekly' && (!Number.isInteger(s.weekday) || (s.weekday ?? 0) < 1 || (s.weekday ?? 0) > 7)) {
+          httpError(400, 'День недели: 1 (пн) … 7 (вс)')
+        }
+        if (repeat === 'monthly' && (!Number.isInteger(s.dayOfMonth) || (s.dayOfMonth ?? 0) < 1 || (s.dayOfMonth ?? 0) > 31)) {
+          httpError(400, 'Число месяца: 1–31')
+        }
+        if (repeat === 'once' && (typeof s.date !== 'string' || !DATE_RE.test(s.date) || Number.isNaN(Date.parse(s.date)))) {
+          httpError(400, 'Дата: ГГГГ-ММ-ДД')
         }
         const groups = await assertGroupIds(norm, s.groups ?? [PUBLIC_GROUP], allowedGroups)
         const id = typeof s.id === 'string' && /^[\w-]{1,64}$/.test(s.id) && !seenIds.has(s.id)
@@ -1628,7 +1662,10 @@ export function createFilesContentStore(baseDir: string, journal: GitJournal, ro
         const note = s.note?.trim()
         slots.push({
           id,
-          weekday: s.weekday,
+          repeat,
+          ...(repeat === 'weekly' ? { weekday: s.weekday! } : {}),
+          ...(repeat === 'monthly' ? { dayOfMonth: s.dayOfMonth! } : {}),
+          ...(repeat === 'once' ? { date: s.date! } : {}),
           time: s.time,
           durationMin: s.durationMin,
           groups: groups ?? [PUBLIC_GROUP],

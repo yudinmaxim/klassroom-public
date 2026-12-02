@@ -1,4 +1,4 @@
-import type { Assignment, AssignmentSummary, AttendanceEntry, AttendanceMark, Course, CourseGroup, CourseSchedule, CourseSummary, ExternalLink, Gradebook, GradebookSection, GradingScale, LinkStat, Material, MaterialSummary, Quiz, QuizAttempt, QuizSummary, StreamComment, StreamFeedPost, StreamPost, Submission, SubmissionComment, SubmissionVersion, UserPublic } from '#shared/types'
+import type { Assignment, AssignmentSummary, AttendanceEntry, AttendanceMark, Course, CourseGroup, CourseSchedule, CourseSummary, ExternalLink, Gradebook, GradebookSection, GradingScale, LinkStat, Material, MaterialSummary, Quiz, QuizAttempt, QuizSummary, ScheduleRepeat, StreamComment, StreamFeedPost, StreamPost, Submission, SubmissionComment, SubmissionVersion, UserPublic } from '#shared/types'
 
 /**
  * Порт хранилища учебного контента (specs/01-architecture.md) — первый срез:
@@ -352,7 +352,10 @@ export interface ContentStore {
     courseSlug: string,
     slots: Array<{
       id?: string
-      weekday: number
+      repeat?: ScheduleRepeat
+      weekday?: number
+      dayOfMonth?: number
+      date?: string
       time: string
       durationMin: number
       groups?: string[]

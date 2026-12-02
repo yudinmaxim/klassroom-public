@@ -713,41 +713,63 @@ async function route(method: string, r: string[], query: URLSearchParams, body: 
         if (!canOnCourse(u, 'schedule.view', sub)) err(403, 'Нет доступа к расписанию')
         const isManager = canOnCourse(u, 'schedule.manage', sub)
         const mine = userGroupIds(sub, u.username)
+        const rank = (s: ScheduleSlot) => ({ weekly: 0, monthly: 1, daily: 2, once: 3 })[s.repeat ?? 'weekly']
         const slots = [...(sub.schedule?.slots ?? [])]
           .filter(s => {
             const g = s.groups ?? []
             // [] = «без группы» — ученикам скрыто (как на сервере)
             return isManager || g.includes(PUB) || g.some(x => mine.has(x))
           })
-          .sort((x, y) => x.weekday - y.weekday || x.time.localeCompare(y.time))
+          .sort((x, y) =>
+            rank(x) - rank(y)
+            || (x.weekday ?? x.dayOfMonth ?? 0) - (y.weekday ?? y.dayOfMonth ?? 0)
+            || x.time.localeCompare(y.time))
         return { slots }
       }
       if (method === 'PUT' && !d) {
         if (!canOnCourse(u, 'schedule.manage', sub)) err(403, 'Недостаточно прав')
         const inp = (body ?? {}) as { slots?: Array<Partial<ScheduleSlot>> }
         const knownGroups = new Set([PUB, ...sub.groups.map(g => g.id)])
+        const REPEATS = ['once', 'daily', 'weekly', 'monthly'] as const
         const slots: ScheduleSlot[] = (inp.slots ?? []).map((s) => {
-          if (!Number.isInteger(s.weekday) || (s.weekday ?? 0) < 1 || (s.weekday ?? 0) > 7) {
-            err(400, 'День недели: 1 (пн) … 7 (вс)')
-          }
+          const repeat = s.repeat ?? 'weekly'
+          if (!REPEATS.includes(repeat)) err(400, 'Повторяемость: once|daily|weekly|monthly')
           if (typeof s.time !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(s.time)) {
             err(400, 'Время: формат ЧЧ:ММ')
           }
           if (!Number.isInteger(s.durationMin) || (s.durationMin ?? 0) < 5 || (s.durationMin ?? 0) > 600) {
             err(400, 'Длительность: от 5 до 600 минут')
           }
+          if (repeat === 'weekly' && (!Number.isInteger(s.weekday) || (s.weekday ?? 0) < 1 || (s.weekday ?? 0) > 7)) {
+            err(400, 'День недели: 1 (пн) … 7 (вс)')
+          }
+          if (repeat === 'monthly' && (!Number.isInteger(s.dayOfMonth) || (s.dayOfMonth ?? 0) < 1 || (s.dayOfMonth ?? 0) > 31)) {
+            err(400, 'Число месяца: 1–31')
+          }
+          if (repeat === 'once' && (typeof s.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s.date))) {
+            err(400, 'Дата: ГГГГ-ММ-ДД')
+          }
           if ((s.groups ?? []).some(g => !knownGroups.has(g))) err(400, 'Неизвестная группа')
           const groups = [...new Set(s.groups ?? [PUB])]
           return {
             id: typeof s.id === 'string' && s.id ? s.id : newId('slot'),
-            weekday: s.weekday!,
+            repeat,
+            ...(repeat === 'weekly' ? { weekday: s.weekday! } : {}),
+            ...(repeat === 'monthly' ? { dayOfMonth: s.dayOfMonth! } : {}),
+            ...(repeat === 'once' ? { date: s.date! } : {}),
             time: s.time!,
             durationMin: s.durationMin!,
             groups,
             ...(s.note?.trim() ? { note: s.note.trim().slice(0, 200) } : {}),
           }
         })
-        sub.schedule = { slots: slots.sort((x, y) => x.weekday - y.weekday || x.time.localeCompare(y.time)) }
+        const rank = (s: ScheduleSlot) => ({ weekly: 0, monthly: 1, daily: 2, once: 3 })[s.repeat]
+        sub.schedule = {
+          slots: slots.sort((x, y) =>
+            rank(x) - rank(y)
+            || (x.weekday ?? x.dayOfMonth ?? 0) - (y.weekday ?? y.dayOfMonth ?? 0)
+            || x.time.localeCompare(y.time)),
+        }
         persist()
         return sub.schedule
       }

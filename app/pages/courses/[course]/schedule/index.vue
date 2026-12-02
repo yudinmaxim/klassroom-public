@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { CourseSchedule, ScheduleSlot } from '#shared/types'
+import type { CourseSchedule, ScheduleRepeat, ScheduleSlot } from '#shared/types'
 import { PUBLIC_GROUP } from '#shared/types'
 import { errText } from '#shared/errors'
 import { useCourseContext } from '~/composables/useCourseContext'
@@ -34,6 +34,25 @@ const filterGroup = ref('all')
 
 const WEEKDAY_NAMES = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
 
+const REPEAT_OPTIONS: { value: ScheduleRepeat, label: string }[] = [
+  { value: 'once', label: 'Разово' },
+  { value: 'daily', label: 'Каждый день' },
+  { value: 'weekly', label: 'Раз в неделю' },
+  { value: 'monthly', label: 'Раз в месяц' },
+]
+const REPEAT_LABEL: Record<ScheduleRepeat, string> = {
+  once: 'разово',
+  daily: 'ежедневно',
+  weekly: 'еженедельно',
+  monthly: 'ежемесячно',
+}
+function repeatOf(s: ScheduleSlot): ScheduleRepeat {
+  return s.repeat ?? 'weekly'
+}
+function repeatLabel(s: ScheduleSlot): string {
+  return REPEAT_LABEL[repeatOf(s)]
+}
+
 function startOfDay(d: Date): Date {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate())
 }
@@ -57,10 +76,22 @@ function slotVisible(s: ScheduleSlot): boolean {
   if (filterGroup.value === 'all') return true
   return s.groups.includes(PUBLIC_GROUP) || s.groups.includes(filterGroup.value)
 }
+function isoDay(d: Date): string {
+  const p = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
+}
+/** Попадает ли слот на конкретную дату с учётом повторяемости. */
+function slotMatchesDate(s: ScheduleSlot, d: Date): boolean {
+  switch (repeatOf(s)) {
+    case 'once': return s.date === isoDay(d)
+    case 'daily': return true
+    case 'monthly': return s.dayOfMonth === d.getDate()
+    default: return s.weekday === weekdayOf(d)
+  }
+}
 function slotsOn(date: Date): ScheduleSlot[] {
-  const wd = weekdayOf(date)
   return slots.value
-    .filter(s => s.weekday === wd && slotVisible(s))
+    .filter(s => slotMatchesDate(s, date) && slotVisible(s))
     .sort((a, b) => a.time.localeCompare(b.time))
 }
 
@@ -106,7 +137,7 @@ function monthOverflow(date: Date): number {
 }
 
 function slotTitle(s: ScheduleSlot): string {
-  const parts = [`${s.time}, ${s.durationMin} мин`]
+  const parts = [repeatLabel(s), `${s.time}, ${s.durationMin} мин`]
   if (s.note) parts.push(s.note)
   if (!s.groups.includes(PUBLIC_GROUP) && s.groups.length) {
     parts.push(`группы: ${s.groups.map(groupTitle).join(', ')}`)
@@ -118,7 +149,10 @@ function slotTitle(s: ScheduleSlot): string {
 const editorOpen = ref(false)
 const editing = ref<ScheduleSlot | null>(null)
 const form = ref({
+  repeat: 'weekly' as ScheduleRepeat,
   weekday: 1,
+  dayOfMonth: 1,
+  date: '',
   time: '18:00',
   durationMin: 60,
   groups: [PUBLIC_GROUP] as string[],
@@ -129,14 +163,26 @@ const formBusy = ref(false)
 
 function openCreate(weekday = weekdayOf(new Date())) {
   editing.value = null
-  form.value = { weekday, time: '18:00', durationMin: 60, groups: [PUBLIC_GROUP], note: '' }
+  form.value = {
+    repeat: 'weekly',
+    weekday,
+    dayOfMonth: new Date().getDate(),
+    date: isoDay(new Date()),
+    time: '18:00',
+    durationMin: 60,
+    groups: [PUBLIC_GROUP],
+    note: '',
+  }
   formError.value = ''
   editorOpen.value = true
 }
 function openEdit(s: ScheduleSlot) {
   editing.value = s
   form.value = {
-    weekday: s.weekday,
+    repeat: repeatOf(s),
+    weekday: s.weekday ?? 1,
+    dayOfMonth: s.dayOfMonth ?? 1,
+    date: s.date ?? isoDay(new Date()),
     time: s.time,
     durationMin: s.durationMin,
     groups: [...s.groups],
@@ -152,7 +198,10 @@ async function persistSlots(next: ScheduleSlot[]) {
     body: {
       slots: next.map(s => ({
         id: s.id,
+        repeat: repeatOf(s),
         weekday: s.weekday,
+        dayOfMonth: s.dayOfMonth,
+        date: s.date,
         time: s.time,
         durationMin: s.durationMin,
         groups: s.groups,
@@ -169,7 +218,10 @@ async function saveSlot() {
   formError.value = ''
   const draft: ScheduleSlot = {
     id: editing.value?.id ?? `tmp-${Date.now().toString(36)}`,
-    weekday: form.value.weekday,
+    repeat: form.value.repeat,
+    ...(form.value.repeat === 'weekly' ? { weekday: form.value.weekday } : {}),
+    ...(form.value.repeat === 'monthly' ? { dayOfMonth: form.value.dayOfMonth } : {}),
+    ...(form.value.repeat === 'once' ? { date: form.value.date } : {}),
     time: form.value.time,
     durationMin: form.value.durationMin,
     groups: form.value.groups.length ? [...form.value.groups] : [],
@@ -329,6 +381,7 @@ async function deleteSlot() {
                     @click="openEdit(s)"
                   >
                     <span class="sch-slot-time">{{ s.time }}</span>
+                    <span v-if="repeatOf(s) !== 'weekly'" class="sch-slot-dur muted">{{ repeatLabel(s) }}</span>
                     <span class="sch-slot-dur muted">{{ s.durationMin }} мин</span>
                     <span v-if="s.note" class="sch-slot-note">{{ s.note }}</span>
                     <span v-if="!s.groups.includes(PUBLIC_GROUP)" class="sch-slot-groups muted">
@@ -343,6 +396,7 @@ async function deleteSlot() {
                     :title="slotTitle(s)"
                   >
                     <span class="sch-slot-time">{{ s.time }}</span>
+                    <span v-if="repeatOf(s) !== 'weekly'" class="sch-slot-dur muted">{{ repeatLabel(s) }}</span>
                     <span class="sch-slot-dur muted">{{ s.durationMin }} мин</span>
                     <span v-if="s.note" class="sch-slot-note">{{ s.note }}</span>
                     <span v-if="!s.groups.includes(PUBLIC_GROUP)" class="sch-slot-groups muted">
@@ -365,10 +419,24 @@ async function deleteSlot() {
       >
         <div class="sch-form">
           <label>
+            Повторяемость
+            <select v-model="form.repeat">
+              <option v-for="r in REPEAT_OPTIONS" :key="r.value" :value="r.value">{{ r.label }}</option>
+            </select>
+          </label>
+          <label v-if="form.repeat === 'weekly'">
             День недели
             <select v-model.number="form.weekday">
               <option v-for="(name, i) in WEEKDAY_NAMES" :key="name" :value="i + 1">{{ name }}</option>
             </select>
+          </label>
+          <label v-else-if="form.repeat === 'monthly'">
+            Число месяца
+            <input v-model.number="form.dayOfMonth" type="number" min="1" max="31">
+          </label>
+          <label v-else-if="form.repeat === 'once'">
+            Дата
+            <input v-model="form.date" type="date">
           </label>
           <div class="row" style="gap: var(--space-3);">
             <label style="flex: 1;">
@@ -398,7 +466,11 @@ async function deleteSlot() {
           </button>
           <span class="grow" />
           <button @click="editorOpen = false">Отмена</button>
-          <button class="primary" :disabled="formBusy || !form.time" @click="saveSlot">
+          <button
+            class="primary"
+            :disabled="formBusy || !form.time || (form.repeat === 'once' && !form.date)"
+            @click="saveSlot"
+          >
             {{ formBusy ? '…' : 'Сохранить' }}
           </button>
         </template>

@@ -15,13 +15,21 @@ content/courses/<slug>/schedule.yml
 
 ```yaml
 slots:
-  - weekday: 2          # 1=пн ... 7=вс
-    time: "18:00"       # локальное время, без таймзоны (см. ниже)
+  - repeat: weekly        # once | daily | weekly | monthly (default weekly)
+    weekday: 2            # weekly: 1=пн … 7=вс
+    dayOfMonth: 15        # monthly: 1–31
+    date: "2026-12-24"    # once: конкретная дата ГГГГ-ММ-ДД
+    time: "18:00"         # локальное время, без таймзоны (см. ниже)
     durationMin: 60
+    groups: [public]      # [public] = для всех, [<gid>] = группа, [] = без группы
     note: "ОГЭ-тренажёр"
 ```
 
 - Редактирует учитель курса (или админ) на странице курса.
+- Повторяемость слота: разово (`once` + `date`), каждый день (`daily`),
+  раз в неделю (`weekly` + `weekday`), раз в месяц (`monthly` + `dayOfMonth`).
+- Слот может быть общим (`groups: [public]`) или групповым (`groups: [<gid>]`);
+  `[]` — «без группы», ученикам скрыто.
 - Пустой/отсутствующий файл = занятий нет.
 - Мутации через ContentStore → git-журнал бесплатно.
 
