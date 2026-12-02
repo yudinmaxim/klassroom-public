@@ -8,6 +8,8 @@ import { extname, join, normalize } from 'node:path'
 
 const root = new URL('../.output/public', import.meta.url).pathname
 const port = Number(process.env.DEMO_PORT ?? 4898)
+// DEMO_BASE — префикс baseURL сборки (GitHub Pages: /klassroom-public/)
+const base = (process.env.DEMO_BASE ?? '').replace(/\/$/, '')
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -23,7 +25,8 @@ const MIME = {
 
 createServer(async (req, res) => {
   try {
-    const pathname = decodeURIComponent(new URL(req.url, 'http://x').pathname)
+    let pathname = decodeURIComponent(new URL(req.url, 'http://x').pathname)
+    if (base && pathname.startsWith(base)) pathname = pathname.slice(base.length) || '/'
     const file = normalize(join(root, pathname))
     if (!file.startsWith(root)) { res.writeHead(403); res.end(); return }
 

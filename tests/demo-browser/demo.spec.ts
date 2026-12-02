@@ -6,7 +6,7 @@ import { test, expect } from 'playwright/test'
  */
 
 test('вход учителя и список курсов', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('./')
   await expect(page).toHaveURL(/\/login/)
 
   await page.getByLabel('Логин').fill('demo-teacher')
@@ -18,7 +18,7 @@ test('вход учителя и список курсов', async ({ page }) =>
 })
 
 test('раздел курса открывается и показывает темы', async ({ page }) => {
-  await page.goto('/login')
+  await page.goto('login')
   await page.getByLabel('Логин').fill('demo-teacher')
   await page.getByLabel('Пароль').fill('demo')
   await page.getByRole('button', { name: 'Войти' }).click()
@@ -36,7 +36,7 @@ test('раздел курса открывается и показывает т�
 })
 
 test('вход ученика видит только свои курсы', async ({ page }) => {
-  await page.goto('/login')
+  await page.goto('login')
   await page.getByLabel('Логин').fill('demo-student')
   await page.getByLabel('Пароль').fill('demo')
   await page.getByRole('button', { name: 'Войти' }).click()

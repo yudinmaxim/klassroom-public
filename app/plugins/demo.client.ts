@@ -7,13 +7,18 @@ export default defineNuxtPlugin(() => {
   const config = useRuntimeConfig()
   if (!config.public.demo) return
 
+  // при деплое в подпапке (GitHub Pages) baseURL идёт перед /api/
+  const base = (config.app?.baseURL ?? '/').replace(/\/$/, '')
+
   const originalFetch = globalThis.fetch.bind(globalThis)
 
   globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
     const rawUrl = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
     const url = new URL(rawUrl, globalThis.location?.origin ?? 'http://demo.local')
+    let pathname = url.pathname
+    if (base && pathname.startsWith(base)) pathname = pathname.slice(base.length) || '/'
 
-    if (url.pathname.startsWith('/api/')) {
+    if (pathname.startsWith('/api/')) {
       let body: unknown
       if (init?.body && typeof init.body === 'string') {
         try { body = JSON.parse(init.body) } catch { body = init.body }
@@ -24,7 +29,7 @@ export default defineNuxtPlugin(() => {
       const { handleDemoApi } = await import('~/utils/demo/api')
       const res = await handleDemoApi({
         method,
-        path: url.pathname,
+        path: pathname,
         query: url.searchParams,
         body,
       })
