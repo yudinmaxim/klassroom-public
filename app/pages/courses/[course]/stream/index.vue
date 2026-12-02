@@ -15,7 +15,7 @@ const crumbs = useBreadcrumbs()
 watchEffect(() => {
   const c = course.value
   crumbs.value = c
-    ? [{ label: 'Курсы', to: '/' }, { label: c.title, to: `/courses/${c.slug}` }]
+    ? [{ label: 'Курсы', to: '/' }, { label: c.title, to: `/courses/${c.slug}` }, { label: 'Лента' }]
     : [{ label: 'Курсы', to: '/' }]
 })
 
