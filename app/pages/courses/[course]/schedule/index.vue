@@ -418,26 +418,28 @@ async function deleteSlot() {
         @close="editorOpen = false"
       >
         <div class="sch-form">
-          <label>
-            Повторяемость
-            <select v-model="form.repeat">
-              <option v-for="r in REPEAT_OPTIONS" :key="r.value" :value="r.value">{{ r.label }}</option>
-            </select>
-          </label>
-          <label v-if="form.repeat === 'weekly'">
-            День недели
-            <select v-model.number="form.weekday">
-              <option v-for="(name, i) in WEEKDAY_NAMES" :key="name" :value="i + 1">{{ name }}</option>
-            </select>
-          </label>
-          <label v-else-if="form.repeat === 'monthly'">
-            Число месяца
-            <input v-model.number="form.dayOfMonth" type="number" min="1" max="31">
-          </label>
-          <label v-else-if="form.repeat === 'once'">
-            Дата
-            <input v-model="form.date" type="date">
-          </label>
+          <div class="row" style="gap: var(--space-3); align-items: flex-end;">
+            <label style="flex: 1;">
+              Повторяемость
+              <select v-model="form.repeat">
+                <option v-for="r in REPEAT_OPTIONS" :key="r.value" :value="r.value">{{ r.label }}</option>
+              </select>
+            </label>
+            <label v-if="form.repeat === 'weekly'" style="flex: 1;">
+              День недели
+              <select v-model.number="form.weekday">
+                <option v-for="(name, i) in WEEKDAY_NAMES" :key="name" :value="i + 1">{{ name }}</option>
+              </select>
+            </label>
+            <label v-else-if="form.repeat === 'monthly'" style="flex: 1;">
+              Число месяца
+              <input v-model.number="form.dayOfMonth" type="number" min="1" max="31">
+            </label>
+            <label v-else-if="form.repeat === 'once'" style="flex: 1;">
+              Дата
+              <input v-model="form.date" type="date">
+            </label>
+          </div>
           <div class="row" style="gap: var(--space-3);">
             <label style="flex: 1;">
               Время
