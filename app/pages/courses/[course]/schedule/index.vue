@@ -602,9 +602,9 @@ async function deleteSlot() {
   flex-direction: column;
   gap: var(--space-1);
 }
-.sch-cell.is-out { background: var(--bg-soft); }
+.sch-cell.is-out { background: transparent; }
 .sch-cell.is-out .sch-day-num { color: var(--muted); opacity: .5; }
-.sch-cell.is-today { background: color-mix(in srgb, #64748b 10%, var(--card)); }
+.sch-cell.is-today { background: color-mix(in srgb, #64748b 12%, var(--card)); }
 .sch-day-num {
   font-size: var(--text-sm);
   font-weight: 600;
@@ -643,10 +643,15 @@ async function deleteSlot() {
 .sch-slot.c-violet { background: color-mix(in srgb, #7c5cd6 13%, var(--card)); border-color: #7c5cd6; }
 .sch-slot.c-gray { background: var(--bg-soft); border-color: var(--muted); }
 
-/* возраст вхождения: прошлое — в градациях серого, сегодня — сочная заливка */
+/* возраст вхождения: прошлое — в градациях серого, сегодня — густая заливка */
 .sch-slot.is-past { filter: grayscale(.9); opacity: .5; }
 .sch-slot.is-past:hover { opacity: .75; }
-.sch-slot.is-today { filter: saturate(1.9) brightness(.94); }
+.sch-slot.is-today.c-blue { background: color-mix(in srgb, #2b7aad 32%, var(--card)); }
+.sch-slot.is-today.c-green { background: color-mix(in srgb, #2e9e5b 32%, var(--card)); }
+.sch-slot.is-today.c-amber { background: color-mix(in srgb, #d9a520 34%, var(--card)); }
+.sch-slot.is-today.c-red { background: color-mix(in srgb, #ce3f3f 28%, var(--card)); }
+.sch-slot.is-today.c-violet { background: color-mix(in srgb, #7c5cd6 30%, var(--card)); }
+.sch-slot.is-today.c-gray { background: color-mix(in srgb, var(--muted) 24%, var(--card)); }
 .sch-slot.is-today.c-none { background: var(--accent-soft); border-color: var(--accent); }
 
 .sch-color-dot {
