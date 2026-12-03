@@ -3,6 +3,7 @@ import { errText } from '#shared/errors'
 
 const { data: setupInfo } = await useFetch('/api/setup')
 const setupAvailable = computed(() => setupInfo.value?.available ?? false)
+const isDemo = useRuntimeConfig().public.demo === true
 
 useBreadcrumbs().value = []
 
@@ -46,6 +47,29 @@ async function submit() {
         Первый запуск?
         <NuxtLink to="/setup">Создайте администратора →</NuxtLink>
       </p>
+      <div v-if="isDemo" class="demo-hint">
+        <p class="muted" style="margin: 0 0 var(--space-1);">Тестовый доступ — пароль любой:</p>
+        <p class="demo-logins">
+          demo-admin · demo-teacher · demo-colleague · demo-student · demo-student2
+        </p>
+      </div>
     </div>
   </div>
 </template>
+
+<style scoped>
+.demo-hint {
+  margin-top: var(--space-4);
+  padding: var(--space-2-5) var(--space-3);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-control);
+  font-size: var(--text-sm);
+}
+.demo-logins {
+  margin: 0;
+  font-family: ui-monospace, monospace;
+  font-size: var(--text-xs);
+  color: var(--ink);
+  word-break: break-all;
+}
+</style>
