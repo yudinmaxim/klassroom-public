@@ -55,7 +55,7 @@ const COLOR_OPTIONS = [
   { value: 'gray', label: 'Серый' },
 ] as const
 function slotColorClass(s: ScheduleSlot): string {
-  return s.color ? `c-${s.color}` : ''
+  return `c-${s.color ?? 'none'}`
 }
 function repeatOf(s: ScheduleSlot): ScheduleRepeat {
   return s.repeat ?? 'weekly'
@@ -604,6 +604,7 @@ async function deleteSlot() {
 }
 .sch-cell.is-out { background: var(--bg-soft); }
 .sch-cell.is-out .sch-day-num { color: var(--muted); opacity: .5; }
+.sch-cell.is-today { background: color-mix(in srgb, #64748b 10%, var(--card)); }
 .sch-day-num {
   font-size: var(--text-sm);
   font-weight: 600;
@@ -642,10 +643,11 @@ async function deleteSlot() {
 .sch-slot.c-violet { background: color-mix(in srgb, #7c5cd6 13%, var(--card)); border-color: #7c5cd6; }
 .sch-slot.c-gray { background: var(--bg-soft); border-color: var(--muted); }
 
-/* возраст вхождения: прошлое — в градациях серого, сегодня — сочное */
+/* возраст вхождения: прошлое — в градациях серого, сегодня — сочная заливка */
 .sch-slot.is-past { filter: grayscale(.9); opacity: .5; }
 .sch-slot.is-past:hover { opacity: .75; }
-.sch-slot.is-today { box-shadow: 0 0 0 2px var(--accent); filter: saturate(1.4); }
+.sch-slot.is-today { filter: saturate(1.9) brightness(.94); }
+.sch-slot.is-today.c-none { background: var(--accent-soft); border-color: var(--accent); }
 
 .sch-color-dot {
   width: 26px;
@@ -705,7 +707,10 @@ async function deleteSlot() {
   padding: var(--space-2);
   min-height: 120px;
 }
-.sch-wday.is-today { border-color: var(--accent); }
+.sch-wday.is-today {
+  background: color-mix(in srgb, #64748b 8%, var(--card));
+  border-color: color-mix(in srgb, #64748b 40%, var(--line));
+}
 .sch-wday-head {
   display: flex;
   align-items: baseline;
