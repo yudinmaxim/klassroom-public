@@ -146,6 +146,14 @@ function monthOverflow(date: Date): number {
   return Math.max(0, slotsOn(date).length - MONTH_VISIBLE)
 }
 
+/** Тон слота по дате вхождения: прошлое — серое, сегодня — сочное, будущее — обычное. */
+function dayToneClass(d: Date): string {
+  const sd = startOfDay(d)
+  if (sd.getTime() === today.getTime()) return 'is-today'
+  if (sd < today) return 'is-past'
+  return ''
+}
+
 // --- модалка дня: все слоты выбранной даты ---
 const dayModalDate = ref<Date | null>(null)
 const dayModalSlots = computed(() =>
@@ -354,7 +362,7 @@ async function deleteSlot() {
                   v-if="canManage"
                   type="button"
                   class="sch-slot"
-                  :class="[{ 'is-group': !s.groups.includes(PUBLIC_GROUP) }, slotColorClass(s)]"
+                  :class="[{ 'is-group': !s.groups.includes(PUBLIC_GROUP) }, slotColorClass(s), dayToneClass(d)]"
                   :title="slotTitle(s)"
                   @click="openEdit(s)"
                 >
@@ -364,7 +372,7 @@ async function deleteSlot() {
                 <span
                   v-else
                   class="sch-slot"
-                  :class="[{ 'is-group': !s.groups.includes(PUBLIC_GROUP) }, slotColorClass(s)]"
+                  :class="[{ 'is-group': !s.groups.includes(PUBLIC_GROUP) }, slotColorClass(s), dayToneClass(d)]"
                   :title="slotTitle(s)"
                 >
                   <span class="sch-slot-time">{{ s.time }}</span>
@@ -402,7 +410,7 @@ async function deleteSlot() {
                     v-if="canManage"
                     type="button"
                     class="sch-slot sch-slot-wide"
-                    :class="[{ 'is-group': !s.groups.includes(PUBLIC_GROUP) }, slotColorClass(s)]"
+                    :class="[{ 'is-group': !s.groups.includes(PUBLIC_GROUP) }, slotColorClass(s), dayToneClass(d)]"
                     :title="slotTitle(s)"
                     @click="openEdit(s)"
                   >
@@ -418,7 +426,7 @@ async function deleteSlot() {
                     v-else
                     :key="`${s.id}-v`"
                     class="sch-slot sch-slot-wide"
-                    :class="[{ 'is-group': !s.groups.includes(PUBLIC_GROUP) }, slotColorClass(s)]"
+                    :class="[{ 'is-group': !s.groups.includes(PUBLIC_GROUP) }, slotColorClass(s), dayToneClass(d)]"
                     :title="slotTitle(s)"
                   >
                     <span class="sch-slot-time">{{ s.time }}</span>
@@ -531,7 +539,7 @@ async function deleteSlot() {
             :key="s.id"
             type="button"
             class="sch-slot sch-slot-wide"
-            :class="[{ 'is-group': !s.groups.includes(PUBLIC_GROUP) }, slotColorClass(s), { 'is-static': !canManage }]"
+            :class="[{ 'is-group': !s.groups.includes(PUBLIC_GROUP) }, slotColorClass(s), dayModalDate ? dayToneClass(dayModalDate) : '', { 'is-static': !canManage }]"
             :title="slotTitle(s)"
             @click="canManage ? editFromDay(s) : null"
           >
@@ -633,6 +641,11 @@ async function deleteSlot() {
 .sch-slot.c-red { background: color-mix(in srgb, #ce3f3f 12%, var(--card)); border-color: #ce3f3f; }
 .sch-slot.c-violet { background: color-mix(in srgb, #7c5cd6 13%, var(--card)); border-color: #7c5cd6; }
 .sch-slot.c-gray { background: var(--bg-soft); border-color: var(--muted); }
+
+/* возраст вхождения: прошлое — в градациях серого, сегодня — сочное */
+.sch-slot.is-past { filter: grayscale(.9); opacity: .5; }
+.sch-slot.is-past:hover { opacity: .75; }
+.sch-slot.is-today { box-shadow: 0 0 0 2px var(--accent); filter: saturate(1.4); }
 
 .sch-color-dot {
   width: 26px;
