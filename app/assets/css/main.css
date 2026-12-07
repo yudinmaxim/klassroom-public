@@ -399,6 +399,30 @@ tbody tr:hover td { background: var(--bg-soft); }
   overflow-y: auto;
 }
 .modal-head, .modal-foot { flex-shrink: 0; }
+.modal-foot {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3-5);
+}
+
+/* Мобильный вид: модалка — bottom sheet на всю ширину,
+   скругление только сверху, safe-area под кнопки домашнего индикатора.
+   width: 100% !important перебивает inline width из пропов BaseModal. */
+@media (max-width: 640px) {
+  .modal-backdrop { align-items: flex-end; }
+  .modal {
+    width: 100% !important;
+    max-height: 92vh;
+    max-height: 92dvh;
+    margin: 0;
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
+    padding: var(--space-4) var(--space-4)
+      calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
+  }
+  .modal-foot button { flex: 1 1 auto; }
+}
 .modal-search {
   width: 100%;
   margin-bottom: var(--space-2-5);
@@ -436,12 +460,6 @@ tbody tr:hover td { background: var(--bg-soft); }
   border: 1px solid var(--line);
   border-radius: var(--radius-pill);
   padding: var(--space-px) var(--space-2);
-}
-.modal-foot {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--space-2);
-  margin-top: var(--space-3-5);
 }
 .side-panel {
   margin-left: auto;

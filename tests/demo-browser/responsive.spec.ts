@@ -44,6 +44,22 @@ const PAGES: PageDef[] = [
       await page.waitForLoadState('networkidle')
     },
   },
+  {
+    name: 'schedule-slot-modal',
+    path: '/courses/web-dev/schedule',
+    act: async (page) => {
+      await page.locator('.sch-slot').first().click()
+      await page.waitForSelector('.modal')
+    },
+  },
+  {
+    name: 'schedule-day-modal',
+    path: '/courses/web-dev/schedule',
+    act: async (page) => {
+      await page.locator('.sch-more').first().click()
+      await page.waitForSelector('.modal')
+    },
+  },
   { name: 'attendance', path: '/courses/web-dev/attendance' },
   { name: 'stream', path: '/courses/web-dev/stream' },
   { name: 'groups', path: '/courses/web-dev/groups' },
@@ -106,13 +122,27 @@ async function audit(page: import('playwright/test').Page, def: PageDef, width: 
         widest = `${el.tagName.toLowerCase()}.${String(el.className).slice(0, 40)}${vis} "${txt}"`
       }
     }
-    return { hOverflow, tocHit, widest: widest.slice(0, 120) }
+    // Открытая модалка: внутренний горизонтальный скролл и вылезание за viewport
+    const modal = [...document.querySelectorAll<HTMLElement>('.modal')].find((el) => {
+      const r = el.getBoundingClientRect()
+      return r.width > 0 && getComputedStyle(el).display !== 'none'
+    })
+    let modalIssue = ''
+    if (modal) {
+      const mr = modal.getBoundingClientRect()
+      const vw = document.documentElement.clientWidth
+      const mOverflow = modal.scrollWidth - modal.clientWidth
+      if (mOverflow > 2) modalIssue = `modal-h-overflow +${mOverflow}px`
+      else if (mr.left < -2 || mr.right > vw + 2) modalIssue = 'modal-offscreen'
+    }
+    return { hOverflow, tocHit, widest: widest.slice(0, 120), modalIssue }
   })
 
   if (found.hOverflow > 2) {
     issues.push(`h-overflow +${found.hOverflow}px (rightmost: ${found.widest})`)
   }
   if (found.tocHit) issues.push(`toc-overlap → ${found.tocHit}`)
+  if (found.modalIssue) issues.push(found.modalIssue)
 
   await page.screenshot({ path: `${SHOT_DIR}/${def.name}__${width}.png`, fullPage: true })
   return issues
