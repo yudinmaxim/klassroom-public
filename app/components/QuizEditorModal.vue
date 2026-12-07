@@ -213,6 +213,7 @@ onMounted(async () => {
     title="Конструктор проверки"
     width="min(960px, 94vw)"
     height="min(860px, 90vh)"
+    fullscreen
     @close="emit('close')"
   >
     <div v-if="loading" class="muted" style="padding: var(--space-5);">Загрузка…</div>

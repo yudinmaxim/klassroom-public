@@ -4,7 +4,7 @@
  * #default — содержимое, #foot — кнопки действий (в .modal-foot).
  * Закрытие: клик по фону, кнопка-крестик, emit('close').
  */
-defineProps<{ title: string, width?: string, height?: string }>()
+defineProps<{ title: string, width?: string, height?: string, fullscreen?: boolean }>()
 const emit = defineEmits<{ close: [] }>()
 
 // блокируем скролл страницы, пока модалка открыта
@@ -26,6 +26,7 @@ onBeforeUnmount(() => {
       aria-modal="true"
       :aria-label="title"
       :style="width || height ? { width, height } : undefined"
+      :class="{ 'modal-fs': fullscreen }"
     >
       <slot name="head">
         <div class="modal-head">

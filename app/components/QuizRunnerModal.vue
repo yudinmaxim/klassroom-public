@@ -178,6 +178,7 @@ const fmtDate = (iso: string) => new Date(iso).toLocaleString('ru-RU', { dateSty
     :title="quiz?.title ?? 'Проверка'"
     width="min(860px, 94vw)"
     height="min(860px, 90vh)"
+    fullscreen
     @close="emit('close')"
   >
     <div v-if="loading && !quiz" class="muted quiz-runner-loading">Загрузка…</div>
@@ -319,6 +320,7 @@ const fmtDate = (iso: string) => new Date(iso).toLocaleString('ru-RU', { dateSty
       :title="`Разбор попытки · ${reviewedAttempt.score}/${reviewedAttempt.total}`"
       width="min(760px, 94vw)"
       height="min(720px, 90vh)"
+      fullscreen
       @close="showReview = false"
     >
       <div class="quiz-review">

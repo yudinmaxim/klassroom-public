@@ -144,6 +144,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
     :title="file.name"
     width="min(960px, calc(100vw - 32px))"
     height="min(82vh, 900px)"
+    fullscreen
     @close="emit('close')"
   >
     <template #head>
