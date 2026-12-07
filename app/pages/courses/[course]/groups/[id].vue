@@ -177,7 +177,8 @@ async function remove() {
         </template>
       </SectionHead>
 
-      <table v-if="group.members.length" class="data-table">
+      <div v-if="group.members.length" class="table-scroll">
+      <table class="data-table">
         <thead>
           <tr>
             <th>Псевдоним</th>
@@ -201,6 +202,7 @@ async function remove() {
           </tr>
         </tbody>
       </table>
+      </div>
       <p v-else class="muted">В группе пока никого нет.</p>
     </div>
 

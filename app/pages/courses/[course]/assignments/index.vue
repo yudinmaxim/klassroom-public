@@ -124,7 +124,8 @@ async function unpublishAssignment(a: AssignmentRow) {
       </SectionHead>
 
       <p v-if="assignmentsError" class="error">{{ assignmentsError }}</p>
-      <table v-if="assignments.length" class="data-table">
+      <div v-if="assignments.length" class="table-scroll">
+      <table class="data-table">
         <thead>
           <tr>
             <th>Задание</th>
@@ -194,6 +195,7 @@ async function unpublishAssignment(a: AssignmentRow) {
           </tr>
         </tbody>
       </table>
+      </div>
       <p v-else class="muted">Заданий пока нет.</p>
     </div>
 

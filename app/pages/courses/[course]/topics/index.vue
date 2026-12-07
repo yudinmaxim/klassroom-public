@@ -75,7 +75,8 @@ async function confirmDeleteMaterial() {
       </SectionHead>
 
       <p v-if="materialsError" class="error">{{ materialsError }}</p>
-      <table v-if="materials.length" class="data-table">
+      <div v-if="materials.length" class="table-scroll">
+      <table class="data-table">
         <thead>
           <tr>
             <th>Тема</th>
@@ -104,6 +105,7 @@ async function confirmDeleteMaterial() {
           </tr>
         </tbody>
       </table>
+      </div>
       <p v-else class="muted">Нет тем для отображения.</p>
     </div>
 

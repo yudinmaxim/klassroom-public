@@ -131,7 +131,8 @@ async function removeStudent(username: string) {
       <SecretReveal v-if="revealedSecret" :secret="revealedSecret" @hide="revealedSecret = ''" />
 
       <p v-if="rosterError" class="error" style="margin-bottom: var(--space-3);">{{ rosterError }}</p>
-      <table v-if="roster.length" class="data-table">
+      <div v-if="roster.length" class="table-scroll">
+      <table class="data-table">
         <thead>
           <tr>
             <th>Псевдоним</th>
@@ -185,6 +186,7 @@ async function removeStudent(username: string) {
           </tr>
         </tbody>
       </table>
+      </div>
       <p v-else class="muted">Учеников пока нет.</p>
     </div>
 

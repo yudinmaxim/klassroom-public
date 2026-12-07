@@ -83,7 +83,8 @@ function openGroup(g: CourseGroup) {
       </p>
 
       <p v-if="error" class="error">{{ error }}</p>
-      <table v-if="groups.length" class="data-table">
+      <div v-if="groups.length" class="table-scroll">
+      <table class="data-table">
         <thead>
           <tr>
             <th>Группа</th>
@@ -104,6 +105,7 @@ function openGroup(g: CourseGroup) {
           </tr>
         </tbody>
       </table>
+      </div>
       <p v-else class="muted">Групп пока нет.</p>
     </div>
 

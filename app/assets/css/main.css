@@ -70,6 +70,10 @@ html {
 
 body {
   margin: 0;
+  /* clip, не hidden: абсолютные подсказки (.tip-body и т.п.) не должны
+     раздувать горизонтальный скролл страницы; clip не создаёт
+     scroll-контейнер и не ломает position: sticky */
+  overflow-x: clip;
   background: var(--bg);
   color: var(--ink);
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -291,7 +295,10 @@ th {
 tbody tr:hover td { background: var(--bg-soft); }
 
 /* Таблицы сущностей: ссылка без подчёркивания, строка ведёт к просмотру,
-   действия — иконки справа (.row-actions + .icon-btn + .tip) */
+   действия — иконки справа (.row-actions + .icon-btn + .tip).
+   .table-scroll — горизонтальный скролл на узких экранах. */
+.table-scroll { overflow-x: auto; }
+.table-scroll .data-table { min-width: 560px; }
 .data-table td a { text-decoration: none; }
 .data-table tbody tr.is-clickable { cursor: pointer; }
 .data-table tbody tr.is-clickable:hover { background: var(--bg); }
@@ -299,14 +306,20 @@ tbody tr:hover td { background: var(--bg-soft); }
 .data-table .row-actions .tip { display: inline-flex; }
 .data-table .row-actions .tip + .tip { margin-left: var(--space-1-5); }
 
-/* Вкладки страницы курса */
+/* Вкладки страницы курса: на узких экранах скроллятся горизонтально,
+   а не выпирают за край страницы */
 .tabs {
   display: flex;
   gap: var(--space-1);
   margin: var(--space-1) 0 var(--space-5);
   border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+  scrollbar-width: none;
 }
+.tabs::-webkit-scrollbar { display: none; }
 .tabs a, .tabs button {
+  flex-shrink: 0;
+  white-space: nowrap;
   padding: var(--space-2) var(--space-3-5);
   border: none;
   border-bottom: 2px solid transparent;
@@ -451,11 +464,13 @@ tbody tr:hover td { background: var(--bg-soft); }
   }
 }
 
-/* Заголовок секции внутри карточки */
+/* Заголовок секции внутри карточки: на узких экранах actions
+   переносятся на следующую строку, а не выпирают за край */
 .section-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: var(--space-3);
   margin-bottom: var(--space-3-5);
 }
@@ -463,8 +478,9 @@ tbody tr:hover td { background: var(--bg-soft); }
 .section-actions {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: var(--space-1-5);
-  flex-shrink: 0;
 }
 
 /* Дропдаун-меню */
@@ -513,6 +529,12 @@ tbody tr:hover td { background: var(--bg-soft); }
   flex-direction: column;
 }
 .page.is-full { max-width: none; }
+/* На широких экранах плавающая TOC-панель (fixed, left:232px, width:236px)
+   занимает левый жёлоб — контент сдвигается вправо, чтобы не наплывать.
+   Порог зеркалит @media (max-width: 1100px) в *Toc-компонентах. */
+@media (min-width: 1101px) {
+  .page.has-toc { padding-left: 252px; }
+}
 .page-head {
   display: flex;
   align-items: baseline;
@@ -775,10 +797,13 @@ tbody tr:hover td { background: var(--bg-soft); }
     height: auto;
     flex-direction: row;
     align-items: center;
+    overflow-x: auto;
+    scrollbar-width: none;
     border-right: none;
     border-bottom: 1px solid var(--line);
     padding: var(--space-2-5) var(--space-4);
   }
+  .sidebar::-webkit-scrollbar { display: none; }
   .brand { padding: 0 var(--space-3) 0 0; }
   .brand-img { width: auto; height: 30px; }
   .side-nav { flex-direction: row; }
@@ -814,6 +839,15 @@ tbody tr:hover td { background: var(--bg-soft); }
   visibility: hidden;
   transition: opacity .15s ease;
   pointer-events: none;
+}
+
+/* тултипы у правого края страницы/таблиц — прижимаем к правому краю
+   триггера, иначе absolute-подсказка вылезает за viewport */
+.row-actions .tip-body,
+.page-actions .tip-body,
+.section-actions .tip-body {
+  left: auto;
+  right: 0;
 }
 
 .tip:hover .tip-body,

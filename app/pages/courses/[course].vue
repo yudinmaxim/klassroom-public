@@ -77,10 +77,18 @@ const showAssignmentsToc = computed(() => {
   return inAssignment.value && typeof id === 'string' && id.length > 0 && id !== 'new'
 })
 const assignmentId = computed(() => (inAssignment.value && route.params.id ? String(route.params.id) : undefined))
+
+// панель групп (GroupsToc в groups.vue) — только на странице группы /groups/<id>
+const hasGroupToc = computed(() =>
+  route.path.includes('/groups/') && typeof route.params.id === 'string' && route.params.id.length > 0,
+)
+
+// любая плавающая TOC-панель → резервируем под неё место слева (.page.has-toc)
+const hasToc = computed(() => showToc.value || showAssignmentsToc.value || hasGroupToc.value)
 </script>
 
 <template>
-  <div class="page" :class="{ 'is-full': fullWidth }">
+  <div class="page" :class="{ 'is-full': fullWidth, 'has-toc': hasToc }">
     <header class="page-head">
       <h1 class="page-title">{{ courseData?.course?.title ?? '…' }}</h1>
     </header>

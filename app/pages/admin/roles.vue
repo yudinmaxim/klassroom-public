@@ -52,6 +52,7 @@ async function resetRole(role: RoleDef) {
     </p>
 
     <div class="card">
+      <div class="table-scroll">
       <table class="data-table">
         <thead>
           <tr>
@@ -81,6 +82,7 @@ async function resetRole(role: RoleDef) {
           </tr>
         </tbody>
       </table>
+      </div>
     </div>
 
     <RolePanel

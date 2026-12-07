@@ -326,6 +326,7 @@ async function generateQr() {
       </div>
       <p v-if="listLoading" class="muted">Загрузка…</p>
       <p v-else-if="listError" class="error">{{ listError }}</p>
+      <div class="table-scroll">
       <table class="data-table">
         <thead>
           <tr>
@@ -386,6 +387,7 @@ async function generateQr() {
           </tr>
         </tbody>
       </table>
+      </div>
       <p v-if="!listLoading && !users.length" class="muted">
         {{ hasFilters ? 'Никого не найдено по фильтрам.' : 'Аккаунтов пока нет.' }}
       </p>
