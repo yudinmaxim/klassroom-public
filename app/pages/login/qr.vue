@@ -49,7 +49,7 @@ onMounted(() => {
 <template>
   <div class="auth-block">
     <img src="/login-logo.jpeg" alt="Классная комната" class="auth-logo">
-    <div class="card" style="text-align: center;">
+    <div class="card text-center">
       <template v-if="state === 'pending'">
         <h1>Проверяем ссылку…</h1>
         <p class="muted">Секундочку.</p>

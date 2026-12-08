@@ -259,7 +259,7 @@ async function generateQr() {
 
     <div v-if="qrUser" class="card">
       <div class="row">
-        <h2 style="margin: 0;">QR-вход для {{ qrUser.pseudonym }}</h2>
+        <h2 class="m-0">QR-вход для {{ qrUser.pseudonym }}</h2>
         <div class="spacer" />
         <button class="small" @click="closeQr">Закрыть</button>
       </div>
@@ -267,8 +267,8 @@ async function generateQr() {
         Одноразовая ссылка для входа без пароля. Ученик сканирует QR камерой телефона —
         и сразу попадает в свой аккаунт. Новая генерация отменяет прежнюю ссылку.
       </p>
-      <div class="row" style="gap: var(--space-3); flex-wrap: wrap; align-items: flex-end;">
-        <label style="min-width: 220px;">
+      <div class="row gap-3 flex-wrap items-end">
+        <label class="min-w-[220px]">
           Срок действия
           <select v-model="qrTtl" @change="qrImage = ''">
             <option value="class">15 минут (раздать в классе)</option>
@@ -277,17 +277,17 @@ async function generateQr() {
         </label>
         <button class="primary" :disabled="qrBusy" @click="generateQr">Создать QR</button>
       </div>
-      <label v-if="qrImage && qrBases.length > 1" style="margin-top: var(--space-3); max-width: 340px;">
+      <label v-if="qrImage && qrBases.length > 1" class="mt-3 max-w-[340px]">
         Адрес для телефона
         <select v-model="qrBase">
           <option v-for="b in qrBases" :key="b" :value="b">{{ b }}</option>
         </select>
       </label>
-      <p v-if="qrError" class="error" style="margin-top: var(--space-2-5);">{{ qrError }}</p>
-      <div v-if="qrImage" style="margin-top: var(--space-3-5);">
-        <img :src="qrImage" alt="QR-код входа" style="border: 1px solid var(--line); border-radius: var(--radius-control);">
-        <p class="muted" style="margin: var(--space-2) 0 0;">Действует до {{ qrExpires }} · одноразовый</p>
-        <p class="muted" style="word-break: break-all; margin: var(--space-1) 0 0;">{{ qrUrl }}</p>
+      <p v-if="qrError" class="error mt-2-5">{{ qrError }}</p>
+      <div v-if="qrImage" class="mt-3-5">
+        <img :src="qrImage" alt="QR-код входа" class="border border-line rounded-control">
+        <p class="muted mt-2">Действует до {{ qrExpires }} · одноразовый</p>
+        <p class="muted break-all mt-1">{{ qrUrl }}</p>
         <button class="small" @click="copyQrUrl">
           {{ copiedQr ? 'Скопировано ✓' : 'Скопировать ссылку' }}
         </button>
@@ -298,21 +298,21 @@ async function generateQr() {
 
     <div class="card">
       <h2>Все аккаунты</h2>
-      <div class="row" style="gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-3);">
+      <div class="row gap-2 flex-wrap mb-3">
         <input
           v-model="filterQuery"
           placeholder="Логин или имя…"
-          style="max-width: 220px;"
+          class="max-w-[220px]"
         >
-        <select v-model="filterRole" style="max-width: 160px;">
+        <select v-model="filterRole" class="max-w-[160px]">
           <option value="">Все роли</option>
           <option v-for="r in roles" :key="r.name" :value="r.name">{{ r.title }}</option>
         </select>
-        <select v-model="filterCourse" style="max-width: 220px;">
+        <select v-model="filterCourse" class="max-w-[220px]">
           <option value="">Все курсы</option>
           <option v-for="c in options.courses" :key="c.slug" :value="c.slug">{{ c.title }}</option>
         </select>
-        <select v-model="filterGroup" style="max-width: 180px;">
+        <select v-model="filterGroup" class="max-w-[180px]">
           <option value="">Все группы</option>
           <option v-for="g in options.groups" :key="g" :value="g">{{ g }}</option>
         </select>
@@ -392,15 +392,15 @@ async function generateQr() {
         {{ hasFilters ? 'Никого не найдено по фильтрам.' : 'Аккаунтов пока нет.' }}
       </p>
 
-      <div v-if="total > 0" class="row" style="gap: var(--space-2-5); align-items: center; margin-top: var(--space-3); flex-wrap: wrap;">
-        <span class="muted" style="font-size: var(--text-xs);">
+      <div v-if="total > 0" class="row gap-2-5 items-center mt-3 flex-wrap">
+        <span class="muted text-xs">
           {{ total }} акк. · стр. {{ page }} из {{ totalPages }}
         </span>
         <div class="spacer" />
         <select
           v-if="totalPages > 1"
           :value="pageSize"
-          style="width: auto;"
+          class="w-auto"
           @change="setPageSize(Number(($event.target as HTMLSelectElement).value))"
         >
           <option :value="10">10 / стр.</option>

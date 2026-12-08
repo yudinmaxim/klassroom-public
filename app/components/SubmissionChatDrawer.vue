@@ -82,22 +82,21 @@ async function send() {
         <div
           v-for="c in comments"
           :key="c.id"
-          class="card"
-          style="margin-bottom: var(--space-2); padding: var(--space-2-5) var(--space-3);"
+          class="card mb-2 px-3 py-2-5"
         >
-          <p class="muted" style="margin: 0 0 var(--space-1); font-size: var(--text-xs);">
+          <p class="muted text-xs mb-1">
             {{ c.author }} · {{ new Date(c.createdAt).toLocaleString('ru') }}
           </p>
-          <MdBody :html="c.html" style="font-size: var(--text-md);" />
+          <MdBody :html="c.html" class="text-md" />
         </div>
       </div>
 
-      <div class="row" style="gap: var(--space-2); align-items: flex-end; margin-top: var(--space-2-5);">
+      <div class="row gap-2 items-end mt-2-5">
         <textarea
           v-model="text"
           rows="2"
           placeholder="Вопрос или комментарий (markdown)…"
-          style="flex: 1;"
+          class="flex-1"
         />
         <button class="primary" :disabled="busy || !text.trim()" @click="send">
           {{ busy ? '…' : 'Отправить' }}

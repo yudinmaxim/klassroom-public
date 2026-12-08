@@ -86,9 +86,9 @@ function openPostChat(p: StreamFeedPost) {
       </select>
     </template>
 
-    <div v-if="courses.length" class="card" style="margin-bottom: var(--space-3-5);">
-      <div class="row" style="gap: var(--space-2); align-items: flex-end;">
-        <label style="flex: 0 0 220px;">
+    <div v-if="courses.length" class="card mb-3-5">
+      <div class="row gap-2 items-end">
+        <label class="grow-0 shrink-0 basis-[220px]">
           Курс
           <select v-model="courseSlug">
             <option v-for="c in courses" :key="c.slug" :value="c.slug">{{ c.title }}</option>
@@ -98,7 +98,7 @@ function openPostChat(p: StreamFeedPost) {
           v-model="text"
           rows="2"
           placeholder="Сообщение…"
-          style="flex: 1;"
+          class="flex-1"
         />
         <button class="primary" :disabled="busy || !text.trim()" @click="send">
           {{ busy ? '…' : 'Отправить' }}
@@ -114,11 +114,10 @@ function openPostChat(p: StreamFeedPost) {
     <div
       v-for="p in visiblePosts"
       :key="`${p.course}/${p.id}`"
-      class="card"
-      style="margin-bottom: var(--space-2-5); padding: var(--space-3) var(--space-3-5);"
+      class="card mb-2-5 py-3 px-3-5"
     >
-      <div class="row" style="align-items: center; justify-content: space-between;">
-        <p class="muted" style="margin: 0 0 var(--space-1); font-size: var(--text-xs);">
+      <div class="row items-center justify-between">
+        <p class="muted mb-1 text-xs">
           <NuxtLink :to="`/courses/${p.course}`">{{ p.courseTitle }}</NuxtLink>
           · {{ p.author }} · {{ new Date(p.createdAt).toLocaleString('ru') }}
         </p>

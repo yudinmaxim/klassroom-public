@@ -342,7 +342,7 @@ async function deleteSlot() {
           <button class="small secondary" @click="goToday">Сегодня</button>
         </div>
 
-        <p v-if="!slots.length" class="muted" style="margin-top: var(--space-3);">
+        <p v-if="!slots.length" class="muted mt-3">
           Слотов пока нет{{ canManage ? ' — добавьте первый кнопкой «+»' : '' }}.
         </p>
 

@@ -32,7 +32,7 @@ const COLOR_MAP: Record<string, string> = {
 
 function extractFrontmatter(src: string): string {
   const m = src.match(/^---\r?\n([\s\S]*?)\r?\n---/)
-  if (!m) throw new Error('DESIGN.md: YAML frontmatter not found')
+  if (!m?.[1]) throw new Error('DESIGN.md: YAML frontmatter not found')
   return m[1]
 }
 

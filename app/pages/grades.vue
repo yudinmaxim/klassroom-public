@@ -90,9 +90,9 @@ function avgClass(avg: number | null) {
     <p v-if="error" class="error">{{ error }}</p>
     <p v-else-if="!visibleSections.length" class="muted">Нет курсов с опубликованными заданиями.</p>
 
-    <div v-for="s in visibleSections" :key="s.course.slug" class="card gb-card" style="margin-bottom: var(--space-4);">
+    <div v-for="s in visibleSections" :key="s.course.slug" class="card gb-card">
       <div class="gb-course-head">
-        <h2 style="margin: 0;">
+        <h2 class="m-0">
           Курс: <NuxtLink :to="`/courses/${s.course.slug}`">{{ s.course.title }}</NuxtLink>
         </h2>
         <span v-if="s.book.canSeeAll" class="gb-stats">

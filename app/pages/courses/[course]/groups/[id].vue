@@ -133,7 +133,7 @@ async function remove() {
 
 <template>
   <div v-if="group">
-    <header class="page-head" style="margin-bottom: var(--space-6);">
+    <header class="page-head mb-6">
       <h1 class="page-title">{{ group.title }}</h1>
       <div v-if="canManage" class="page-actions">
         <IconBtn icon="lucide:pencil" label="Редактировать" @click="editOpen = true" />
@@ -147,7 +147,7 @@ async function remove() {
       <SectionHead>
         Участники ({{ group.members.length }})
         <template v-if="canManage" #actions>
-          <span style="position: relative;">
+          <span class="relative">
             <button class="small" @click="addOpen = !addOpen; memberQuery = ''">
               + Участник
             </button>
@@ -166,9 +166,9 @@ async function remove() {
                   @click="addMember(r.username)"
                 >
                   {{ r.pseudonym }}
-                  <span class="muted" style="font-size: var(--text-xs);">{{ r.username }}</span>
+                  <span class="muted text-xs">{{ r.username }}</span>
                 </button>
-                <p v-if="!candidates().length" class="muted" style="margin: var(--space-1-5); font-size: var(--text-xs);">
+                <p v-if="!candidates().length" class="muted m-1-5 text-xs">
                   {{ memberQuery ? 'Никого не найдено' : 'Все участники уже в группе' }}
                 </p>
               </div>

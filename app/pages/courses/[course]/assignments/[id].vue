@@ -458,26 +458,26 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
       />
 
       <!-- Сдача ученика -->
-      <div v-if="!canEdit && assignment.status === 'published'" style="margin-top: var(--space-6); border-top: 1px solid var(--line); padding-top: var(--space-4);">
+      <div v-if="!canEdit && assignment.status === 'published'" class="mt-6 border-t border-t-line pt-4">
         <h2>{{ studentStatusTitle }}</h2>
         <template v-if="mySubmission">
           <p class="muted">
             <template v-if="mySubmission.grade !== null">Оценка: <strong>{{ mySubmission.grade }}</strong> · </template><template v-if="fmtDate(mySubmission.submittedAt)">Сдано {{ fmtDate(mySubmission.submittedAt) }}</template>
           </p>
-          <div class="card" style="margin: var(--space-2-5) 0;">
+          <div class="card my-2-5">
             <strong>Ваш ответ:</strong>
             <MdBody
               :html="mySubmission.html"
               :files="subFiles(myUsername, mySubmission.attachments)"
-              style="margin: var(--space-1-5) 0 0; font-size: var(--text-md);"
+              class="mt-1-5 text-md"
             />
             <div v-if="mySubmission.feedback" class="card card-nested">
               <strong>Комментарий учителя:</strong>
-              <p style="white-space: pre-wrap; margin: var(--space-1-5) 0 0;">{{ mySubmission.feedback }}</p>
+              <p class="whitespace-pre-wrap mt-1-5">{{ mySubmission.feedback }}</p>
             </div>
           </div>
           <template v-if="assignment.canResubmit">
-            <h3 style="margin: var(--space-3-5) 0 var(--space-2);">Ответ на задание</h3>
+            <h3 class="mt-3-5 mb-2">Ответ на задание</h3>
             <div
               class="md-editor-wrap sm"
               @dragover="answerDrop.onDragover"
@@ -491,7 +491,7 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
                 :toolbars="MD_TOOLBARS"
               />
             </div>
-            <div class="row" style="margin-top: var(--space-2-5); gap: var(--space-2-5); align-items: center;">
+            <div class="row mt-2-5">
               <AttachmentField
                 :items="mySubmission?.attachments ?? []"
                 :busy="attachBusy"
@@ -500,19 +500,19 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
                 @upload="uploadAttachment"
                 @remove="removeAttachment"
               />
-              <span class="muted" style="font-size: var(--text-xs); line-height: 1.5;">
+              <span class="muted text-xs leading-[1.5]">
                 до 10 МБ · файл можно перетащить прямо в текст или из чипа — в текст.
                 В тексте: <code>![подпись](имя.png)</code> — картинка, <code>[имя.pdf](имя.pdf)</code> — ссылка.
                 Удалить файл, который упоминается в ответе, нельзя.
               </span>
             </div>
           </template>
-          <p v-else class="muted" style="margin-top: var(--space-2-5);">
+          <p v-else class="muted mt-2-5">
             Пересдача запрещена — преподаватель не разрешил сдавать работу повторно.
           </p>
         </template>
         <template v-else>
-          <h3 style="margin: var(--space-3-5) 0 var(--space-2);">Ответ на задание</h3>
+          <h3 class="mt-3-5 mb-2">Ответ на задание</h3>
           <div
             class="md-editor-wrap sm"
             @dragover="answerDrop.onDragover"
@@ -530,30 +530,29 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
         <p v-if="submitError" class="error">{{ submitError }}</p>
         <button
           v-if="!mySubmission || assignment.canResubmit"
-          class="primary"
-          style="margin-top: var(--space-2);"
+          class="primary mt-2"
           :disabled="submitBusy || !answer.trim()"
           @click="submit"
         >
           {{ submitBusy ? 'Отправляю…' : mySubmission ? 'Пересдать' : 'Сдать' }}
         </button>
       </div>
-      <p v-else-if="!canEdit" class="muted" style="margin-top: var(--space-6);">
+      <p v-else-if="!canEdit" class="muted mt-6">
         Задание {{ statusLabel(assignment.status).toLowerCase() }}.
       </p>
 
       <!-- Сдачи учителя -->
-      <div v-if="canEdit" style="margin-top: var(--space-6); border-top: 1px solid var(--line); padding-top: var(--space-4);">
+      <div v-if="canEdit" class="mt-6 border-t border-t-line pt-4">
         <h2>Сдачи ({{ submissions.length }})</h2>
         <p v-if="subsLoading" class="muted">Загрузка…</p>
         <p v-else-if="!submissions.length" class="muted">Сдач пока нет.</p>
-        <div v-for="s in submissions" :key="s.username" class="card" style="margin-bottom: var(--space-2-5);">
-          <div class="row sub-head" style="justify-content: space-between;" @click="toggleSub(s.username)">
+        <div v-for="s in submissions" :key="s.username" class="card mb-2-5">
+          <div class="row sub-head justify-between" @click="toggleSub(s.username)">
             <div>
               <strong>{{ pseudo(s.username) }}</strong>
               <span class="muted"> · {{ s.username }}</span>
             </div>
-            <div class="row" style="gap: var(--space-2-5);">
+            <div class="row">
               <span v-if="openSub !== s.username && datesLabel(s.submittedAt, s.updatedAt)" class="muted">
                 {{ datesLabel(s.submittedAt, s.updatedAt) }}
               </span>
@@ -572,7 +571,7 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
               />
             </div>
           </div>
-          <div v-if="openSub === s.username" style="margin-top: var(--space-2-5);">
+          <div v-if="openSub === s.username" class="mt-2-5">
             <!-- Текущая версия сдачи -->
             <div class="sub-answer">
               <div class="row sub-meta">
@@ -598,13 +597,13 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
             </div>
 
             <!-- История версий — как диалог -->
-            <div style="margin-top: var(--space-3);">
+            <div class="mt-3">
               <button class="small" @click="toggleHistory(s.username)">
                 {{ historyOpen[s.username] ? 'Скрыть историю' : 'Показать историю' }}
                 <template v-if="historyFor[s.username]?.length"> ({{ historyFor[s.username].length }})</template>
               </button>
-              <p v-if="historyLoading === s.username" class="muted" style="margin: var(--space-1-5) 0 0;">Загрузка…</p>
-              <p v-else-if="historyOpen[s.username] && !historyFor[s.username]?.length" class="muted" style="margin: var(--space-1-5) 0 0;">
+              <p v-if="historyLoading === s.username" class="muted mt-1-5">Загрузка…</p>
+              <p v-else-if="historyOpen[s.username] && !historyFor[s.username]?.length" class="muted mt-1-5">
                 Предыдущих версий нет — это первая сдача.
               </p>
               <div v-else-if="historyOpen[s.username]" class="sub-history">
@@ -637,17 +636,17 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
               </div>
             </div>
 
-            <div class="form" style="margin-top: var(--space-7);">
+            <div class="form mt-7">
               <h3 class="sub-grade-title">Оценивание</h3>
               <div class="row">
-                <label style="display: flex; align-items: center; gap: var(--space-2);">
+                <label class="flex items-center gap-2">
                   Оценка
                   <input
                     v-model.number="gradeForms[s.username].grade"
                     type="number"
                     min="0"
                     :max="assignment.maxPoints ?? 1000"
-                    style="width: 90px; flex: none;"
+                    class="w-[90px] flex-none"
                   >
                 </label>
                 <label
@@ -687,20 +686,20 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
     </div>
 
     <!-- Редактирование -->
-    <div v-if="editing" style="margin-top: var(--space-3-5);">
+    <div v-if="editing" class="mt-3-5">
       <div class="form">
         <label>
           Название
           <input v-model="form.title">
         </label>
-        <div class="row" style="gap: var(--space-4);">
+        <div class="row gap-4">
           <label>
             Дата сдачи
             <input v-model="form.due" type="date">
           </label>
           <label>
             Макс. баллов
-            <input v-model.number="form.maxPoints" type="number" min="1" max="1000" style="width: 110px;">
+            <input v-model.number="form.maxPoints" type="number" min="1" max="1000" class="w-[110px]">
           </label>
           <label class="check">
             <input v-model="form.allowResubmit" type="checkbox">
@@ -708,8 +707,7 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
           </label>
         </div>
         <div
-          class="md-editor-wrap"
-          style="margin-top: var(--space-2-5);"
+          class="md-editor-wrap mt-2-5"
           @dragover="descDrop.onDragover"
           @dragleave="descDrop.onDragleave"
           @drop="descDrop.onDrop"
@@ -722,11 +720,11 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
             :toolbars="MD_TOOLBARS"
           />
         </div>
-        <div style="margin-top: var(--space-3-5);">
-          <h3 style="margin-bottom: var(--space-1-5);">Ссылки</h3>
+        <div class="mt-3-5">
+          <h3 class="mb-1-5">Ссылки</h3>
           <LinksField v-model="form.links" :content="form.description" :highlight="highlightDescRef" />
         </div>
-        <div style="margin-top: var(--space-3-5);">
+        <div class="mt-3-5">
           <GroupField v-model="form.groups" :slug="slug" />
         </div>
       </div>
@@ -753,7 +751,7 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
   </div>
 
   <footer v-if="editing" class="page-foot">
-    <p v-if="saveError" class="error" style="margin: 0;">{{ saveError }}</p>
+    <p v-if="saveError" class="error m-0">{{ saveError }}</p>
     <button
       class="primary"
       :disabled="saving || form.title.trim().length < 3"

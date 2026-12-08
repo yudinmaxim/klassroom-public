@@ -30,7 +30,7 @@ async function submit() {
   <div class="auth-block">
     <img src="/login-logo.jpeg" alt="Классная комната" class="auth-logo">
     <div class="card">
-      <h1 style="text-align: center;">Вход</h1>
+      <h1 class="text-center">Вход</h1>
       <form class="form" @submit.prevent="submit">
         <label>
           Логин
@@ -43,12 +43,12 @@ async function submit() {
         <p v-if="error" class="error">{{ error }}</p>
         <button class="primary" :disabled="busy">Войти</button>
       </form>
-      <p v-if="setupAvailable" class="muted" style="margin-top: var(--space-4);">
+      <p v-if="setupAvailable" class="muted mt-4">
         Первый запуск?
         <NuxtLink to="/setup">Создайте администратора →</NuxtLink>
       </p>
       <div v-if="isDemo" class="demo-hint">
-        <p class="muted" style="margin: 0 0 var(--space-1);">Тестовый доступ — пароль любой:</p>
+        <p class="muted mb-1">Тестовый доступ — пароль любой:</p>
         <p class="demo-logins">
           demo-admin · demo-teacher · demo-colleague · demo-student · demo-student2
         </p>

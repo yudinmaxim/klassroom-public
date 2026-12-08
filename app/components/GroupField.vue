@@ -32,8 +32,8 @@ function isChecked(id: string) {
 
 <template>
   <div>
-    <span class="muted" style="font-size: var(--text-sm);">Группы</span>
-    <div class="row" style="gap: var(--space-3-5); flex-wrap: wrap; margin-top: var(--space-1);">
+    <span class="muted">Группы</span>
+    <div class="row gap-3-5 flex-wrap mt-1">
       <label class="check">
         <input
           type="checkbox"
@@ -50,7 +50,7 @@ function isChecked(id: string) {
         >
         {{ g.title }}
       </label>
-      <span v-if="!(model ?? []).length" class="muted" style="font-size: var(--text-xs); align-self: center;">
+      <span v-if="!(model ?? []).length" class="muted text-xs self-center">
         без группы — ученикам не видно
       </span>
     </div>

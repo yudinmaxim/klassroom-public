@@ -149,7 +149,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
     <template #head>
       <div class="modal-head">
         <h2 class="preview-name">{{ file.name }}</h2>
-        <div class="row" style="gap: var(--space-2);">
+        <div class="row gap-2">
           <template v-if="hasNav">
             <span class="tip">
               <button class="icon-btn" :aria-label="`Предыдущий файл: ${prevFile?.name}`" @click="emit('nav', -1)">

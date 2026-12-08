@@ -167,8 +167,7 @@ async function uploadOsFiles(files: File[]): Promise<string[]> {
         <input v-model="form.title">
       </label>
       <div
-        class="md-editor-wrap"
-        style="margin-top: var(--space-2-5);"
+        class="md-editor-wrap mt-2-5"
         @dragover="topicDrop.onDragover"
         @dragleave="topicDrop.onDragleave"
         @drop="topicDrop.onDrop"
@@ -181,12 +180,12 @@ async function uploadOsFiles(files: File[]): Promise<string[]> {
           :toolbars="MD_TOOLBARS"
         />
       </div>
-      <div style="margin-top: var(--space-3-5);">
-        <h3 style="margin-bottom: var(--space-1-5);">Вложения</h3>
-        <p v-if="!canAttach" class="muted" style="margin: 0 0 var(--space-1-5);">
+      <div class="mt-3-5">
+        <h3 class="mb-1-5">Вложения</h3>
+        <p v-if="!canAttach" class="muted mb-1-5">
           Для прикрепления файла назовите тему.
         </p>
-        <p v-else class="muted" style="margin: 0 0 var(--space-1-5); line-height: 1.5;">
+        <p v-else class="muted mb-1-5 leading-[1.5]">
           Файл можно перетащить прямо в текст — вставится markdown-ссылка.
           В тексте: <code>![подпись](имя-файла.png)</code> — встроенная картинка,
           <code>[имя-файла.pdf](имя-файла.pdf)</code> — ссылка на файл (клик открывает предпросмотр).
@@ -200,11 +199,11 @@ async function uploadOsFiles(files: File[]): Promise<string[]> {
         />
         <p v-if="uploadError" class="error">{{ uploadError }}</p>
       </div>
-      <div style="margin-top: var(--space-3-5);">
-        <h3 style="margin-bottom: var(--space-1-5);">Ссылки</h3>
+      <div class="mt-3-5">
+        <h3 class="mb-1-5">Ссылки</h3>
         <LinksField v-model="form.links" :content="form.content" :highlight="highlightInEditor" />
       </div>
-      <div style="margin-top: var(--space-3-5);">
+      <div class="mt-3-5">
         <GroupField v-model="form.groups" :slug="slug" />
       </div>
     </div>
@@ -213,7 +212,7 @@ async function uploadOsFiles(files: File[]): Promise<string[]> {
   </div>
 
   <footer class="page-foot">
-    <p v-if="saveError" class="error" style="margin: 0;">{{ saveError }}</p>
+    <p v-if="saveError" class="error m-0">{{ saveError }}</p>
     <button class="primary" :disabled="saving || form.title.trim().length < 3" @click="save">
       {{ saving ? 'Сохраняю…' : 'Создать тему' }}
     </button>

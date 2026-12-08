@@ -177,7 +177,7 @@ async function confirmDelete() {
           </template>
         </SectionHead>
 
-        <p v-if="formError" class="error" style="margin-bottom: var(--space-3);">{{ formError }}</p>
+        <p v-if="formError" class="error mb-3">{{ formError }}</p>
 
         <p v-if="!days.length" class="muted">
           Занятий пока нет — добавленные дни появятся колонками таблицы.
@@ -277,15 +277,15 @@ async function confirmDelete() {
           Дата занятия
           <input v-model="form.date" type="date">
         </label>
-        <label style="margin-top: var(--space-3);">
+        <label class="mt-3">
           Подпись (необязательно)
           <input v-model="form.title" placeholder="пара 2, контрольная…" maxlength="200">
         </label>
-        <label style="margin-top: var(--space-3);">
+        <label class="mt-3">
           Комментарий (необязательно)
           <textarea v-model="form.comment" rows="2" maxlength="2000" />
         </label>
-        <p v-if="formError" class="error" style="margin-top: var(--space-2-5);">{{ formError }}</p>
+        <p v-if="formError" class="error mt-2-5">{{ formError }}</p>
         <template #foot>
           <button @click="formOpen = false">Отмена</button>
           <button class="primary" :disabled="formBusy || !form.date" @click="saveEntry">

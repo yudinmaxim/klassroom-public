@@ -112,14 +112,14 @@ async function save() {
         Название
         <input v-model="form.title">
       </label>
-      <div class="row" style="gap: var(--space-4);">
+      <div class="row gap-4">
         <label>
           Дата сдачи
           <input v-model="form.due" type="date">
         </label>
         <label>
           Макс. баллов
-          <input v-model.number="form.maxPoints" type="number" min="1" max="1000" style="width: 110px;">
+          <input v-model.number="form.maxPoints" type="number" min="1" max="1000" class="w-[110px]">
         </label>
         <label class="check">
           <input v-model="form.allowResubmit" type="checkbox">
@@ -127,8 +127,7 @@ async function save() {
         </label>
       </div>
       <div
-        class="md-editor-wrap"
-        style="margin-top: var(--space-2-5);"
+        class="md-editor-wrap mt-2-5"
         @dragover="descDrop.onDragover"
         @dragleave="descDrop.onDragleave"
         @drop="descDrop.onDrop"
@@ -141,11 +140,11 @@ async function save() {
           :toolbars="MD_TOOLBARS"
         />
       </div>
-      <div style="margin-top: var(--space-3-5);">
-        <h3 style="margin-bottom: var(--space-1-5);">Ссылки</h3>
+      <div class="mt-3-5">
+        <h3 class="mb-1-5">Ссылки</h3>
         <LinksField v-model="form.links" :content="form.description" :highlight="highlightInEditor" />
       </div>
-      <div style="margin-top: var(--space-3-5);">
+      <div class="mt-3-5">
         <GroupField v-model="form.groups" :slug="slug" />
       </div>
     </div>
@@ -153,7 +152,7 @@ async function save() {
   </div>
 
   <footer class="page-foot">
-    <p v-if="saveError" class="error" style="margin: 0;">{{ saveError }}</p>
+    <p v-if="saveError" class="error m-0">{{ saveError }}</p>
     <button class="primary" :disabled="saving || !canSave" @click="save">
       {{ saving ? 'Создаю…' : 'Создать задание' }}
     </button>

@@ -87,16 +87,16 @@ async function save() {
 <template>
   <BaseModal :title="`Выдать задание`" @close="emit('close')">
 
-      <p class="muted" style="margin-top: 0;">{{ title }}</p>
+      <p class="muted mt-0">{{ title }}</p>
 
       <p v-if="loadError" class="error">{{ loadError }}</p>
       <p v-else-if="loading" class="muted">Загрузка…</p>
       <template v-else>
-        <label class="enroll-item" style="margin-bottom: var(--space-1-5);">
+        <label class="enroll-item mb-1-5">
           <input v-model="scope" type="radio" value="all">
           <span class="enroll-name">Всем ученикам курса</span>
         </label>
-        <label class="enroll-item" style="margin-bottom: var(--space-2-5);">
+        <label class="enroll-item mb-2-5">
           <input v-model="scope" type="radio" value="chosen">
           <span class="enroll-name">Выбранным ученикам</span>
         </label>
@@ -106,12 +106,11 @@ async function save() {
           <template v-else>
             <input
               v-model="search"
-              class="modal-search"
+              class="modal-search mb-2"
               placeholder="Поиск по имени…"
-              style="margin-bottom: var(--space-2);"
             >
             <p v-if="!filteredStudents.length" class="muted">Никого не найдено.</p>
-            <ul v-else class="enroll-list" style="max-height: min(430px, 55vh); overflow-y: auto;">
+            <ul v-else class="enroll-list max-h-[min(430px,55vh)] overflow-y-auto">
               <li v-for="s in filteredStudents" :key="s.username">
               <label class="enroll-item">
                 <input
@@ -127,7 +126,7 @@ async function save() {
         </template>
       </template>
 
-      <div style="margin-top: var(--space-3-5);">
+      <div class="mt-3-5">
         <GroupField v-model="selectedGroups" :slug="slug" />
       </div>
 

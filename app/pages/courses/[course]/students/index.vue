@@ -130,7 +130,7 @@ async function removeStudent(username: string) {
 
       <SecretReveal v-if="revealedSecret" :secret="revealedSecret" @hide="revealedSecret = ''" />
 
-      <p v-if="rosterError" class="error" style="margin-bottom: var(--space-3);">{{ rosterError }}</p>
+      <p v-if="rosterError" class="error mb-3">{{ rosterError }}</p>
       <div v-if="roster.length" class="table-scroll">
       <table class="data-table">
         <thead>
@@ -210,7 +210,7 @@ async function removeStudent(username: string) {
       size="sm"
       @close="newGroupFor = ''"
     >
-      <p class="muted" style="margin: 0 0 var(--space-2-5);">
+      <p class="muted mb-2-5">
         Ученик будет добавлен в группу сразу после создания.
       </p>
       <input
@@ -218,7 +218,7 @@ async function removeStudent(username: string) {
         placeholder="Название группы…"
         @keyup.enter="createGroupWithStudent"
       >
-      <p v-if="newGroupError" class="error" style="margin-top: var(--space-2);">{{ newGroupError }}</p>
+      <p v-if="newGroupError" class="error mt-2">{{ newGroupError }}</p>
       <template #foot>
         <button @click="newGroupFor = ''">Отмена</button>
         <button

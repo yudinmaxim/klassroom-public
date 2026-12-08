@@ -30,7 +30,7 @@ async function submit() {
   <div class="auth-block">
     <img src="/login-logo.jpeg" alt="Классная комната" class="auth-logo">
     <div class="card">
-      <h1 style="text-align: center;">Первый запуск</h1>
+      <h1 class="text-center">Первый запуск</h1>
       <template v-if="setupAvailable">
         <p class="muted">Создайте администратора — он заведёт учителей и учеников.</p>
         <form class="form" @submit.prevent="submit">

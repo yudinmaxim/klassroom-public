@@ -215,8 +215,8 @@ onMounted(async () => {
     fullscreen
     @close="emit('close')"
   >
-    <div v-if="loading" class="muted" style="padding: var(--space-5);">Загрузка…</div>
-    <div v-else-if="loadError" class="error" style="padding: var(--space-5);">{{ loadError }}</div>
+    <div v-if="loading" class="muted p-5">Загрузка…</div>
+    <div v-else-if="loadError" class="error p-5">{{ loadError }}</div>
     <div v-else class="quiz-builder">
       <div class="qb-meta">
         <label class="qb-title-field">
@@ -236,7 +236,7 @@ onMounted(async () => {
             <select v-model="qu.type" class="qb-type" @change="resetForType(qu)">
               <option v-for="(label, t) in TYPE_LABELS" :key="t" :value="t">{{ label }}</option>
             </select>
-            <label class="qb-points">Баллы <input v-model.number="qu.points" type="number" min="0.5" step="0.5" style="width: 64px;"></label>
+            <label class="qb-points">Баллы <input v-model.number="qu.points" type="number" min="0.5" step="0.5" class="w-[64px]"></label>
             <span class="qb-q-tools">
               <IconBtn icon="lucide:arrow-up" label="Выше" :disabled="qi === 0" @click="moveQuestion(qi, -1)" />
               <IconBtn icon="lucide:arrow-down" label="Ниже" :disabled="qi === questions.length - 1" @click="moveQuestion(qi, 1)" />
@@ -273,7 +273,7 @@ onMounted(async () => {
 
           <!-- fill -->
           <div v-else-if="qu.type === 'fill'" class="qb-blanks">
-            <p v-if="!blankCount(qu.prompt)" class="muted" style="margin: var(--space-1) 0;">
+            <p v-if="!blankCount(qu.prompt)" class="muted my-1">
               Добавьте в текст пропуски вида {{ '{' }}{{ '{' }}1{{ '}' }}{{ '}' }}, {{ '{' }}{{ '{' }}2{{ '}' }}{{ '}' }}…
             </p>
             <label v-for="(b, bi) in qu.blanks ?? []" :key="bi" class="qb-blank">
@@ -284,7 +284,7 @@ onMounted(async () => {
 
           <!-- order -->
           <div v-else class="qb-order">
-            <p class="muted" style="margin: var(--space-1) 0;">Перечислите элементы в правильном порядке — ученик увидит их перемешанными.</p>
+            <p class="muted my-1">Перечислите элементы в правильном порядке — ученик увидит их перемешанными.</p>
             <div v-for="(it, ii) in qu.items" :key="it.id" class="qb-option">
               <span class="qb-order-num">{{ ii + 1 }}</span>
               <input v-model="it.text" class="qb-option-text" placeholder="Элемент" @keydown="onOptionKeydown">
@@ -298,7 +298,7 @@ onMounted(async () => {
       </div>
 
       <div class="qb-addbar">
-        <span class="muted" style="margin-right: var(--space-2);">Добавить вопрос:</span>
+        <span class="muted mr-2">Добавить вопрос:</span>
         <button v-for="(label, t) in TYPE_LABELS" :key="t" class="qb-add" @click="addQuestion(t)">{{ label }}</button>
       </div>
 

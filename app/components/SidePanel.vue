@@ -3,7 +3,7 @@
  * Боковая панель справа: затемнение, выезд, заголовок с крестиком.
  * Закрывается по клику на фон и Esc (обработчик на странице).
  */
-defineProps<{ title: string; label?: string; width?: string }>()
+defineProps<{ title: string; label?: string }>()
 const emit = defineEmits<{ close: [] }>()
 </script>
 
@@ -14,7 +14,6 @@ const emit = defineEmits<{ close: [] }>()
       role="dialog"
       aria-modal="true"
       :aria-label="label ?? title"
-      :style="width ? { width } : undefined"
     >
       <div class="modal-head">
         <h2>{{ title }}</h2>

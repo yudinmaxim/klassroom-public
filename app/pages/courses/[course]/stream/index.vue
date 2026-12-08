@@ -96,7 +96,7 @@ function openPostChat(p: StreamPost) {
 <template>
   <div class="course-page">
     <div class="course-content">
-      <div class="row" style="gap: var(--space-1-5); margin: var(--space-3) 0;">
+      <div class="row gap-1-5 my-3">
         <button
           v-for="f in ([['all', 'Объединённая'], ['public', 'Общая'], ['group', 'Групповая']] as const)"
           :key="f[0]"
@@ -115,11 +115,10 @@ function openPostChat(p: StreamPost) {
       <div
         v-for="p in filteredPosts"
         :key="p.id"
-        class="card"
-        style="margin-bottom: var(--space-2-5); padding: var(--space-3) var(--space-3-5);"
+        class="card mb-2-5 py-3 px-3-5"
       >
-        <div class="row" style="align-items: center; justify-content: space-between;">
-          <p class="muted" style="margin: 0 0 var(--space-1); font-size: var(--text-xs);">
+        <div class="row items-center justify-between">
+          <p class="muted mb-1 text-xs">
             {{ p.author }} · {{ new Date(p.createdAt).toLocaleString('ru') }}
             <GroupChips :slug="slug" :groups="p.groups" />
           </p>
@@ -135,18 +134,18 @@ function openPostChat(p: StreamPost) {
       </div>
 
       <div class="card stream-composer">
-        <div class="row" style="gap: var(--space-2); align-items: flex-end;">
+        <div class="row gap-2 items-end">
           <textarea
             v-model="text"
             rows="2"
             placeholder="Сообщение для курса…"
-            style="flex: 1;"
+            class="flex-1"
           />
           <button class="primary" :disabled="busy || !text.trim()" @click="send">
             {{ busy ? '…' : 'Отправить' }}
           </button>
         </div>
-        <div style="margin-top: var(--space-2);">
+        <div class="mt-2">
           <GroupField v-model="postGroups" :slug="slug" />
         </div>
         <p v-if="error" class="error">{{ error }}</p>

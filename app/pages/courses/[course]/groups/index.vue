@@ -78,7 +78,7 @@ function openGroup(g: CourseGroup) {
         </template>
       </SectionHead>
 
-      <p class="muted" style="margin-top: calc(var(--space-1-5) * -1);">
+      <p class="muted -mt-1-5">
         Подмножества учеников курса для отдельных тем, заданий и постов ленты.
       </p>
 
@@ -123,7 +123,7 @@ function openGroup(g: CourseGroup) {
           @keyup.enter="create"
         >
       </label>
-      <p v-if="createError" class="error" style="margin-top: var(--space-2);">{{ createError }}</p>
+      <p v-if="createError" class="error mt-2">{{ createError }}</p>
       <template #foot>
         <button @click="createOpen = false">Отмена</button>
         <button

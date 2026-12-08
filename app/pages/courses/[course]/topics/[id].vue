@@ -272,14 +272,14 @@ const fmtDate = (iso: string) => new Date(iso).toLocaleString('ru-RU', { dateSty
     </header>
 
     <p v-if="saveError && !editing" class="error">{{ saveError }}</p>
-    <p v-if="saveError && editing" class="error" style="margin-bottom: var(--space-2-5);">{{ saveError }}</p>
+    <p v-if="saveError && editing" class="error mb-2-5">{{ saveError }}</p>
 
     <!-- Просмотр -->
     <div v-if="!editing && docPayload" class="md-layout">
       <div>
         <MdBody :html="material.html" :files="topicFiles" />
 
-        <div v-if="docPayload.attachments.length" style="margin-top: var(--space-7); border-top: 1px solid var(--line); padding-top: var(--space-3-5);">
+        <div v-if="docPayload.attachments.length" class="mt-7 border-t border-t-line pt-3-5">
           <h2>Вложения</h2>
           <FileChips :files="docPayload.attachments" :href-for="attachmentUrl" />
         </div>
@@ -297,16 +297,15 @@ const fmtDate = (iso: string) => new Date(iso).toLocaleString('ru-RU', { dateSty
     </div>
 
     <!-- Редактирование -->
-    <div v-if="editing" style="margin-top: var(--space-3-5);">
+    <div v-if="editing" class="mt-3-5">
       <div>
-        <h2 style="margin: 0 0 var(--space-2-5);">Редактирование темы</h2>
+        <h2 class="mb-2-5">Редактирование темы</h2>
         <label>
           Название
           <input v-model="form.title">
         </label>
         <div
-          class="md-editor-wrap"
-          style="margin-top: var(--space-2-5);"
+          class="md-editor-wrap mt-2-5"
           @dragover="topicDrop.onDragover"
           @dragleave="topicDrop.onDragleave"
           @drop="topicDrop.onDrop"
@@ -319,9 +318,9 @@ const fmtDate = (iso: string) => new Date(iso).toLocaleString('ru-RU', { dateSty
             :toolbars="MD_TOOLBARS"
           />
         </div>
-        <div v-if="canEdit" style="margin-top: var(--space-3-5);">
-          <h3 style="margin-bottom: var(--space-1-5);">Вложения</h3>
-          <p class="muted" style="margin: 0 0 var(--space-1-5); line-height: 1.5;">
+        <div v-if="canEdit" class="mt-3-5">
+          <h3 class="mb-1-5">Вложения</h3>
+          <p class="muted mb-1-5 leading-[1.5]">
             Файл можно перетащить прямо в текст — вставится markdown-ссылка.
             В тексте: <code>![подпись](имя-файла.png)</code> — встроенная картинка,
             <code>[имя-файла.pdf](имя-файла.pdf)</code> — ссылка на файл (клик открывает предпросмотр).
@@ -337,11 +336,11 @@ const fmtDate = (iso: string) => new Date(iso).toLocaleString('ru-RU', { dateSty
           />
           <p v-if="uploadError" class="error">{{ uploadError }}</p>
         </div>
-        <div style="margin-top: var(--space-3-5);">
-          <h3 style="margin-bottom: var(--space-1-5);">Ссылки</h3>
+        <div class="mt-3-5">
+          <h3 class="mb-1-5">Ссылки</h3>
           <LinksField v-model="form.links" :content="form.content" :highlight="highlightInEditor" />
         </div>
-        <div style="margin-top: var(--space-3-5);">
+        <div class="mt-3-5">
           <GroupField v-model="form.groups" :slug="slug" />
         </div>
         <QuizSection :slug="slug" :material-id="material.id" />
