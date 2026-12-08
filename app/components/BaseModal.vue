@@ -3,19 +3,52 @@
  * Базовая модалка: затемнение + карточка по центру.
  * #default — содержимое, #foot — кнопки действий (в .modal-foot).
  * Закрытие: клик по фону, кнопка-крестик, emit('close').
+ *
+ * size — семантическая ширина (sm/md/lg/xl). fullscreen — иммерсивная модалка:
+ * на десктопе широкая и высокая, на мобильном — полный экран (см. main.css).
  */
-defineProps<{ title: string, width?: string, height?: string, fullscreen?: boolean }>()
+const props = withDefaults(defineProps<{
+  title: string
+  size?: 'sm' | 'md' | 'lg' | 'xl'
+  fullscreen?: boolean
+}>(), {
+  size: undefined,
+  fullscreen: false,
+})
 const emit = defineEmits<{ close: [] }>()
 
-// блокируем скролл страницы, пока модалка открыта
-let prevOverflow = ''
-onMounted(() => {
-  prevOverflow = document.body.style.overflow
-  document.body.style.overflow = 'hidden'
-})
-onBeforeUnmount(() => {
-  document.body.style.overflow = prevOverflow
-})
+const sizeClass: Record<string, string> = {
+  sm: 'modal-sm',
+  md: 'modal-md',
+  lg: 'modal-lg',
+  xl: 'modal-xl',
+}
+
+const panelClass = computed(() => [
+  props.fullscreen ? 'modal-fs' : '',
+  props.size ? sizeClass[props.size] : '',
+])
+
+// Блокируем скролл страницы, пока модалка открыта (класс, не inline-style).
+// Счётчик поддерживает вложенные модалки.
+let locked = false
+function lockScroll() {
+  if (locked) return
+  locked = true
+  const n = Number(document.body.dataset.modalLocks || '0') + 1
+  document.body.dataset.modalLocks = String(n)
+  document.body.classList.add('modal-open')
+}
+function unlockScroll() {
+  if (!locked) return
+  locked = false
+  const n = Math.max(0, Number(document.body.dataset.modalLocks || '1') - 1)
+  document.body.dataset.modalLocks = String(n)
+  if (n === 0) document.body.classList.remove('modal-open')
+}
+
+onMounted(lockScroll)
+onBeforeUnmount(unlockScroll)
 </script>
 
 <template>
@@ -25,8 +58,7 @@ onBeforeUnmount(() => {
       role="dialog"
       aria-modal="true"
       :aria-label="title"
-      :style="width || height ? { width, height } : undefined"
-      :class="{ 'modal-fs': fullscreen }"
+      :class="panelClass"
     >
       <slot name="head">
         <div class="modal-head">

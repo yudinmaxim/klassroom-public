@@ -31,3 +31,6 @@ dist/
 .docs/
 tests/.e2e-seed.json
 test-results/
+
+# --- Сгенерировано из DESIGN.md (build/design-tokens.ts) ---
+/app/assets/css/tokens.css

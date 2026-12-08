@@ -142,8 +142,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
   <BaseModal
     v-if="file"
     :title="file.name"
-    width="min(960px, calc(100vw - 32px))"
-    height="min(82vh, 900px)"
+    size="xl"
     fullscreen
     @close="emit('close')"
   >

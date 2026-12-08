@@ -24,7 +24,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 </script>
 
 <template>
-  <BaseModal :title="props.title" width="min(420px, calc(100vw - 32px))" @close="emit('cancel')">
+  <BaseModal :title="props.title" size="sm" @close="emit('cancel')">
     <p class="muted" style="margin: 0; white-space: pre-line;">{{ props.message }}</p>
     <template #foot>
       <button @click="emit('cancel')">Отмена</button>

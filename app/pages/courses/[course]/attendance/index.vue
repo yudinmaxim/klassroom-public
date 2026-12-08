@@ -270,7 +270,7 @@ async function confirmDelete() {
       <BaseModal
         v-if="formOpen"
         :title="formEntry ? 'Запись журнала' : 'Новая запись'"
-        width="min(480px, calc(100vw - 32px))"
+        size="md"
         @close="formOpen = false"
       >
         <label>

@@ -207,7 +207,7 @@ async function removeStudent(username: string) {
     <BaseModal
       v-if="newGroupFor"
       title="Новая группа"
-      width="min(380px, calc(100vw - 32px))"
+      size="sm"
       @close="newGroupFor = ''"
     >
       <p class="muted" style="margin: 0 0 var(--space-2-5);">

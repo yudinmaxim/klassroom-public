@@ -112,7 +112,7 @@ function openGroup(g: CourseGroup) {
     <BaseModal
       v-if="createOpen"
       title="Новая группа"
-      width="min(400px, calc(100vw - 32px))"
+      size="sm"
       @close="createOpen = false"
     >
       <label>

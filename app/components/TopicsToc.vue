@@ -82,7 +82,7 @@ function onItemHover(e: MouseEvent) {
 
 .toc-panel {
   /* плавающая панель зафиксирована во вьюпорте: не уезжает при прокрутке;
-     left = сайдбар 200px + паддинг .container 32px, top — под топбаром */
+     left = сайдбар 200px + паддинг .app-main 32px, top — под топбаром */
   position: fixed;
   left: 232px;
   top: 88px;

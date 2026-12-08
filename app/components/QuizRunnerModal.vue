@@ -176,8 +176,7 @@ const fmtDate = (iso: string) => new Date(iso).toLocaleString('ru-RU', { dateSty
 <template>
   <BaseModal
     :title="quiz?.title ?? 'Проверка'"
-    width="min(860px, 94vw)"
-    height="min(860px, 90vh)"
+    size="xl"
     fullscreen
     @close="emit('close')"
   >
@@ -318,8 +317,7 @@ const fmtDate = (iso: string) => new Date(iso).toLocaleString('ru-RU', { dateSty
     <BaseModal
       v-if="showReview && reviewedAttempt && quiz"
       :title="`Разбор попытки · ${reviewedAttempt.score}/${reviewedAttempt.total}`"
-      width="min(760px, 94vw)"
-      height="min(720px, 90vh)"
+      size="lg"
       fullscreen
       @close="showReview = false"
     >

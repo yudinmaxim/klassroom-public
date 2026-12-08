@@ -448,18 +448,18 @@ async function deleteSlot() {
       <BaseModal
         v-if="editorOpen"
         :title="editing ? 'Слот расписания' : 'Новый слот'"
-        width="min(520px, calc(100vw - 32px))"
+        size="md"
         @close="editorOpen = false"
       >
         <div class="sch-form">
-          <div class="row" style="gap: var(--space-3);">
-            <label style="flex: 1;">
+          <div class="row gap-3">
+            <label class="flex-1">
               Повторяемость
               <select v-model="form.repeat">
                 <option v-for="r in REPEAT_OPTIONS" :key="r.value" :value="r.value">{{ r.label }}</option>
               </select>
             </label>
-            <label style="flex: 1;">
+            <label class="flex-1">
               Длительность
               <span class="sch-dur-field">
                 <input v-model.number="form.durationMin" type="number" min="5" max="600" step="5">
@@ -467,27 +467,27 @@ async function deleteSlot() {
               </span>
             </label>
           </div>
-          <div class="row" style="gap: var(--space-3);">
-            <label v-if="form.repeat === 'weekly'" style="flex: 1;">
+          <div class="row gap-3">
+            <label v-if="form.repeat === 'weekly'" class="flex-1">
               День недели
               <select v-model.number="form.weekday">
                 <option v-for="(name, i) in WEEKDAY_NAMES" :key="name" :value="i + 1">{{ name }}</option>
               </select>
             </label>
-            <label v-else-if="form.repeat === 'once'" style="flex: 1;">
+            <label v-else-if="form.repeat === 'once'" class="flex-1">
               Дата
               <input v-model="form.date" type="date">
             </label>
-            <span v-else style="flex: 1;" />
-            <label style="flex: 1;">
+            <span v-else class="flex-1" />
+            <label class="flex-1">
               Время
               <input v-model="form.time" type="time">
             </label>
           </div>
           <GroupField v-model="form.groups" :slug="slug" />
           <div>
-            <span class="muted" style="font-size: var(--text-sm);">Цвет</span>
-            <div class="row" style="gap: var(--space-2); flex-wrap: wrap; margin-top: var(--space-1);">
+            <span class="muted text-sm">Цвет</span>
+            <div class="row gap-2 flex-wrap mt-1">
               <button
                 v-for="c in COLOR_OPTIONS"
                 :key="c.value"
@@ -504,7 +504,7 @@ async function deleteSlot() {
             Подпись (необязательно)
             <input v-model="form.note" placeholder="ОГЭ-тренажёр, консультация…" maxlength="200">
           </label>
-          <p v-if="formError" class="error" style="margin-top: var(--space-2-5);">{{ formError }}</p>
+          <p v-if="formError" class="error mt-2-5">{{ formError }}</p>
         </div>
         <template #foot>
           <button
@@ -530,7 +530,7 @@ async function deleteSlot() {
       <BaseModal
         v-if="dayModalDate"
         :title="dayModalTitle"
-        width="min(480px, calc(100vw - 32px))"
+        size="md"
         @close="dayModalDate = null"
       >
         <div v-if="dayModalSlots.length" class="sch-day-modal">

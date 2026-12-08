@@ -211,8 +211,7 @@ onMounted(async () => {
 <template>
   <BaseModal
     title="Конструктор проверки"
-    width="min(960px, 94vw)"
-    height="min(860px, 90vh)"
+    size="xl"
     fullscreen
     @close="emit('close')"
   >

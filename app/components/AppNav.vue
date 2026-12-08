@@ -110,7 +110,7 @@ const roleLabel = computed(() => ({
           </div>
         </div>
       </header>
-      <main class="container">
+      <main class="app-main">
         <slot />
       </main>
     </div>

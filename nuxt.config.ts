@@ -1,5 +1,8 @@
 // Демо-режим: DEMO=1 → SPA без Nitro (ssr:false), API обслуживает
 // клиентский mock (app/utils/demo) через fetch-перехватчик.
+import tailwindcss from '@tailwindcss/vite'
+import { designTokensPlugin } from './build/design-tokens'
+
 const isDemo = process.env.DEMO === '1'
 
 export default defineNuxtConfig({
@@ -44,6 +47,13 @@ export default defineNuxtConfig({
   },
 
   css: ['~/assets/css/main.css', 'highlight.js/styles/github.css'],
+
+  vite: {
+    plugins: [
+      tailwindcss(),
+      designTokensPlugin(),
+    ],
+  },
 
   app: {
     // DEMO_BASE_URL — префикс деплоя (GitHub Pages: /klassroom-public/)

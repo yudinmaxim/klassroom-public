@@ -210,7 +210,7 @@ async function remove() {
     <BaseModal
       v-if="editOpen"
       title="Редактировать группу"
-      width="min(400px, calc(100vw - 32px))"
+      size="sm"
       @close="editOpen = false"
     >
       <label>
