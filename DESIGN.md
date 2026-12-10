@@ -169,20 +169,32 @@ Auth-экраны (вход, QR-вход, первый запуск) — иск�
 - Одноразовые секреты показывайте через `SecretReveal`.
 - Секции страниц используют заголовок и слот действий; повторно применяйте существующие компоненты проекта вместо создания параллельных вариантов.
 - Кнопка без класса — нейтральное secondary-действие; `.primary` выделяет главное действие страницы, `.danger-btn` — разрушительное и должно быть явно обозначено.
-- Обратную связь оформляйте через `.error` (ошибка), `.notice` (успех), `.secret` (одноразовый секрет); чипы групп и бейджи — скруглённые «пилюли», аватар — круг с инициалами.
+- Обратную связь оформляйте через `.error` (ошибка), `.secret` (одноразовый секрет) и токен успеха (`text-ok` / `bg-ok/10`); чипы групп и бейджи — скруглённые «пилюли», аватар — круг с инициалами.
 - Поля форм должны иметь видимую подпись, ясный фокус и состояние ошибки. Не полагайтесь только на placeholder.
 - Всплывающие модальные и боковые поверхности должны иметь семантику диалога и доступное имя.
 
 ## Токены в коде
 
-В CSS токены объявлены в `:root` (`app/assets/css/main.css`) и используются как custom properties:
+Единственный источник истины — YAML frontmatter этого файла (`colors`, `typography`, `rounded`, `spacing`). Из него генерируется `app/assets/css/tokens.css`:
 
-- `colors.*` → `--bg`, `--bg-soft`, `--card`, `--sidebar-bg`, `--auth-bg`, `--ink`, `--muted`, `--line`, `--accent`, `--accent-bright`, `--accent-ink`, `--accent-soft`, `--warn`, `--warn-ink`, `--danger`, `--ok`;
-- `spacing.*` → `--space-px`, `--space-0-5` … `--space-24` (имя шага = суффикс токена);
-- `typography.*` → `--text-2xs` … `--text-4xl`;
-- `rounded.*` → `--radius-control`, `--radius-field`, `--radius-card`, `--radius-pill`.
+- `build/design-tokens.ts` — Vite-плагин (подключён в `nuxt.config.ts`); пересобирает токены в dev (`HMR` при правке `DESIGN.md`) и при сборке, а `postinstall` создаёт файл заранее;
+- сгенерированный `tokens.css` в git не хранится и руками не правится;
+- при добавлении цвета, кегля, радиуса или шага отступа меняйте frontmatter, а не CSS.
 
-В новых стилях используйте только эти переменные; литеральные px-значения для цветов, отступов, кеглей и радиусов не вводите.
+`tokens.css` содержит два блока:
+
+1. `:root` — legacy CSS-переменные, на которые опираются правила в `app/assets/css/components.css`:
+   - `colors.*` → `--bg`, `--bg-soft`, `--card`, `--sidebar-bg`, `--auth-bg`, `--ink`, `--muted`, `--line`, `--accent`, `--accent-bright`, `--accent-ink`, `--accent-soft`, `--warn`, `--warn-ink`, `--danger`, `--ok`;
+   - `spacing.*` → `--space-px`, `--space-0-5` … `--space-24` (имя шага = суффикс токена);
+   - `typography.*` → `--text-2xs` … `--text-4xl` (+ `--leading-*`);
+   - `rounded.*` → `--radius-control`, `--radius-field`, `--radius-card`, `--radius-pill`.
+2. `@theme inline` — те же токены в namespace Tailwind v4, чтобы работали утилиты:
+   - `--color-*` → `bg-card`, `text-muted`, `border-line`, `bg-accent-soft`;
+   - `--spacing-*` → `p-4`, `mt-3-5`, `gap-2-5`;
+   - `--text-*` → `text-sm`, `text-2xl`;
+   - `--radius-*` → `rounded-control`, `rounded-card`, `rounded-pill`.
+
+В шаблонах предпочитайте утилиты Tailwind с этими токенами, в `components.css` — переменные. Литеральные px/hex для цветов, отступов, кеглей и радиусов не вводите; исключение — структурная геометрия (ширины модалок, высота топбара), которая не выражается шкалой.
 
 ## Do's and Don'ts
 
