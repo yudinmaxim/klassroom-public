@@ -351,7 +351,7 @@ async function generateQr() {
                   v-for="m in memberships[u.username]"
                   :key="m.slug"
                   :to="`/courses/${m.slug}`"
-                  class="member-chip course-chip"
+                  class="chip chip-accent mr-1 mb-0-5 no-underline hover:underline"
                 >{{ m.title }}</NuxtLink>
               </template>
               <span v-else class="muted">—</span>
@@ -361,7 +361,7 @@ async function generateQr() {
                 <span
                   v-for="t in groupTitles(u.username)"
                   :key="t"
-                  class="member-chip"
+                  class="chip chip-accent mr-1 mb-0-5"
                 >{{ t }}</span>
               </template>
               <span v-else class="muted">—</span>
@@ -407,14 +407,14 @@ async function generateQr() {
           <option :value="20">20 / стр.</option>
           <option :value="50">50 / стр.</option>
         </select>
-        <span class="pager">
+        <span class="inline-flex gap-1 items-center">
           <button class="small" :disabled="page <= 1 || listLoading" @click="goToPage(page - 1)">←</button>
           <template v-for="(p, i) in pageNumbers" :key="i">
-            <span v-if="p === '…'" class="pager-dots">…</span>
+            <span v-if="p === '…'" class="px-0-5 text-muted">…</span>
             <button
               v-else
-              class="small pager-num"
-              :class="{ active: p === page }"
+              class="small"
+              :class="{ 'bg-accent text-accent-ink border-accent': p === page }"
               :disabled="listLoading"
               @click="goToPage(p)"
             >{{ p }}</button>
@@ -443,25 +443,3 @@ async function generateQr() {
     />
   </PageShell>
 </template>
-
-<style scoped>
-.member-chip {
-  display: inline-block;
-  padding: var(--space-px) var(--space-2);
-  border-radius: var(--radius-pill);
-  font-size: var(--text-xs);
-  background: var(--accent-soft);
-  color: var(--accent);
-  margin: 0 var(--space-1) var(--space-0-5) 0;
-  white-space: nowrap;
-}
-.course-chip { text-decoration: none; }
-.course-chip:hover { text-decoration: underline; }
-.pager { display: inline-flex; gap: var(--space-1); align-items: center; }
-.pager-num.active {
-  background: var(--accent);
-  color: var(--accent-ink);
-  border-color: var(--accent);
-}
-.pager-dots { padding: 0 var(--space-0-5); color: var(--muted); }
-</style>

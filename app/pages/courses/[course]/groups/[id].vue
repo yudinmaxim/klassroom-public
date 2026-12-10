@@ -151,18 +151,19 @@ async function remove() {
             <button class="small" @click="addOpen = !addOpen; memberQuery = ''">
               + Участник
             </button>
-            <div v-if="addOpen" class="member-combo">
+            <div v-if="addOpen" class="absolute top-full right-0 z-20 w-[260px] bg-card border border-line rounded-field shadow-[0_8px_24px_rgba(0,0,0,0.12)] p-2">
               <input
                 v-model="memberQuery"
                 placeholder="Поиск по имени или логину…"
                 autofocus
+                class="w-full mb-1-5"
                 @keydown.esc="addOpen = false"
               >
-              <div class="member-combo-list">
+              <div class="max-h-[220px] overflow-y-auto flex flex-col gap-0-5">
                 <button
                   v-for="r in candidates()"
                   :key="r.username"
-                  class="member-combo-item"
+                  class="flex justify-between items-center gap-2 px-2 py-1-5 border-0 bg-transparent text-left rounded-control cursor-pointer text-sm hover:bg-accent-soft"
                   @click="addMember(r.username)"
                 >
                   {{ r.pseudonym }}
@@ -240,42 +241,4 @@ async function remove() {
       @cancel="deleteOpen = false"
     />
   </div>
-  <p v-else-if="error" class="error">{{ error }}</p>
 </template>
-
-<style scoped>
-.member-combo {
-  position: absolute;
-  top: calc(100% + 4px);
-  right: 0;
-  z-index: 20;
-  width: 260px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-field);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-  padding: var(--space-2);
-}
-.member-combo input { width: 100%; margin-bottom: var(--space-1-5); }
-.member-combo-list {
-  max-height: 220px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-0-5);
-}
-.member-combo-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-1-5) var(--space-2);
-  border: none;
-  background: none;
-  text-align: left;
-  border-radius: var(--radius-control);
-  cursor: pointer;
-  font-size: var(--text-sm);
-}
-.member-combo-item:hover { background: var(--accent-soft); }
-</style>

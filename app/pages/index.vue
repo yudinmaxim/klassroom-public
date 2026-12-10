@@ -36,47 +36,47 @@ const showForm = ref(false)
       </button>
     </template>
 
-    <p class="muted dash-sub">Ваши курсы и учебное пространство</p>
+    <p class="muted -mt-1-5 mb-5 text-md">Ваши курсы и учебное пространство</p>
 
-    <div class="stats-grid">
-      <div class="stat-card">
-        <span class="stat-value">{{ stats.total }}</span>
-        <span class="stat-label">Курсов</span>
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(160px,1fr))] gap-3-5 mb-5">
+      <div class="bg-card border border-line rounded-card px-5 py-4 shadow-[0_1px_3px_rgba(35,42,53,0.05)] flex flex-col gap-0-5">
+        <span class="text-4xl font-bold text-accent">{{ stats.total }}</span>
+        <span class="text-sm text-muted">Курсов</span>
       </div>
-      <div class="stat-card">
-        <span class="stat-value">{{ stats.students }}</span>
-        <span class="stat-label">Учеников суммарно</span>
+      <div class="bg-card border border-line rounded-card px-5 py-4 shadow-[0_1px_3px_rgba(35,42,53,0.05)] flex flex-col gap-0-5">
+        <span class="text-4xl font-bold text-accent">{{ stats.students }}</span>
+        <span class="text-sm text-muted">Учеников суммарно</span>
       </div>
-      <div v-if="user.role !== 'student'" class="stat-card">
-        <span class="stat-value">{{ stats.teaching }}</span>
-        <span class="stat-label">Веду я</span>
+      <div v-if="user.role !== 'student'" class="bg-card border border-line rounded-card px-5 py-4 shadow-[0_1px_3px_rgba(35,42,53,0.05)] flex flex-col gap-0-5">
+        <span class="text-4xl font-bold text-accent">{{ stats.teaching }}</span>
+        <span class="text-sm text-muted">Веду я</span>
       </div>
     </div>
 
-    <div v-if="courses.length" class="courses-grid">
+    <div v-if="courses.length" class="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-3-5">
       <NuxtLink
         v-for="c in courses"
         :key="c.slug"
         :to="`/courses/${c.slug}`"
-        class="course-card"
+        class="group bg-card border border-line rounded-card p-0 overflow-hidden no-underline text-ink shadow-[0_1px_3px_rgba(35,42,53,0.05)] transition-[border-color,box-shadow,transform] duration-150 hover:shadow-[0_4px_14px_rgba(0,144,192,0.14)] hover:-translate-y-px"
       >
         <img
-          class="course-cover"
+          class="block w-full aspect-[4/1] object-cover"
           :src="c.cover ? `/api/courses/${c.slug}/cover` : placeholderCover(c.title)"
           alt=""
         >
-        <div class="course-card-body">
-          <div class="course-card-head">
-            <strong class="course-title">{{ c.title }}</strong>
+        <div class="px-5 pt-3 pb-4">
+          <div class="flex items-center justify-between gap-2-5 mb-2">
+            <strong class="text-lg truncate">{{ c.title }}</strong>
             <span class="tip">
-              <span class="icon-btn course-open" aria-hidden="true">
+              <span class="icon-btn text-muted group-hover:text-accent" aria-hidden="true">
                 <Icon name="lucide:arrow-right" />
               </span>
             </span>
           </div>
-          <div class="course-meta">
+          <div class="flex items-center justify-between gap-2 text-sm">
             <span class="muted">{{ c.teacher }}</span>
-            <span class="course-count">{{ c.studentCount }} уч.</span>
+            <span class="text-accent font-semibold whitespace-nowrap">{{ c.studentCount }} уч.</span>
           </div>
         </div>
       </NuxtLink>
@@ -92,82 +92,3 @@ const showForm = ref(false)
     />
   </PageShell>
 </template>
-
-<style scoped>
-.dash-sub { margin: calc(var(--space-1-5) * -1) 0 var(--space-5); font-size: var(--text-md); }
-
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: var(--space-3-5);
-  margin-bottom: var(--space-5);
-}
-.stat-card {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  padding: var(--space-4) var(--space-5);
-  box-shadow: 0 1px 3px rgba(35, 42, 53, 0.05);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-0-5);
-}
-.stat-value { font-size: var(--text-4xl); font-weight: 700; color: var(--accent); }
-.stat-label { font-size: var(--text-sm); color: var(--muted); }
-
-.courses-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: var(--space-3-5);
-}
-.course-card {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  padding: 0;
-  overflow: hidden;
-  text-decoration: none;
-  color: var(--ink);
-  box-shadow: 0 1px 3px rgba(35, 42, 53, 0.05);
-  transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
-}
-/* обложка: те же пропорции, что у баннера на странице курса (~4:1) */
-.course-cover {
-  display: block;
-  width: 100%;
-  aspect-ratio: 4 / 1;
-  object-fit: cover;
-}
-.course-card-body { padding: var(--space-3) var(--space-5) var(--space-4); }
-.course-card:hover {
-  box-shadow: 0 4px 14px rgba(0, 144, 192, 0.14);
-  transform: translateY(-1px);
-}
-.course-card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2-5);
-  margin-bottom: var(--space-2);
-}
-.course-title {
-  font-size: var(--text-lg);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.course-open { color: var(--muted); }
-.course-card:hover .course-open { color: var(--accent); }
-.course-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  font-size: var(--text-sm);
-}
-.course-count {
-  color: var(--accent);
-  font-weight: 600;
-  white-space: nowrap;
-}
-</style>

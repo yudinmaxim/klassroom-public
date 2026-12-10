@@ -133,14 +133,3 @@ function openPostChat(p: StreamFeedPost) {
     </div>
   </PageShell>
 </template>
-
-<style scoped>
-.unread-dot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--danger);
-  margin-left: var(--space-1-5);
-}
-</style>

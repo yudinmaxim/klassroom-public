@@ -150,7 +150,7 @@ async function removeStudent(username: string) {
                 <span
                   v-for="t in groupsOf(s.username)"
                   :key="t"
-                  class="group-tag"
+                  class="chip chip-accent mr-1 mb-0-5"
                 >{{ t }}</span>
               </template>
               <span v-else class="muted">—</span>
@@ -233,16 +233,3 @@ async function removeStudent(username: string) {
   </div>
   </div>
 </template>
-
-<style scoped>
-.group-tag {
-  display: inline-block;
-  padding: var(--space-px) var(--space-2);
-  border-radius: var(--radius-pill);
-  font-size: var(--text-xs);
-  background: var(--accent-soft);
-  color: var(--accent);
-  margin: 0 var(--space-1) var(--space-0-5) 0;
-  white-space: nowrap;
-}
-</style>

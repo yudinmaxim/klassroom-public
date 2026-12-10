@@ -51,40 +51,40 @@ const fmtDate = (iso: string) => new Date(iso).toLocaleString('ru-RU', { dateSty
 </script>
 
 <template>
-  <section v-if="quizzes.length || canEdit" class="quiz-section">
-    <div class="quiz-head">
-      <h2>Закрепление материала</h2>
+  <section v-if="quizzes.length || canEdit" class="mt-7 border-t border-t-line pt-5">
+    <div class="flex items-center justify-between gap-3">
+      <h2 class="m-0 text-2xl">Закрепление материала</h2>
       <button v-if="canEdit && editable" class="primary" @click="openCreate">Создать проверку</button>
     </div>
 
     <p v-if="deleteError" class="error">{{ deleteError }}</p>
 
-    <ul v-if="quizzes.length" class="quiz-list">
+    <ul v-if="quizzes.length" class="list-none mt-3 mx-0 mb-0 p-0 flex flex-col gap-2">
       <li
         v-for="q in quizzes"
         :key="q.id"
-        class="quiz-item"
+        class="flex items-center gap-3 px-3-5 py-2-5 border border-line rounded-field bg-card max-w-[480px] cursor-pointer hover:border-accent"
         tabindex="0"
         @click="taking = q"
         @keydown.enter="taking = q"
       >
-        <div class="quiz-info">
-          <span class="quiz-title">{{ q.title }}</span>
-          <p class="muted quiz-meta">
+        <div class="flex-1 min-w-0">
+          <span class="font-semibold">{{ q.title }}</span>
+          <p class="muted mt-0-5 mb-0 text-xs">
             {{ q.questionCount }} вопр. · {{ q.totalPoints }} б. · обновлена {{ fmtDate(q.updatedAt) }}
             <template v-if="!canEdit && q.myAttempts">
               · попыток: {{ q.myAttempts }}<template v-if="q.myBestScore != null"> · лучший результат: {{ q.myBestScore }}/{{ q.totalPoints }}</template>
             </template>
           </p>
         </div>
-        <div v-if="canEdit" class="quiz-actions" @click.stop>
+        <div v-if="canEdit" class="flex gap-1" @click.stop>
           <IconBtn icon="lucide:users" label="Результаты" @click="resultsFor = q" />
           <template v-if="editable">
             <IconBtn icon="lucide:pencil" label="Редактировать" @click="openEdit(q)" />
             <IconBtn icon="lucide:trash-2" label="Удалить" danger @click="deleting = q" />
           </template>
         </div>
-        <button v-else class="btn-link" @click.stop="taking = q">
+        <button v-else class="text-md whitespace-nowrap" @click.stop="taking = q">
           {{ q.myAttempts ? 'Пройти ещё раз' : 'Пройти' }}
         </button>
       </li>
@@ -126,43 +126,3 @@ const fmtDate = (iso: string) => new Date(iso).toLocaleString('ru-RU', { dateSty
     />
   </section>
 </template>
-
-<style scoped>
-.quiz-section {
-  margin-top: var(--space-7);
-  border-top: 1px solid var(--line);
-  padding-top: var(--space-5);
-}
-.quiz-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-.quiz-head h2 { margin: 0; font-size: var(--text-2xl); }
-.quiz-list {
-  list-style: none;
-  margin: var(--space-3) 0 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-.quiz-item {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-2-5) var(--space-3-5);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-field);
-  background: var(--card, transparent);
-  max-width: 480px;
-  cursor: pointer;
-}
-.quiz-item:hover { border-color: var(--accent); }
-.quiz-info { flex: 1; min-width: 0; }
-.quiz-title { font-weight: 600; }
-.quiz-meta { margin: var(--space-0-5) 0 0; font-size: var(--text-xs); }
-.quiz-actions { display: flex; gap: var(--space-1); }
-.btn-link { font-size: var(--text-md); white-space: nowrap; }
-</style>

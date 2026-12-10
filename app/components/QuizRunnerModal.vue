@@ -180,55 +180,55 @@ const fmtDate = (iso: string) => new Date(iso).toLocaleString('ru-RU', { dateSty
     fullscreen
     @close="emit('close')"
   >
-    <div v-if="loading && !quiz" class="muted quiz-runner-loading">Загрузка…</div>
-    <div v-else-if="loadError" class="error quiz-runner-loading">Проверка не найдена</div>
-    <div v-else-if="quiz" class="quiz-runner">
-      <p class="muted quiz-runner-meta">
+    <div v-if="loading && !quiz" class="muted p-5">Загрузка…</div>
+    <div v-else-if="loadError" class="error p-5">Проверка не найдена</div>
+    <div v-else-if="quiz" class="flex flex-col h-full min-h-0">
+      <p class="muted m-0 mb-2-5">
         {{ quiz.questions.length }} вопросов · {{ quiz.questions.reduce((s, q) => s + q.points, 0) }} баллов
       </p>
 
-      <div class="quiz-scroll">
+      <div class="flex-1 min-h-0 overflow-y-auto pr-1-5">
         <!-- Результат последней попытки -->
-        <div v-if="lastResult" class="quiz-result">
+        <div v-if="lastResult" class="border border-line rounded-card p-5">
           <h2>Результат: {{ lastResult.attempt.score }}/{{ lastResult.attempt.total }}</h2>
-          <div v-if="canSeeAnswers" class="quiz-review">
+          <div v-if="canSeeAnswers">
             <div
               v-for="(qu, qi) in quiz.questions"
               :key="qu.id"
-              class="quiz-review-q"
+              class="quiz-review-q py-2-5 border-b border-b-line"
               :class="{ ok: lastResult.results[qu.id]?.correct, bad: !lastResult.results[qu.id]?.correct }"
             >
-              <p class="quiz-review-prompt">
+              <p class="m-0 mb-1">
                 <b>{{ qi + 1 }}.</b>
                 <!-- eslint-disable-next-line vue/no-v-html -- promptHtml санитизирован сервером -->
                 <span v-html="qu.promptHtml ?? qu.prompt" />
                 <span class="muted"> ({{ qu.points }} б.)</span>
               </p>
-              <p class="quiz-review-ans">
+              <p class="m-0 text-md">
                 Ваш ответ: <b>{{ formatGiven(qu, lastResult.attempt.answers[qu.id]) }}</b>
                 · Правильно: <b>{{ formatCorrect(qu) }}</b>
                 <span class="muted"> · {{ lastResult.results[qu.id]?.score ?? 0 }} б.</span>
               </p>
             </div>
           </div>
-          <div class="quiz-result-actions">
+          <div class="mt-3-5">
             <button class="primary" @click="retry">Пройти ещё раз</button>
           </div>
         </div>
 
         <!-- Форма прохождения -->
-        <form v-else class="quiz-form" @submit.prevent="submit">
-          <div v-for="qu in quiz.questions" :key="qu.id" class="quiz-q">
-            <p class="quiz-q-title">
+        <form v-else class="flex flex-col gap-5" @submit.prevent="submit">
+          <div v-for="qu in quiz.questions" :key="qu.id" class="relative border border-line rounded-card bg-card pt-1-5 px-4 pb-3-5">
+            <p class="m-0 mb-2-5 font-semibold pr-14">
               <!-- eslint-disable-next-line vue/no-v-html -- promptHtml санитизирован сервером -->
               <span v-html="qu.promptHtml ?? qu.prompt" />
             </p>
-            <span class="quiz-q-points">{{ qu.points }} б.</span>
-            <p class="quiz-hint muted">{{ typeHint(qu) }}</p>
+            <span class="absolute top-0 right-0 py-1 pr-3 pl-3-5 rounded-tr-field rounded-bl-field bg-bg-soft text-xs text-muted whitespace-nowrap">{{ qu.points }} б.</span>
+            <p class="muted mt-1-5 mb-2-5 text-sm">{{ typeHint(qu) }}</p>
 
             <!-- single / truefalse -->
             <template v-if="qu.type === 'single' || qu.type === 'truefalse'">
-              <label v-for="opt in qu.options" :key="opt.id" class="quiz-opt">
+              <label v-for="opt in qu.options" :key="opt.id" class="flex items-center gap-2 py-1-5 cursor-pointer">
                 <input v-model="answers[qu.id]" type="radio" :name="qu.id" :value="opt.id">
                 {{ opt.text }}
               </label>
@@ -236,7 +236,7 @@ const fmtDate = (iso: string) => new Date(iso).toLocaleString('ru-RU', { dateSty
 
             <!-- multi -->
             <template v-else-if="qu.type === 'multi'">
-              <label v-for="opt in qu.options" :key="opt.id" class="quiz-opt">
+              <label v-for="opt in qu.options" :key="opt.id" class="flex items-center gap-2 py-1-5 cursor-pointer">
                 <input
                   type="checkbox"
                   :checked="Array.isArray(answers[qu.id]) && (answers[qu.id] as string[]).includes(opt.id)"
@@ -250,13 +250,13 @@ const fmtDate = (iso: string) => new Date(iso).toLocaleString('ru-RU', { dateSty
 
             <!-- fill -->
             <template v-else-if="qu.type === 'fill'">
-              <div class="quiz-fill">
+              <div class="flex flex-wrap items-center gap-1 leading-[2]">
                 <template v-for="(seg, si) in fillSegments(qu)" :key="si">
                   <!-- eslint-disable-next-line vue/no-v-html -- promptHtml санитизирован сервером -->
-                  <span v-if="seg.html" class="quiz-fill-html" v-html="seg.html" />
+                  <span v-if="seg.html" v-html="seg.html" />
                   <input
                     v-else
-                    class="quiz-fill-input"
+                    class="min-w-[120px] border border-line rounded-control bg-transparent [font:inherit] text-inherit px-2-5 py-1"
                     :placeholder="`Пропуск ${seg.blank}`"
                     :value="fillAnswer(qu, seg.blank)"
                     @input="setFillAnswer(qu, seg.blank, ($event.target as HTMLInputElement).value)"
@@ -267,23 +267,23 @@ const fmtDate = (iso: string) => new Date(iso).toLocaleString('ru-RU', { dateSty
 
             <!-- order: пул невыбранных + список в порядке выбора -->
             <template v-else>
-              <div v-if="orderAnswer(qu).length" class="quiz-order">
-                <div v-for="(itemId, idx) in orderAnswer(qu)" :key="itemId" class="quiz-order-item">
-                  <span class="quiz-order-num">{{ idx + 1 }}</span>
+              <div v-if="orderAnswer(qu).length" class="m-0 mb-2 flex flex-col gap-1-5">
+                <div v-for="(itemId, idx) in orderAnswer(qu)" :key="itemId" class="flex items-center gap-2 border border-line rounded-control px-2-5 py-1-5">
+                  <span class="w-[22px] h-[22px] rounded-full bg-line inline-flex items-center justify-center text-xs shrink-0">{{ idx + 1 }}</span>
                   {{ optionText(qu, itemId) }}
-                  <span class="quiz-order-tools">
+                  <span class="ml-auto inline-flex">
                     <IconBtn icon="lucide:arrow-up" label="Выше" :disabled="idx === 0" @click="moveOrderItem(qu, itemId, -1)" />
                     <IconBtn icon="lucide:arrow-down" label="Ниже" :disabled="idx === orderAnswer(qu).length - 1" @click="moveOrderItem(qu, itemId, 1)" />
                     <IconBtn icon="lucide:x" label="Убрать" @click="answers[qu.id] = orderAnswer(qu).filter(x => x !== itemId)" />
                   </span>
                 </div>
               </div>
-              <div class="quiz-order-pool">
+              <div class="flex flex-wrap gap-1-5 items-center">
                 <button
                   v-for="item in (orderPools[qu.id] ?? []).filter(i => !orderAnswer(qu).includes(i.id))"
                   :key="item.id"
                   type="button"
-                  class="quiz-pool-item"
+                  class="border border-dashed border-line rounded-card bg-transparent text-inherit cursor-pointer text-sm px-3 py-1-5 hover:border-accent"
                   @click="answers[qu.id] = [...orderAnswer(qu), item.id]"
                 >{{ item.text }}</button>
                 <span v-if="!(orderPools[qu.id] ?? []).some(i => !orderAnswer(qu).includes(i.id))" class="muted">
@@ -300,9 +300,9 @@ const fmtDate = (iso: string) => new Date(iso).toLocaleString('ru-RU', { dateSty
         </form>
 
         <!-- История попыток -->
-        <section v-if="mine.length" class="quiz-history">
-          <h2>Мои попытки</h2>
-          <ul>
+        <section v-if="mine.length" class="mt-7 border-t border-t-line pt-3-5">
+          <h2 class="text-xl m-0 mb-2">Мои попытки</h2>
+          <ul class="list-none m-0 p-0 flex flex-col gap-1">
             <li v-for="(a, i) in [...mine].reverse()" :key="i">
               <button class="linklike" @click="reviewedAttempt = a; showReview = true">
                 Попытка {{ mine.length - i }}: {{ a.score }}/{{ a.total }} · {{ fmtDate(a.submittedAt) }}
@@ -321,20 +321,20 @@ const fmtDate = (iso: string) => new Date(iso).toLocaleString('ru-RU', { dateSty
       fullscreen
       @close="showReview = false"
     >
-      <div class="quiz-review">
+      <div>
         <div
           v-for="(qu, qi) in quiz.questions"
           :key="qu.id"
-          class="quiz-review-q"
+          class="quiz-review-q py-2-5 border-b border-b-line"
           :class="{ ok: reviewedAttempt.results?.[qu.id]?.correct, bad: !reviewedAttempt.results?.[qu.id]?.correct }"
         >
-          <p class="quiz-review-prompt">
+          <p class="m-0 mb-1">
             <b>{{ qi + 1 }}.</b>
             <!-- eslint-disable-next-line vue/no-v-html -- promptHtml санитизирован сервером -->
             <span v-html="qu.promptHtml ?? qu.prompt" />
             <span class="muted"> ({{ qu.points }} б.)</span>
           </p>
-          <p class="quiz-review-ans">
+          <p class="m-0 text-md">
             Ваш ответ: <b>{{ formatGiven(qu, reviewedAttempt.answers[qu.id]) }}</b>
             <template v-if="canSeeAnswers"> · Правильно: <b>{{ formatCorrect(qu) }}</b></template>
           </p>
@@ -343,95 +343,3 @@ const fmtDate = (iso: string) => new Date(iso).toLocaleString('ru-RU', { dateSty
     </BaseModal>
   </BaseModal>
 </template>
-
-<style scoped>
-.quiz-runner {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-height: 0;
-}
-.quiz-runner-loading { padding: var(--space-5); }
-.quiz-runner-meta { margin: 0 0 var(--space-2-5); }
-.quiz-scroll {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  padding-right: var(--space-1-5);
-}
-.quiz-form { display: flex; flex-direction: column; gap: var(--space-5); }
-.quiz-q {
-  position: relative;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  padding: var(--space-1-5) var(--space-4) var(--space-3-5);
-  background: var(--card);
-}
-.quiz-q-title { margin: 0 0 var(--space-2-5); font-weight: 600; padding-right: var(--space-14); }
-.quiz-q-points {
-  position: absolute;
-  top: 0;
-  right: 0;
-  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-3-5);
-  border-radius: 0 var(--radius-field) 0 var(--radius-field);
-  background: var(--bg-soft);
-  font-size: var(--text-xs);
-  color: var(--muted);
-  white-space: nowrap;
-}
-.quiz-hint { margin: var(--space-1-5) 0 var(--space-2-5); font-size: var(--text-sm); }
-.quiz-opt { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1-5) 0; cursor: pointer; }
-.quiz-fill { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); line-height: 2; }
-.quiz-fill-input {
-  min-width: 120px;
-  padding: var(--space-1) var(--space-2-5);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-}
-.quiz-order { margin: 0 0 var(--space-2); display: flex; flex-direction: column; gap: var(--space-1-5); }
-.quiz-order-item {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-1-5) var(--space-2-5);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
-}
-.quiz-order-num {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--line);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: var(--text-xs);
-  flex-shrink: 0;
-}
-.quiz-order-tools { margin-left: auto; display: inline-flex; }
-.quiz-order-pool { display: flex; flex-wrap: wrap; gap: var(--space-1-5); align-items: center; }
-.quiz-pool-item {
-  padding: var(--space-1-5) var(--space-3);
-  border: 1px dashed var(--line);
-  border-radius: var(--radius-card);
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-  font-size: var(--text-sm);
-}
-.quiz-pool-item:hover { border-color: var(--accent); }
-.quiz-result { border: 1px solid var(--line); border-radius: var(--radius-card); padding: var(--space-5); }
-.quiz-review-q { padding: var(--space-2-5) 0; border-bottom: 1px solid var(--line); }
-.quiz-review-q.ok .quiz-review-prompt::before { content: '✓ '; color: var(--ok); }
-.quiz-review-q.bad .quiz-review-prompt::before { content: '✗ '; color: var(--danger); }
-.quiz-review-prompt { margin: 0 0 var(--space-1); }
-.quiz-review-ans { margin: 0; font-size: var(--text-md); }
-.quiz-result-actions { margin-top: var(--space-3-5); }
-.quiz-history { margin-top: var(--space-7); border-top: 1px solid var(--line); padding-top: var(--space-3-5); }
-.quiz-history h2 { font-size: var(--text-xl); margin: 0 0 var(--space-2); }
-.quiz-history ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-1); }
-.linklike { background: none; border: none; color: var(--accent); cursor: pointer; font: inherit; padding: var(--space-0-5) 0; text-align: left; }
-</style>

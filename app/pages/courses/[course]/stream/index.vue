@@ -133,7 +133,8 @@ function openPostChat(p: StreamPost) {
         <MdBody :html="p.html" />
       </div>
 
-      <div class="card stream-composer">
+      <!-- Композер прилипает к низу контентной колонки при прокрутке -->
+      <div class="card sticky bottom-4 z-15 mt-3">
         <div class="row gap-2 items-end">
           <textarea
             v-model="text"
@@ -153,23 +154,3 @@ function openPostChat(p: StreamPost) {
     </div>
   </div>
 </template>
-
-<style scoped>
-/* Композер ленты — sticky-панель внизу контентной колонки: ширина
-   совпадает с карточками постов, при прокрутке прилипает к низу экрана. */
-.stream-composer {
-  position: sticky;
-  bottom: var(--space-4);
-  z-index: 15;
-  margin-top: var(--space-3);
-}
-.unread-dot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--danger);
-  margin-left: var(--space-1-5);
-  vertical-align: middle;
-}
-</style>

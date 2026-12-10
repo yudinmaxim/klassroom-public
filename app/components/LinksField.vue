@@ -31,9 +31,9 @@ async function add() {
   await nextTick()
   // даём браузеру кадр на layout, затем скроллим и фокусируем новое поле
   await new Promise(r => requestAnimationFrame(r))
-  const items = rootEl.value?.querySelectorAll<HTMLElement>('.links-field-item')
+  const items = rootEl.value?.querySelectorAll<HTMLElement>('[data-link-row]')
   const last = items?.[items.length - 1]
-  const input = last?.querySelector<HTMLInputElement>('.links-field-title input')
+  const input = last?.querySelector<HTMLInputElement>('input')
   // block: 'center' — прокручиваем даже если строка частично видна
   input?.scrollIntoView({ block: 'center' })
   input?.focus({ preventScroll: true })
@@ -111,8 +111,8 @@ defineExpose({ validLinks })
 </script>
 
 <template>
-  <div ref="rootEl" class="links-field">
-    <p class="links-field-hint muted">
+  <div ref="rootEl" class="flex flex-col gap-2">
+    <p class="muted mb-0-5 text-xs leading-[1.45]">
       Внешние источники: видео, статьи, тренажёры. Enter в поле адреса подтянет
       название страницы, а за ручку ссылку можно перетащить в текст — вставится
       markdown-ссылка. Ссылки из текста попадают сюда автоматически при сохранении.
@@ -121,40 +121,41 @@ defineExpose({ validLinks })
     <div
       v-for="(l, i) in modelValue"
       :key="i"
-      class="links-field-item"
+      class="flex flex-col gap-1"
+      data-link-row
     >
-    <div
-      class="links-field-row"
-      :class="{ 'is-fetching': fetching === i }"
-    >
+    <div class="flex gap-2 items-center">
       <span
-        class="links-field-grip"
+        class="flex-none w-[18px] grid place-items-center text-muted cursor-grab active:cursor-grabbing hover:text-accent"
         draggable="true"
         title="Перетащите в текст — вставится markdown-ссылка"
         @dragstart="onDragStart(i, $event)"
       >
-        <Icon name="lucide:grip-vertical" />
+        <Icon name="lucide:grip-vertical" class="w-3-5 h-3-5" />
       </span>
-      <div class="links-field-title">
+      <div class="relative flex-none basis-[220px] flex">
         <input
           :value="l.title"
+          class="w-full pr-8"
           placeholder="Название (например, видеоурок)"
           maxlength="120"
           @input="set(i, { title: ($event.target as HTMLInputElement).value })"
         >
         <button
-          class="links-field-refresh"
-          :class="{ 'is-loading': fetching === i }"
+          class="absolute right-[6px] top-2 w-6 h-6 grid place-items-center p-0 border-0 rounded-control bg-transparent text-muted cursor-pointer hover:text-accent hover:bg-bg-soft disabled:opacity-35 disabled:cursor-default"
+          :class="{ 'animate-spin': fetching === i }"
           :disabled="fetching !== null || !isHttpUrl(normalizeExternalUrl(l.url))"
           aria-label="Подтянуть название страницы"
           title="Подтянуть название страницы"
           @click="fetchTitle(i, true)"
         >
-          <Icon name="lucide:refresh-cw" />
+          <Icon name="lucide:refresh-cw" class="w-3-5 h-3-5" />
         </button>
       </div>
       <input
         :value="l.url"
+        class="flex-1 min-w-0"
+        :class="{ 'opacity-60': fetching === i }"
         placeholder="example.com или https://…"
         maxlength="2000"
         @input="set(i, { url: ($event.target as HTMLInputElement).value })"
@@ -169,54 +170,8 @@ defineExpose({ validLinks })
         <Icon name="lucide:trash-2" />
       </button>
     </div>
-    <p v-if="blockIndex === i" class="error links-field-error">{{ blockError }}</p>
+    <p v-if="blockIndex === i" class="error my-0 mr-10 ml-7 text-xs">{{ blockError }}</p>
     </div>
-    <button class="small links-field-add" @click="add">+ Добавить ссылку</button>
+    <button class="small my-0 mr-10 ml-7 self-stretch" @click="add">+ Добавить ссылку</button>
   </div>
 </template>
-
-<style scoped>
-.links-field { display: flex; flex-direction: column; gap: var(--space-2); }
-.links-field-row { display: flex; gap: var(--space-2); align-items: center; }
-.links-field-grip {
-  flex: none;
-  width: 18px;
-  display: grid;
-  place-items: center;
-  color: var(--muted);
-  cursor: grab;
-}
-.links-field-grip:active { cursor: grabbing; }
-.links-field-grip svg { width: 14px; height: 14px; }
-.links-field-grip:hover { color: var(--accent); }
-.links-field-row > input { flex: 1; min-width: 0; }
-.links-field-title { position: relative; flex: 0 0 220px; display: flex; }
-.links-field-title input { width: 100%; padding-right: var(--space-8); }
-.links-field-refresh {
-  position: absolute;
-  right: 6px;
-  top: 8px;
-  width: 24px; height: 24px;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border: none;
-  border-radius: var(--radius-control);
-  background: transparent;
-  color: var(--muted);
-  cursor: pointer;
-}
-.links-field-refresh:hover:not(:disabled) { color: var(--accent); background: var(--bg-soft); }
-.links-field-refresh:disabled { opacity: 0.35; cursor: default; }
-.links-field-refresh svg { width: 14px; height: 14px; }
-.links-field-refresh.is-loading svg { animation: links-spin 0.8s linear infinite; }
-@keyframes links-spin { to { transform: rotate(360deg); } }
-.links-field-row.is-fetching > input { opacity: 0.6; }
-.links-field-item { display: flex; flex-direction: column; gap: var(--space-1); }
-.links-field-error {
-  margin: 0 var(--space-10) 0 var(--space-7); /* от левого края поля названия до правого края поля URL */
-  font-size: var(--text-xs);
-}
-.links-field-hint { margin: 0 0 var(--space-0-5); font-size: var(--text-xs); line-height: 1.45; }
-.links-field-add { margin: 0 var(--space-10) 0 var(--space-7); align-self: stretch; }
-</style>

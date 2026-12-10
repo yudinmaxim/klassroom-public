@@ -187,19 +187,19 @@ async function confirmDelete() {
           В курсе пока нет учеников.
         </div>
 
-        <div v-else class="att-matrix-wrap">
-          <table class="data-table att-matrix">
+        <div v-else class="table-scroll mt-3">
+          <table class="data-table att-matrix min-w-full">
             <thead>
               <tr>
                 <th class="att-sticky">Ученик</th>
-                <th v-if="!days.length" class="att-day">
-                  <span class="att-day-date muted">День занятия</span>
+                <th v-if="!days.length" class="group min-w-[120px]">
+                  <span class="font-semibold whitespace-nowrap muted">День занятия</span>
                 </th>
-                <th v-for="d in days" :key="d.id" class="att-day">
-                  <div class="att-day-head">
-                    <span class="att-day-date">{{ dayTitle(d.date) }}</span>
-                    <span v-if="d.title" class="att-day-title">{{ d.title }}</span>
-                    <span v-if="canManage" class="att-day-actions">
+                <th v-for="d in days" :key="d.id" class="group min-w-[120px]">
+                  <div class="flex flex-col items-center gap-0-5">
+                    <span class="font-semibold whitespace-nowrap">{{ dayTitle(d.date) }}</span>
+                    <span v-if="d.title" class="text-2xs font-normal text-muted max-w-[140px] truncate">{{ d.title }}</span>
+                    <span v-if="canManage" class="flex gap-0-5 opacity-0 transition-opacity duration-150 group-hover:opacity-100">
                       <IconBtn icon="lucide:pencil" label="Изменить занятие" @click="openEdit(d)" />
                       <IconBtn icon="lucide:trash-2" label="Удалить занятие" danger @click="deleteTarget = d" />
                     </span>
@@ -209,14 +209,14 @@ async function confirmDelete() {
             </thead>
             <tbody>
               <tr v-for="s in roster" :key="s.username">
-                <td class="att-sticky att-student">
+                <td class="att-sticky font-medium">
                   {{ s.pseudonym }} <span class="muted">({{ s.username }})</span>
                 </td>
-                <td v-if="!days.length" class="att-cell muted">—</td>
-                <td v-for="d in days" :key="d.id" class="att-cell">
+                <td v-if="!days.length" class="min-w-[120px] muted">—</td>
+                <td v-for="d in days" :key="d.id" class="min-w-[120px]">
                   <select
                     v-if="canManage"
-                    class="att-status-select"
+                    class="w-full text-sm"
                     :class="`st-${d.marks[s.username]?.status ?? 'none'}`"
                     :value="d.marks[s.username]?.status ?? ''"
                     :disabled="markBusy !== ''"
@@ -234,7 +234,7 @@ async function confirmDelete() {
                   </span>
                   <input
                     v-if="canManage && d.marks[s.username]"
-                    class="att-note"
+                    class="w-full mt-1 text-2xs px-1-5 py-1"
                     :value="d.marks[s.username]?.note ?? ''"
                     :disabled="markBusy !== ''"
                     placeholder="заметка"
@@ -242,7 +242,7 @@ async function confirmDelete() {
                   >
                   <span
                     v-else-if="d.marks[s.username]?.note"
-                    class="att-note-view"
+                    class="block mt-1 text-2xs text-muted max-w-[140px] truncate"
                     :title="d.marks[s.username]?.note"
                   >{{ d.marks[s.username]?.note }}</span>
                 </td>
@@ -250,8 +250,8 @@ async function confirmDelete() {
             </tbody>
             <tfoot v-if="days.length">
               <tr>
-                <td class="att-sticky att-student muted">Был(а)</td>
-                <td v-for="d in days" :key="d.id" class="att-cell muted">
+                <td class="att-sticky font-medium muted">Был(а)</td>
+                <td v-for="d in days" :key="d.id" class="min-w-[120px] muted">
                   {{ attendedCount(d) }}/{{ roster.length }}
                 </td>
               </tr>
@@ -259,7 +259,7 @@ async function confirmDelete() {
           </table>
         </div>
 
-        <p v-if="days.length" class="muted att-legend">
+        <p v-if="days.length" class="muted mt-3 text-sm">
           Отметки: <span class="att-status st-present">Был</span> ·
           <span class="att-status st-late">Опоздал</span> ·
           <span class="att-status st-absent">Не был</span> ·
@@ -306,70 +306,3 @@ async function confirmDelete() {
     </div>
   </div>
 </template>
-
-<style scoped>
-.att-matrix-wrap { overflow-x: auto; margin-top: var(--space-3); }
-.att-matrix { min-width: 100%; }
-.att-matrix th, .att-matrix td {
-  vertical-align: top;
-  padding: var(--space-1-5) var(--space-2);
-}
-.att-day { min-width: 120px; }
-.att-day-head {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-0-5);
-}
-.att-day-date { font-weight: 600; white-space: nowrap; }
-.att-day-title {
-  font-size: var(--text-2xs);
-  font-weight: normal;
-  color: var(--muted);
-  max-width: 140px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.att-day-actions {
-  display: flex;
-  gap: var(--space-0-5);
-  opacity: 0;
-  transition: opacity 150ms ease;
-}
-.att-day:hover .att-day-actions { opacity: 1; }
-.att-sticky {
-  position: sticky;
-  left: 0;
-  z-index: 2;
-  background: var(--card);
-  min-width: 160px;
-  max-width: 200px;
-}
-.att-student { font-weight: 500; }
-.att-cell { min-width: 120px; }
-.att-status-select { width: 100%; font-size: var(--text-sm); }
-.att-note {
-  width: 100%;
-  margin-top: var(--space-1);
-  font-size: var(--text-2xs);
-  padding: var(--space-1) var(--space-1-5);
-}
-.att-note-view {
-  display: block;
-  margin-top: var(--space-1);
-  font-size: var(--text-2xs);
-  color: var(--muted);
-  max-width: 140px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.att-status { font-weight: 600; font-size: var(--text-sm); }
-.att-status.st-present { color: var(--ok); }
-.att-status.st-late { color: var(--warn-ink); }
-.att-status.st-absent { color: var(--danger); }
-.att-status.st-excused { color: var(--muted); }
-.att-status.st-none { color: var(--muted); font-weight: normal; }
-.att-legend { margin-top: var(--space-3); font-size: var(--text-sm); }
-</style>

@@ -148,25 +148,30 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
   >
     <template #head>
       <div class="modal-head">
-        <h2 class="preview-name">{{ file.name }}</h2>
+        <h2 class="truncate max-w-[70%]">{{ file.name }}</h2>
         <div class="row gap-2">
           <template v-if="hasNav">
             <span class="tip">
               <button class="icon-btn" :aria-label="`Предыдущий файл: ${prevFile?.name}`" @click="emit('nav', -1)">
                 <Icon name="lucide:chevron-left" />
               </button>
-              <span class="tip-body tip-file">{{ prevFile?.name }}</span>
+              <span class="tip-body wrap-anywhere">{{ prevFile?.name }}</span>
             </span>
-            <span class="muted preview-count">{{ fileIndex + 1 }}/{{ files.length }}</span>
+            <span class="muted text-xs whitespace-nowrap">{{ fileIndex + 1 }}/{{ files.length }}</span>
             <span class="tip">
               <button class="icon-btn" :aria-label="`Следующий файл: ${nextFile?.name}`" @click="emit('nav', 1)">
                 <Icon name="lucide:chevron-right" />
               </button>
-              <span class="tip-body tip-file">{{ nextFile?.name }}</span>
+              <span class="tip-body wrap-anywhere">{{ nextFile?.name }}</span>
             </span>
           </template>
           <span class="tip">
-            <a class="icon-btn dl" :href="file.url" download aria-label="Скачать файл">
+            <a
+              class="icon-btn border border-line bg-card text-ink no-underline hover:border-accent hover:text-accent"
+              :href="file.url"
+              download
+              aria-label="Скачать файл"
+            >
               <Icon name="lucide:download" />
             </a>
             <span class="tip-body">Скачать</span>
@@ -178,124 +183,47 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
       </div>
     </template>
 
-      <div class="preview-body">
-        <img v-if="kind === 'image'" :src="file.url" :alt="file.name" class="preview-img">
-        <iframe v-else-if="kind === 'pdf'" :src="file.url" class="preview-frame" />
-        <audio v-else-if="kind === 'audio'" :src="file.url" controls class="preview-audio" />
-        <video v-else-if="kind === 'video'" :src="file.url" controls class="preview-video" />
+      <div class="flex-1 min-h-0 overflow-auto flex flex-col">
+        <img v-if="kind === 'image'" :src="file.url" :alt="file.name" class="max-w-full max-h-full object-contain m-auto">
+        <iframe v-else-if="kind === 'pdf'" :src="file.url" class="flex-1 w-full min-h-[60vh] border border-line rounded-control bg-[#525659]" />
+        <audio v-else-if="kind === 'audio'" :src="file.url" controls class="m-auto w-full max-w-[480px]" />
+        <video v-else-if="kind === 'video'" :src="file.url" controls class="w-full max-h-full m-auto" />
         <template v-else-if="NEED_TEXT.has(kind)">
           <p v-if="textLoading" class="muted">Загрузка…</p>
           <p v-else-if="textError" class="error">{{ textError }}</p>
           <template v-else>
-            <MdPreview v-if="kind === 'md'" :model-value="text" class="preview-md" />
-            <div v-else-if="kind === 'csv' && csvRows.length" class="preview-csv">
-              <table>
+            <MdPreview v-if="kind === 'md'" :model-value="text" class="text-md" />
+            <div v-else-if="kind === 'csv' && csvRows.length" class="overflow-auto border border-line rounded-control">
+              <table class="border-collapse w-full text-sm">
                 <thead>
-                  <tr><th v-for="(c, i) in csvRows[0]" :key="i">{{ c }}</th></tr>
+                  <tr>
+                    <th
+                      v-for="(c, i) in csvRows[0]"
+                      :key="i"
+                      class="border border-line px-2-5 py-1-5 text-left whitespace-nowrap bg-bg-soft"
+                    >{{ c }}</th>
+                  </tr>
                 </thead>
                 <tbody>
                   <tr v-for="(r, ri) in csvRows.slice(1)" :key="ri">
-                    <td v-for="(c, ci) in r" :key="ci">{{ c }}</td>
+                    <td
+                      v-for="(c, ci) in r"
+                      :key="ci"
+                      class="border border-line px-2-5 py-1-5 text-left whitespace-nowrap"
+                    >{{ c }}</td>
                   </tr>
                 </tbody>
               </table>
             </div>
             <!-- eslint-disable-next-line vue/no-v-html -- подсветка экранирует исходник -->
-            <div v-else-if="kind === 'text' && highlighted" class="shj-lang-code preview-code" v-html="highlighted" />
-            <pre v-else class="preview-text">{{ displayText }}</pre>
+            <div v-else-if="kind === 'text' && highlighted" class="shj-lang-code font-mono text-sm leading-[1.5] whitespace-pre bg-bg-soft border border-line rounded-control m-0 px-3 py-2 overflow-auto" v-html="highlighted" />
+            <pre v-else class="m-0 p-3 font-mono text-sm leading-[1.55] whitespace-pre-wrap wrap-anywhere bg-bg-soft border border-line rounded-control">{{ displayText }}</pre>
           </template>
         </template>
-        <div v-else class="preview-fallback">
+        <div v-else class="m-auto text-center flex flex-col gap-3 items-center">
           <p class="muted">Предпросмотр для этого типа файла недоступен.</p>
           <a class="primary" :href="file.url" download>Скачать файл</a>
         </div>
       </div>
   </BaseModal>
 </template>
-
-<style scoped>
-.preview-count { font-size: var(--text-xs); white-space: nowrap; }
-.tip-file { overflow-wrap: anywhere; }
-.dl {
-  border: 1px solid var(--line);
-  background: var(--card);
-  color: var(--ink);
-  text-decoration: none;
-}
-.dl:hover { border-color: var(--accent); color: var(--accent); }
-.preview-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  max-width: 70%;
-}
-.preview-body {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-  display: flex;
-  flex-direction: column;
-}
-.preview-img {
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
-  margin: auto;
-}
-.preview-frame {
-  flex: 1;
-  width: 100%;
-  min-height: 60vh;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
-  background: #525659;
-}
-.preview-video { width: 100%; max-height: 100%; margin: auto; }
-.preview-audio { margin: auto; width: 100%; max-width: 480px; }
-.preview-text {
-  margin: 0;
-  padding: var(--space-3);
-  font-family: Consolas, 'Courier New', Monaco, monospace;
-  font-size: var(--text-sm);
-  line-height: 1.55;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  background: var(--bg-soft);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
-}
-.preview-code {
-  font-family: Consolas, 'Courier New', Monaco, monospace;
-  font-size: var(--text-sm);
-  line-height: 1.5;
-  white-space: pre;
-  background: var(--bg-soft);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
-  overflow: auto;
-}
-.preview-csv {
-  overflow: auto;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
-}
-.preview-csv table { border-collapse: collapse; width: 100%; font-size: var(--text-sm); }
-.preview-csv th, .preview-csv td {
-  border: 1px solid var(--line);
-  padding: var(--space-1-5) var(--space-2-5);
-  text-align: left;
-  white-space: nowrap;
-}
-.preview-csv th { background: var(--bg-soft); }
-.preview-md { font-size: var(--text-md); }
-.preview-fallback {
-  margin: auto;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  align-items: center;
-}
-</style>

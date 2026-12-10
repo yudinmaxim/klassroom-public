@@ -164,6 +164,9 @@ function buildCss(tokens: DesignTokens): string {
   // semantic aliases
   if (!emittedColor.has('line')) lines.push('  --color-line: var(--line);')
   lines.push('  --color-border: var(--border);')
+  // accent-soft объявлен только в :root (производный от accent) —
+  // без него не генерируются утилиты bg-/text-/border-accent-soft.
+  if (hasPrimary) lines.push('  --color-accent-soft: var(--accent-soft);')
 
   lines.push('')
   lines.push('  /* radius -> rounded-* utilities */')

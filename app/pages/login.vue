@@ -47,29 +47,12 @@ async function submit() {
         Первый запуск?
         <NuxtLink to="/setup">Создайте администратора →</NuxtLink>
       </p>
-      <div v-if="isDemo" class="demo-hint">
+      <div v-if="isDemo" class="mt-4 px-3 py-2-5 border border-dashed border-line rounded-control text-sm">
         <p class="muted mb-1">Тестовый доступ — пароль любой:</p>
-        <p class="demo-logins">
+        <p class="m-0 font-mono text-xs text-ink break-all">
           demo-admin · demo-teacher · demo-colleague · demo-student · demo-student2
         </p>
       </div>
     </div>
   </div>
 </template>
-
-<style scoped>
-.demo-hint {
-  margin-top: var(--space-4);
-  padding: var(--space-2-5) var(--space-3);
-  border: 1px dashed var(--line);
-  border-radius: var(--radius-control);
-  font-size: var(--text-sm);
-}
-.demo-logins {
-  margin: 0;
-  font-family: ui-monospace, monospace;
-  font-size: var(--text-xs);
-  color: var(--ink);
-  word-break: break-all;
-}
-</style>

@@ -257,11 +257,10 @@ const fmtDate = (iso: string) => new Date(iso).toLocaleString('ru-RU', { dateSty
   <NuxtPage v-if="isChildPage" />
   <div v-else-if="material" class="course-page">
   <div class="course-content">
-    <header v-if="!editing" class="page-head topic-hero">
-      <div class="topic-hero-text">
+    <header v-if="!editing" class="page-head items-center mb-8">
+      <div class="flex-1 min-w-0">
         <h1 class="page-title">{{ material.title }}</h1>
-        <p class="muted topic-meta">
-          Конспект · обновлён {{ fmtDate(material.updatedAt) }}
+        <p class="muted mt-1">Конспект · обновлён {{ fmtDate(material.updatedAt) }}
           <GroupChips :slug="slug" :groups="material.groups" />
         </p>
       </div>
@@ -386,14 +385,3 @@ const fmtDate = (iso: string) => new Date(iso).toLocaleString('ru-RU', { dateSty
   />
   </div>
 </template>
-
-<style scoped>
-/* Шапка темы: воздух между заголовком и содержимым */
-.topic-hero {
-  align-items: center;
-  margin-bottom: var(--space-8);
-}
-.topic-hero-text { flex: 1; min-width: 0; }
-.topic-hero .page-title { margin: 0; }
-.topic-meta { margin: var(--space-1) 0 0; font-size: var(--text-sm); }
-</style>

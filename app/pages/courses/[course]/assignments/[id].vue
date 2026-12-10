@@ -431,9 +431,9 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
         <IconBtn icon="lucide:trash-2" label="Удалить" danger :disabled="deleting" @click="deleteOpen = true" />
       </div>
       <div v-if="!editing && !canEdit && mySubmission" class="page-actions">
-        <button class="small chat-btn" @click="openChat({ slug, aid, username: myUsername, label: 'Ваша сдача' })">
+        <button class="small relative" @click="openChat({ slug, aid, username: myUsername, label: 'Ваша сдача' })">
           Обсуждение
-          <span v-if="chatUnread({ slug, aid, username: myUsername })" class="unread-dot" />
+          <span v-if="chatUnread({ slug, aid, username: myUsername })" class="unread-dot-corner" />
         </button>
       </div>
     </header>
@@ -547,7 +547,7 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
         <p v-if="subsLoading" class="muted">Загрузка…</p>
         <p v-else-if="!submissions.length" class="muted">Сдач пока нет.</p>
         <div v-for="s in submissions" :key="s.username" class="card mb-2-5">
-          <div class="row sub-head justify-between" @click="toggleSub(s.username)">
+          <div class="row cursor-pointer rounded-control px-1 py-0-5 -mx-1 -my-0-5 justify-between" @click="toggleSub(s.username)">
             <div>
               <strong>{{ pseudo(s.username) }}</strong>
               <span class="muted"> · {{ s.username }}</span>
@@ -559,29 +559,29 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
               <span class="muted">{{ subStatusLabel(s.status) }}</span>
               <span v-if="s.grade !== null"><strong>{{ s.grade }}</strong></span>
               <button
-                class="small chat-btn"
+                class="small relative"
                 @click.stop="openChat({ slug, aid, username: s.username, label: pseudo(s.username) })"
               >
                 Обсуждение
-                <span v-if="chatUnread({ slug, aid, username: s.username })" class="unread-dot" />
+                <span v-if="chatUnread({ slug, aid, username: s.username })" class="unread-dot-corner" />
               </button>
               <Icon
                 :name="openSub === s.username ? 'lucide:chevron-down' : 'lucide:chevron-right'"
-                class="sub-caret"
+                class="self-center text-muted shrink-0"
               />
             </div>
           </div>
           <div v-if="openSub === s.username" class="mt-2-5">
             <!-- Текущая версия сдачи -->
-            <div class="sub-answer">
-              <div class="row sub-meta">
+            <div class="border border-line rounded-field px-3-5 py-3 bg-card">
+              <div class="row justify-between items-baseline gap-3">
                 <strong>Ответ учащегося</strong>
                 <span class="muted">
                   <template v-if="datesLabel(s.submittedAt, s.updatedAt)">{{ datesLabel(s.submittedAt, s.updatedAt) }} · </template>{{ subStatusLabel(s.status) }}<template v-if="s.grade !== null"> · оценка: <strong>{{ s.grade }}</strong></template>
                 </span>
               </div>
               <MdBody
-                class="sub-body"
+                class="mt-2 mb-0 text-md"
                 :html="s.html"
                 :files="subFiles(s.username, s.attachments)"
               />
@@ -592,7 +592,7 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
               />
               <div v-if="s.feedback" class="card card-nested">
                 <strong>Комментарий учителя:</strong>
-                <p class="sub-body-sm">{{ s.feedback }}</p>
+                <p class="whitespace-pre-wrap mt-1-5 mb-0 text-sm">{{ s.feedback }}</p>
               </div>
             </div>
 
@@ -606,20 +606,20 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
               <p v-else-if="historyOpen[s.username] && !historyFor[s.username]?.length" class="muted mt-1-5">
                 Предыдущих версий нет — это первая сдача.
               </p>
-              <div v-else-if="historyOpen[s.username]" class="sub-history">
+              <div v-else-if="historyOpen[s.username]" class="flex flex-col gap-2 mt-2-5">
                 <div
                   v-for="(v, i) in historyFor[s.username]"
                   :key="v.submittedAt"
-                  class="sub-version"
+                  class="px-3 py-2-5 bg-bg-soft border border-line border-l-[3px] border-l-[color-mix(in_srgb,var(--accent)_55%,var(--line))] rounded-control [&_.card-nested]:bg-card"
                 >
-                  <div class="row sub-meta">
+                  <div class="row justify-between items-baseline gap-3">
                     <strong>Версия {{ i + 1 }}</strong>
                     <span class="muted">
                       <template v-if="fmtDate(v.submittedAt)">{{ fmtDate(v.submittedAt) }} · </template><template v-if="v.grade !== null">оценка: <strong>{{ v.grade }}</strong></template>
                     </span>
                   </div>
                   <MdBody
-                    class="sub-body"
+                    class="mt-2 mb-0 text-md"
                     :html="v.html"
                     :files="historyFiles(s.username, v.file, v.attachments)"
                   />
@@ -630,14 +630,14 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
                   />
                   <div v-if="v.feedback" class="card card-nested">
                     <strong>Комментарий учителя:</strong>
-                    <p class="sub-body-sm">{{ v.feedback }}</p>
+                    <p class="whitespace-pre-wrap mt-1-5 mb-0 text-sm">{{ v.feedback }}</p>
                   </div>
                 </div>
               </div>
             </div>
 
             <div class="form mt-7">
-              <h3 class="sub-grade-title">Оценивание</h3>
+              <h3 class="m-0 text-lg">Оценивание</h3>
               <div class="row">
                 <label class="flex items-center gap-2">
                   Оценка
@@ -763,66 +763,3 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
   </footer>
   </div>
 </template>
-
-<style scoped>
-.sub-head {
-  cursor: pointer;
-  border-radius: var(--radius-control);
-  padding: var(--space-0-5) var(--space-1);
-  margin: calc(var(--space-0-5) * -1) calc(var(--space-1) * -1);
-}
-.sub-caret {
-  align-self: center;
-  color: var(--muted);
-  flex-shrink: 0;
-}
-.chat-btn { position: relative; }
-.unread-dot {
-  position: absolute;
-  top: -4px;
-  right: -4px;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--danger);
-}
-.sub-grade-title {
-  margin: 0;
-  font-size: var(--text-lg);
-}
-.sub-answer {
-  border: 1px solid var(--line);
-  border-radius: var(--radius-field);
-  padding: var(--space-3) var(--space-3-5);
-  background: var(--card);
-}
-.sub-meta {
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--space-3);
-}
-.sub-body {
-  margin: var(--space-2) 0 0;
-  font-size: var(--text-md);
-}
-.sub-body-sm {
-  white-space: pre-wrap;
-  margin: var(--space-1-5) 0 0;
-  font-size: var(--text-sm);
-}
-.sub-history {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  margin-top: var(--space-2-5);
-}
-.sub-version {
-  padding: var(--space-2-5) var(--space-3);
-  background: var(--bg-soft);
-  border: 1px solid var(--line);
-  border-left: 3px solid color-mix(in srgb, var(--accent) 55%, var(--line));
-  border-radius: var(--radius-control);
-}
-/* комментарий учителя внутри версии — белая подложка, чтобы не сливался с фоном блока */
-.sub-version .card-nested { background: var(--card); }
-</style>

@@ -60,31 +60,32 @@ function onDragStart(name: string, e: DragEvent) {
 </script>
 
 <template>
-  <div ref="rootEl" class="file-chips">
-    <span v-for="n in visible" :key="n" class="file-chip-wrap">
+  <div ref="rootEl" class="flex flex-wrap items-center gap-1-5 mt-2-5">
+    <span v-for="n in visible" :key="n" class="relative inline-flex">
       <component
         :is="hrefFor ? 'a' : 'span'"
-        class="file-chip"
+        class="inline-flex items-center gap-1-5 px-2-5 py-1 text-sm text-accent no-underline bg-card border border-line rounded-pill hover:border-accent"
         :href="hrefFor?.(n)"
         :draggable="draggable"
         @click="onChipClick(n, $event)"
         @dragstart="onDragStart(n, $event)"
       >
-        <Icon name="lucide:paperclip" />{{ n }}
+        <Icon name="lucide:paperclip" class="w-[13px] h-[13px] flex-none" />{{ n }}
       </component>
       <button
         v-if="removeFile"
-        class="chip-x"
+        class="absolute -top-1-5 -right-1-5 w-4 h-4 p-0 grid place-items-center text-xs leading-none text-accent-ink bg-danger border-0 rounded-full cursor-pointer"
         :aria-label="`Удалить ${n}`"
         @click="removeFile(n)"
       >×</button>
     </span>
-    <details v-if="hidden.length" class="files-more">
-      <summary class="file-chip">… ещё {{ hidden.length }}</summary>
-      <div class="files-more-list">
-        <div v-for="n in hidden" :key="n" class="files-more-row">
+    <details v-if="hidden.length" class="relative">
+      <summary class="inline-flex items-center gap-1-5 px-2-5 py-1 text-sm text-accent no-underline bg-card border border-line rounded-pill list-none cursor-pointer select-none [&::-webkit-details-marker]:hidden">… ещё {{ hidden.length }}</summary>
+      <div class="absolute z-5 top-full left-0 mt-1 min-w-[200px] max-w-[340px] flex flex-col p-1-5 bg-card border border-line rounded-control shadow-[0_4px_14px_rgba(35,42,53,0.12)]">
+        <div v-for="n in hidden" :key="n" class="flex items-center justify-between gap-2">
           <component
             :is="hrefFor ? 'a' : 'span'"
+            class="flex-1 min-w-0 px-2 py-1-5 text-sm text-ink no-underline rounded-control wrap-anywhere hover:bg-bg-soft"
             :href="hrefFor?.(n)"
             :draggable="draggable"
             @click="onChipClick(n, $event)"
@@ -92,7 +93,7 @@ function onDragStart(name: string, e: DragEvent) {
           >{{ n }}</component>
           <button
             v-if="removeFile"
-            class="chip-x"
+            class="flex-none w-4 h-4 p-0 grid place-items-center text-xs leading-none text-accent-ink bg-danger border-0 rounded-full cursor-pointer"
             :aria-label="`Удалить ${n}`"
             @click="removeFile(n)"
           >×</button>
@@ -107,89 +108,3 @@ function onDragStart(name: string, e: DragEvent) {
     />
   </div>
 </template>
-
-<style scoped>
-.file-chips {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1-5);
-  margin-top: var(--space-2-5);
-}
-.file-chip-wrap { position: relative; display: inline-flex; }
-.file-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1-5);
-  padding: var(--space-1) var(--space-2-5);
-  font-size: var(--text-sm);
-  color: var(--accent);
-  text-decoration: none;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
-}
-a.file-chip:hover { border-color: var(--accent); }
-.file-chip svg { width: 13px; height: 13px; flex: none; }
-.chip-x {
-  position: absolute;
-  top: -6px;
-  right: -6px;
-  width: 16px;
-  height: 16px;
-  padding: 0;
-  display: grid;
-  place-items: center;
-  font-size: var(--text-xs);
-  line-height: 1;
-  color: var(--accent-ink);
-  background: var(--danger);
-  border: none;
-  border-radius: 50%;
-  cursor: pointer;
-}
-.files-more { position: relative; }
-.files-more > summary {
-  list-style: none;
-  cursor: pointer;
-  user-select: none;
-}
-.files-more > summary::-webkit-details-marker { display: none; }
-.files-more-list {
-  position: absolute;
-  z-index: 5;
-  top: calc(100% + 4px);
-  left: 0;
-  min-width: 200px;
-  max-width: 340px;
-  display: flex;
-  flex-direction: column;
-  padding: var(--space-1-5);
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
-  box-shadow: 0 4px 14px rgba(35, 42, 53, 0.12);
-}
-.files-more-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-.files-more-row > a,
-.files-more-row > span {
-  flex: 1;
-  min-width: 0;
-  padding: var(--space-1-5) var(--space-2);
-  font-size: var(--text-sm);
-  color: var(--ink);
-  text-decoration: none;
-  border-radius: var(--radius-control);
-  overflow-wrap: anywhere;
-}
-a.files-more-row > a:hover { background: var(--bg-soft); }
-.files-more-row .chip-x {
-  position: static;
-  flex: none;
-}
-</style>

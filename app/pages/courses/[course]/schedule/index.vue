@@ -299,17 +299,17 @@ async function deleteSlot() {
         <SectionHead>
           Расписание
           <template #actions>
-            <div class="row sch-toolbar">
-              <div class="sch-view-toggle">
+            <div class="row gap-2 flex-wrap">
+              <div class="flex gap-1-5">
                 <button
-                  class="small"
+                  class="small h-10 px-4 text-sm"
                   :class="{ secondary: view !== 'month' }"
                   @click="view = 'month'"
                 >
                   Месяц
                 </button>
                 <button
-                  class="small"
+                  class="small h-10 px-4 text-sm"
                   :class="{ secondary: view !== 'week' }"
                   @click="view = 'week'"
                 >
@@ -317,7 +317,7 @@ async function deleteSlot() {
                 </button>
               </div>
               <select
-                class="sch-group-filter"
+                class="h-10 text-sm max-w-[200px]"
                 aria-label="Фильтр по группе"
                 :value="filterGroup"
                 @change="filterGroup = ($event.target as HTMLSelectElement).value"
@@ -335,9 +335,9 @@ async function deleteSlot() {
           </template>
         </SectionHead>
 
-        <div class="row sch-nav">
+        <div class="row mt-3">
           <IconBtn icon="lucide:chevron-left" label="Назад" @click="shift(-1)" />
-          <strong class="sch-period">{{ view === 'month' ? monthTitle : weekTitle }}</strong>
+          <strong class="text-lg">{{ view === 'month' ? monthTitle : weekTitle }}</strong>
           <IconBtn icon="lucide:chevron-right" label="Вперёд" @click="shift(1)" />
           <button class="small secondary" @click="goToday">Сегодня</button>
         </div>
@@ -347,16 +347,16 @@ async function deleteSlot() {
         </p>
 
         <!-- месяц -->
-        <div v-if="view === 'month'" class="sch-month-wrap">
-          <div class="sch-month">
-            <div v-for="w in WEEKDAY_NAMES" :key="w" class="sch-month-dow">{{ w }}</div>
+        <div v-if="view === 'month'" class="overflow-x-auto mt-3">
+          <div class="grid grid-cols-[repeat(7,minmax(110px,1fr))] min-w-[800px] border border-line rounded-card overflow-hidden">
+            <div v-for="w in WEEKDAY_NAMES" :key="w" class="px-2-5 py-2 text-xs font-semibold text-muted bg-bg-soft border-b border-b-line">{{ w }}</div>
             <div
               v-for="d in monthCells"
               :key="d.toISOString()"
-              class="sch-cell"
+              class="sch-cell group min-h-[96px] p-1-5 border-r border-r-line border-b border-b-line flex flex-col gap-1"
               :class="{ 'is-out': d.getMonth() !== cursor.getMonth(), 'is-today': isSameDay(d, today) }"
             >
-              <span class="sch-day-num">{{ d.getDate() }}</span>
+              <span class="sch-day-num text-sm font-semibold self-end min-w-[1.4em] text-center rounded-pill px-1">{{ d.getDate() }}</span>
               <template v-for="s in monthSlots(d).slice(0, MONTH_VISIBLE)" :key="s.id">
                 <button
                   v-if="canManage"
@@ -366,8 +366,8 @@ async function deleteSlot() {
                   :title="slotTitle(s)"
                   @click="openEdit(s)"
                 >
-                  <span class="sch-slot-time">{{ s.time }}</span>
-                  <span v-if="s.note" class="sch-slot-note">{{ s.note }}</span>
+                  <span class="text-xs font-semibold">{{ s.time }}</span>
+                  <span v-if="s.note" class="text-muted truncate max-w-full">{{ s.note }}</span>
                 </button>
                 <span
                   v-else
@@ -375,8 +375,8 @@ async function deleteSlot() {
                   :class="[{ 'is-group': !s.groups.includes(PUBLIC_GROUP) }, slotColorClass(s), dayToneClass(d)]"
                   :title="slotTitle(s)"
                 >
-                  <span class="sch-slot-time">{{ s.time }}</span>
-                  <span v-if="s.note" class="sch-slot-note">{{ s.note }}</span>
+                  <span class="text-xs font-semibold">{{ s.time }}</span>
+                  <span v-if="s.note" class="text-muted truncate max-w-full">{{ s.note }}</span>
                 </span>
               </template>
               <button
@@ -392,19 +392,19 @@ async function deleteSlot() {
         </div>
 
         <!-- неделя -->
-        <div v-else class="sch-week-wrap">
-          <div class="sch-week">
+        <div v-else class="overflow-x-auto mt-3">
+          <div class="grid grid-cols-[repeat(7,minmax(150px,1fr))] min-w-[1050px] gap-2">
             <div
               v-for="(d, i) in weekDays"
               :key="d.toISOString()"
-              class="sch-wday"
+              class="sch-wday border border-line rounded-card p-2 min-h-[120px]"
               :class="{ 'is-today': isSameDay(d, today) }"
             >
-              <div class="sch-wday-head">
-                <span class="sch-wday-name">{{ WEEKDAY_NAMES[i] }}</span>
-                <span class="sch-day-num">{{ d.getDate() }}</span>
+              <div class="flex items-baseline justify-between pb-1-5 border-b border-b-line mb-1-5">
+                <span class="text-xs font-semibold text-muted">{{ WEEKDAY_NAMES[i] }}</span>
+                <span class="sch-day-num text-sm font-semibold self-end min-w-[1.4em] text-center rounded-pill px-1">{{ d.getDate() }}</span>
               </div>
-              <div class="sch-wday-slots">
+              <div class="flex flex-col">
                 <template v-for="s in slotsOn(d)" :key="s.id">
                   <button
                     v-if="canManage"
@@ -414,11 +414,11 @@ async function deleteSlot() {
                     :title="slotTitle(s)"
                     @click="openEdit(s)"
                   >
-                    <span class="sch-slot-time">{{ s.time }}</span>
-                    <span v-if="repeatOf(s) !== 'weekly'" class="sch-slot-dur muted">{{ repeatLabel(s) }}</span>
-                    <span class="sch-slot-dur muted">{{ s.durationMin }} мин</span>
-                    <span v-if="s.note" class="sch-slot-note">{{ s.note }}</span>
-                    <span v-if="!s.groups.includes(PUBLIC_GROUP)" class="sch-slot-groups muted">
+                    <span class="text-xs font-semibold">{{ s.time }}</span>
+                    <span v-if="repeatOf(s) !== 'weekly'" class="text-2xs muted">{{ repeatLabel(s) }}</span>
+                    <span class="text-2xs muted">{{ s.durationMin }} мин</span>
+                    <span v-if="s.note" class="text-muted truncate max-w-full">{{ s.note }}</span>
+                    <span v-if="!s.groups.includes(PUBLIC_GROUP)" class="text-2xs muted">
                       {{ s.groups.map(groupTitle).join(', ') }}
                     </span>
                   </button>
@@ -429,16 +429,16 @@ async function deleteSlot() {
                     :class="[{ 'is-group': !s.groups.includes(PUBLIC_GROUP) }, slotColorClass(s), dayToneClass(d)]"
                     :title="slotTitle(s)"
                   >
-                    <span class="sch-slot-time">{{ s.time }}</span>
-                    <span v-if="repeatOf(s) !== 'weekly'" class="sch-slot-dur muted">{{ repeatLabel(s) }}</span>
-                    <span class="sch-slot-dur muted">{{ s.durationMin }} мин</span>
-                    <span v-if="s.note" class="sch-slot-note">{{ s.note }}</span>
-                    <span v-if="!s.groups.includes(PUBLIC_GROUP)" class="sch-slot-groups muted">
+                    <span class="text-xs font-semibold">{{ s.time }}</span>
+                    <span v-if="repeatOf(s) !== 'weekly'" class="text-2xs muted">{{ repeatLabel(s) }}</span>
+                    <span class="text-2xs muted">{{ s.durationMin }} мин</span>
+                    <span v-if="s.note" class="text-muted truncate max-w-full">{{ s.note }}</span>
+                    <span v-if="!s.groups.includes(PUBLIC_GROUP)" class="text-2xs muted">
                       {{ s.groups.map(groupTitle).join(', ') }}
                     </span>
                   </div>
                 </template>
-                <span v-if="!slotsOn(d).length" class="muted sch-empty-day">—</span>
+                <span v-if="!slotsOn(d).length" class="muted py-3 text-center">—</span>
               </div>
             </div>
           </div>
@@ -451,35 +451,35 @@ async function deleteSlot() {
         size="md"
         @close="editorOpen = false"
       >
-        <div class="sch-form">
-          <div class="row gap-3">
-            <label class="flex-1">
+        <div class="grid gap-3">
+          <div class="row gap-3 items-stretch">
+            <label class="flex-1 mb-0">
               Повторяемость
               <select v-model="form.repeat">
                 <option v-for="r in REPEAT_OPTIONS" :key="r.value" :value="r.value">{{ r.label }}</option>
               </select>
             </label>
-            <label class="flex-1">
+            <label class="flex-1 mb-0">
               Длительность
-              <span class="sch-dur-field">
-                <input v-model.number="form.durationMin" type="number" min="5" max="600" step="5">
-                <span class="sch-dur-suffix">мин</span>
+              <span class="relative block">
+                <input v-model.number="form.durationMin" type="number" min="5" max="600" step="5" class="w-full pr-7">
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted pointer-events-none">мин</span>
               </span>
             </label>
           </div>
-          <div class="row gap-3">
-            <label v-if="form.repeat === 'weekly'" class="flex-1">
+          <div class="row gap-3 items-stretch">
+            <label v-if="form.repeat === 'weekly'" class="flex-1 mb-0">
               День недели
               <select v-model.number="form.weekday">
                 <option v-for="(name, i) in WEEKDAY_NAMES" :key="name" :value="i + 1">{{ name }}</option>
               </select>
             </label>
-            <label v-else-if="form.repeat === 'once'" class="flex-1">
+            <label v-else-if="form.repeat === 'once'" class="flex-1 mb-0">
               Дата
               <input v-model="form.date" type="date">
             </label>
             <span v-else class="flex-1" />
-            <label class="flex-1">
+            <label class="flex-1 mb-0">
               Время
               <input v-model="form.time" type="time">
             </label>
@@ -515,7 +515,7 @@ async function deleteSlot() {
           >
             Удалить
           </button>
-          <span class="grow" />
+          <span class="flex-1" />
           <button @click="editorOpen = false">Отмена</button>
           <button
             class="primary"
@@ -533,7 +533,7 @@ async function deleteSlot() {
         size="md"
         @close="dayModalDate = null"
       >
-        <div v-if="dayModalSlots.length" class="sch-day-modal">
+        <div v-if="dayModalSlots.length" class="grid">
           <button
             v-for="s in dayModalSlots"
             :key="s.id"
@@ -543,11 +543,11 @@ async function deleteSlot() {
             :title="slotTitle(s)"
             @click="canManage ? editFromDay(s) : null"
           >
-            <span class="sch-slot-time">{{ s.time }}</span>
-            <span v-if="repeatOf(s) !== 'weekly'" class="sch-slot-dur muted">{{ repeatLabel(s) }}</span>
-            <span class="sch-slot-dur muted">{{ s.durationMin }} мин</span>
-            <span v-if="s.note" class="sch-slot-note">{{ s.note }}</span>
-            <span v-if="!s.groups.includes(PUBLIC_GROUP)" class="sch-slot-groups muted">
+            <span class="text-xs font-semibold">{{ s.time }}</span>
+            <span v-if="repeatOf(s) !== 'weekly'" class="text-2xs muted">{{ repeatLabel(s) }}</span>
+            <span class="text-2xs muted">{{ s.durationMin }} мин</span>
+            <span v-if="s.note" class="text-muted truncate max-w-full">{{ s.note }}</span>
+            <span v-if="!s.groups.includes(PUBLIC_GROUP)" class="text-2xs muted">
               {{ s.groups.map(groupTitle).join(', ') }}
             </span>
           </button>
@@ -557,189 +557,3 @@ async function deleteSlot() {
     </div>
   </div>
 </template>
-
-<style scoped>
-.sch-toolbar { gap: var(--space-2); flex-wrap: wrap; }
-.sch-view-toggle { display: flex; gap: var(--space-1-5); }
-.sch-view-toggle button {
-  height: 40px;
-  padding: 0 var(--space-4);
-  font-size: var(--text-sm);
-}
-.sch-group-filter {
-  height: 40px;
-  font-size: var(--text-sm);
-  max-width: 200px;
-}
-
-.sch-nav { margin-top: var(--space-3); }
-.sch-period { font-size: var(--text-lg); }
-
-.sch-month-wrap, .sch-week-wrap { overflow-x: auto; margin-top: var(--space-3); }
-
-.sch-month {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(110px, 1fr));
-  min-width: 800px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  overflow: hidden;
-}
-.sch-month-dow {
-  padding: var(--space-2) var(--space-2-5);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--muted);
-  background: var(--bg-soft);
-  border-bottom: 1px solid var(--line);
-}
-.sch-cell {
-  min-height: 96px;
-  padding: var(--space-1-5);
-  border-right: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-.sch-cell.is-out { background: transparent; }
-.sch-cell.is-out .sch-day-num { color: var(--muted); opacity: .5; }
-.sch-cell.is-today { background: color-mix(in srgb, #64748b 12%, var(--card)); }
-.sch-day-num {
-  font-size: var(--text-sm);
-  font-weight: 600;
-  align-self: flex-end;
-  min-width: 1.4em;
-  text-align: center;
-  border-radius: var(--radius-pill);
-  padding: 0 var(--space-1);
-}
-.is-today .sch-day-num {
-  background: var(--accent);
-  color: var(--accent-ink);
-}
-
-.sch-slot {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0;
-  width: 100%;
-  padding: var(--space-1) var(--space-1-5);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
-  background: var(--bg-soft);
-  font-size: var(--text-2xs);
-  line-height: 1.3;
-  text-align: left;
-  cursor: pointer;
-}
-.sch-slot:hover { border-color: var(--accent); }
-.sch-slot.is-group { background: var(--accent-soft); border-color: var(--accent); }
-.sch-slot.c-blue { background: color-mix(in srgb, #2b7aad 14%, var(--card)); border-color: #2b7aad; }
-.sch-slot.c-green { background: color-mix(in srgb, #2e9e5b 14%, var(--card)); border-color: #2e9e5b; }
-.sch-slot.c-amber { background: color-mix(in srgb, #d9a520 18%, var(--card)); border-color: #d9a520; }
-.sch-slot.c-red { background: color-mix(in srgb, #ce3f3f 12%, var(--card)); border-color: #ce3f3f; }
-.sch-slot.c-violet { background: color-mix(in srgb, #7c5cd6 13%, var(--card)); border-color: #7c5cd6; }
-.sch-slot.c-gray { background: var(--bg-soft); border-color: var(--muted); }
-
-/* возраст вхождения: прошлое — в градациях серого, сегодня — густая заливка */
-.sch-slot.is-past { filter: grayscale(.9); opacity: .5; }
-.sch-slot.is-past:hover { opacity: .75; }
-.sch-slot.is-today.c-blue { background: color-mix(in srgb, #2b7aad 32%, var(--card)); }
-.sch-slot.is-today.c-green { background: color-mix(in srgb, #2e9e5b 32%, var(--card)); }
-.sch-slot.is-today.c-amber { background: color-mix(in srgb, #d9a520 34%, var(--card)); }
-.sch-slot.is-today.c-red { background: color-mix(in srgb, #ce3f3f 28%, var(--card)); }
-.sch-slot.is-today.c-violet { background: color-mix(in srgb, #7c5cd6 30%, var(--card)); }
-.sch-slot.is-today.c-gray { background: color-mix(in srgb, var(--muted) 24%, var(--card)); }
-.sch-slot.is-today.c-none { background: var(--accent-soft); border-color: var(--accent); }
-
-.sch-color-dot {
-  width: 26px;
-  height: 26px;
-  padding: 0;
-  border-radius: var(--radius-pill);
-  border: 2px solid var(--line);
-  cursor: pointer;
-}
-.sch-color-dot.is-active { border-color: var(--ink); }
-.sch-color-dot.c-none { background: var(--card); }
-.sch-color-dot.c-blue { background: #2b7aad; }
-.sch-color-dot.c-green { background: #2e9e5b; }
-.sch-color-dot.c-amber { background: #d9a520; }
-.sch-color-dot.c-red { background: #ce3f3f; }
-.sch-color-dot.c-violet { background: #7c5cd6; }
-.sch-color-dot.c-gray { background: var(--muted); }
-.sch-slot-time { font-weight: 600; font-size: var(--text-xs); }
-.sch-slot-note {
-  color: var(--muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  max-width: 100%;
-}
-.sch-slot-dur { font-size: var(--text-2xs); }
-.sch-slot-groups { font-size: var(--text-2xs); }
-.sch-slot-wide { padding: var(--space-1-5); margin-bottom: var(--space-1-5); }
-.sch-more {
-  font-size: var(--text-2xs);
-  padding: var(--space-px) var(--space-1-5);
-  border: 1px solid transparent;
-  border-radius: var(--radius-control);
-  cursor: pointer;
-  text-align: left;
-  align-self: flex-start;
-}
-.sch-more:hover {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--ink);
-}
-.sch-day-modal { display: grid; }
-.sch-slot.is-static { cursor: default; }
-.sch-slot.is-static:hover { border-color: var(--line); }
-.sch-empty-day { padding: var(--space-3) 0; text-align: center; }
-
-.sch-week {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(150px, 1fr));
-  min-width: 1050px;
-  gap: var(--space-2);
-}
-.sch-wday {
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  padding: var(--space-2);
-  min-height: 120px;
-}
-.sch-wday.is-today {
-  background: color-mix(in srgb, #64748b 8%, var(--card));
-  border-color: color-mix(in srgb, #64748b 40%, var(--line));
-}
-.sch-wday-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  padding-bottom: var(--space-1-5);
-  border-bottom: 1px solid var(--line);
-  margin-bottom: var(--space-1-5);
-}
-.sch-wday-name { font-size: var(--text-xs); font-weight: 600; color: var(--muted); }
-.sch-wday-slots { display: flex; flex-direction: column; }
-
-.sch-form { display: grid; gap: var(--space-3); }
-.sch-form label { display: grid; gap: var(--space-1); margin-bottom: 0; }
-.sch-form .row { align-items: stretch; }
-.sch-dur-field { position: relative; display: block; }
-.sch-dur-field input { width: 100%; padding-right: var(--space-7); }
-.sch-dur-suffix {
-  position: absolute;
-  right: var(--space-3);
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: var(--text-sm);
-  color: var(--muted);
-  pointer-events: none;
-}
-.grow { flex: 1; }
-</style>

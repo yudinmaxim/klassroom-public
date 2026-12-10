@@ -220,16 +220,3 @@ async function unpublishAssignment(a: AssignmentRow) {
   </div>
   </div>
 </template>
-
-<style scoped>
-td { position: relative; }
-.unread-dot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  margin-left: var(--space-1-5);
-  border-radius: 50%;
-  background: var(--danger);
-  vertical-align: middle;
-}
-</style>

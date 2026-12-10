@@ -53,63 +53,25 @@ function titleTip(e: MouseEvent, full: string) {
 </script>
 
 <template>
-  <div v-if="links.length" class="ext-links">
+  <div v-if="links.length" class="flex flex-col gap-1-5 mt-4">
     <a
       v-for="l in links"
       :key="l.url"
-      class="ext-link"
+      class="inline-flex items-center gap-2 px-3 py-2 border border-line rounded-control bg-card text-ink no-underline text-md max-w-[480px] hover:border-accent"
       :href="goUrl(l.url)"
       target="_blank"
       rel="noopener noreferrer"
     >
-      <Icon name="lucide:external-link" />
-      <span class="ext-link-title" @mouseenter="titleTip($event, l.title)">{{ l.title }}</span>
-      <span class="ext-link-domain">{{ domain(l.url) }}</span>
+      <Icon name="lucide:external-link" class="w-[15px] h-[15px] flex-none text-accent" />
+      <span class="font-medium truncate min-w-0" @mouseenter="titleTip($event, l.title)">{{ l.title }}</span>
+      <span class="text-muted text-xs flex-none">{{ domain(l.url) }}</span>
       <template v-if="showStats && statOf(l.url)?.users.length">
-        <span class="ext-link-stats">· {{ statOf(l.url)!.users.length }}</span>
+        <span class="text-muted text-xs flex-none">· {{ statOf(l.url)!.users.length }}</span>
         <span class="tip">
-          <span class="ext-link-info">i</span>
-          <span class="tip-body tip-file">{{ statNames(statOf(l.url)) }}</span>
+          <span class="flex-none w-4 h-4 rounded-full border border-line text-muted text-xs inline-grid place-items-center cursor-default">i</span>
+          <span class="tip-body wrap-anywhere">{{ statNames(statOf(l.url)) }}</span>
         </span>
       </template>
     </a>
   </div>
 </template>
-
-<style scoped>
-.ext-links {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1-5);
-  margin-top: var(--space-4);
-}
-.ext-link {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
-  background: var(--card);
-  color: var(--ink);
-  text-decoration: none;
-  font-size: var(--text-md);
-  max-width: 480px;
-}
-.ext-link:hover { border-color: var(--accent); }
-.ext-link svg { width: 15px; height: 15px; flex: none; color: var(--accent); }
-.ext-link-title { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.ext-link-domain { color: var(--muted); font-size: var(--text-xs); flex: none; }
-.ext-link-stats { color: var(--muted); font-size: var(--text-xs); flex: none; }
-.ext-link-info {
-  flex: none;
-  width: 16px; height: 16px;
-  border-radius: 50%;
-  border: 1px solid var(--line);
-  color: var(--muted);
-  font-size: var(--text-xs);
-  display: inline-grid;
-  place-items: center;
-  cursor: default;
-}
-</style>

@@ -199,50 +199,49 @@ const scaleLabel: Record<GradingScale['type'], string> = {
   <div class="course-page">
   <div class="course-content">
     <!-- Просмотр -->
-    <div v-if="!editing" class="course-info">
-      <div class="course-info-body">
-        <div class="course-info-head">
-          <SectionHead>О курсе</SectionHead>
-          <div v-if="canManage" class="page-actions">
-            <span class="tip">
-              <button class="icon-btn" aria-label="Редактировать курс" @click="startEdit">
-                <Icon name="lucide:pencil" />
-              </button>
-              <span class="tip-body">Редактировать</span>
-            </span>
-            <span class="tip">
-              <button
-                class="icon-btn danger"
-                aria-label="Удалить курс"
-                @click="showDelete = true; deleteInput = ''; deleteError = ''"
-              >
-                <Icon name="lucide:trash-2" />
-              </button>
-              <span class="tip-body">Удалить курс</span>
-            </span>
-          </div>
+    <div v-if="!editing" class="min-w-0">
+      <div class="flex items-center justify-between gap-2-5">
+        <SectionHead>О курсе</SectionHead>
+        <div v-if="canManage" class="page-actions inline-flex gap-1-5">
+          <span class="tip">
+            <button class="icon-btn" aria-label="Редактировать курс" @click="startEdit">
+              <Icon name="lucide:pencil" />
+            </button>
+            <span class="tip-body">Редактировать</span>
+          </span>
+          <span class="tip">
+            <button
+              class="icon-btn danger"
+              aria-label="Удалить курс"
+              @click="showDelete = true; deleteInput = ''; deleteError = ''"
+            >
+              <Icon name="lucide:trash-2" />
+            </button>
+            <span class="tip-body">Удалить курс</span>
+          </span>
         </div>
-        <img v-if="coverDisplayUrl" class="course-cover" :src="coverDisplayUrl" alt="Обложка курса">
-        <p v-if="course?.description" class="course-desc">{{ course.description }}</p>
-        <p v-else class="muted">Описание не задано.</p>
-        <p class="muted course-meta">
-          Шкала оценивания: {{ scaleLabel[course?.gradingScale.type ?? 'grade5'] }}
-          · Учеников: {{ course?.students.length ?? 0 }}
-        </p>
       </div>
+      <!-- обложка баннером: те же пропорции, что у превью в форме -->
+      <img v-if="coverDisplayUrl" class="block w-full max-h-[260px] object-cover rounded-card mt-3-5 mb-7" :src="coverDisplayUrl" alt="Обложка курса">
+      <p v-if="course?.description" class="mt-1-5 mb-2-5 whitespace-pre-wrap">{{ course.description }}</p>
+      <p v-else class="muted">Описание не задано.</p>
+      <p class="muted m-0 text-sm">
+        Шкала оценивания: {{ scaleLabel[course?.gradingScale.type ?? 'grade5'] }}
+        · Учеников: {{ course?.students.length ?? 0 }}
+      </p>
     </div>
 
     <!-- Редактирование -->
     <div v-else class="card">
       <SectionHead>Настройки курса</SectionHead>
       <form id="course-settings" class="form" @submit.prevent="saveSettings">
-        <div class="cover-field">
-          <span class="cover-label">Обложка курса</span>
-          <div v-if="coverDisplayUrl" class="cover-preview">
-            <img :src="coverDisplayUrl" alt="Обложка курса">
+        <div class="grid gap-2 mb-3-5">
+          <span class="text-sm font-semibold">Обложка курса</span>
+          <div v-if="coverDisplayUrl">
+            <img class="block w-full max-h-[260px] object-cover border border-line rounded-card" :src="coverDisplayUrl" alt="Обложка курса">
           </div>
-          <div class="cover-actions">
-            <label class="cover-upload">
+          <div class="flex items-center gap-2-5">
+            <label>
               <input
                 type="file"
                 accept="image/png,image/jpeg,image/gif,image/webp,image/avif,image/bmp"
@@ -250,13 +249,13 @@ const scaleLabel: Record<GradingScale['type'], string> = {
                 :disabled="coverBusy"
                 @change="uploadCover"
               >
-              <span class="cover-upload-btn">{{ coverUrl ? 'Заменить' : 'Выбрать файл' }}</span>
+              <span class="inline-block px-3-5 py-2 border border-line rounded-control bg-bg-soft text-sm cursor-pointer hover:border-accent hover:text-accent">{{ coverUrl ? 'Заменить' : 'Выбрать файл' }}</span>
             </label>
             <button v-if="coverUrl" type="button" :disabled="coverBusy" @click="removeCover">
               Удалить обложку
             </button>
           </div>
-          <p class="muted cover-hint">png, jpg, gif, webp, avif, bmp — до 5 МБ.</p>
+          <p class="muted m-0 text-xs">png, jpg, gif, webp, avif, bmp — до 5 МБ.</p>
           <p v-if="coverError" class="error">{{ coverError }}</p>
         </div>
         <label>
@@ -293,7 +292,7 @@ const scaleLabel: Record<GradingScale['type'], string> = {
       Курс <strong>«{{ course?.title }}»</strong> и все его материалы,
       задания и сдачи будут удалены безвозвратно.
     </p>
-    <label>
+    <label class="mt-2-5">
       Для подтверждения введите название курса
       <input v-model="deleteInput" :placeholder="course?.title" autocomplete="off">
     </label>
@@ -326,51 +325,3 @@ const scaleLabel: Record<GradingScale['type'], string> = {
   />
   </div>
 </template>
-
-<style scoped>
-/* просмотр без карточки — как страница темы: обложка баннером, текст на фоне страницы */
-.course-cover {
-  display: block;
-  width: 100%;
-  max-height: 260px;
-  object-fit: cover;
-  border-radius: var(--radius-card);
-  margin: var(--space-3-5) 0 var(--space-7);
-}
-.course-info-body { min-width: 0; }
-.course-info-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2-5);
-}
-.course-info-head .page-actions { display: inline-flex; gap: var(--space-1-5); }
-.course-desc { margin: var(--space-1-5) 0 var(--space-2-5); white-space: pre-wrap; }
-.course-meta { margin: 0; font-size: var(--text-sm); }
-
-.cover-field { display: grid; gap: var(--space-2); margin-bottom: var(--space-3-5); }
-.cover-label { font-size: var(--text-sm); font-weight: 600; }
-/* превью обложки — те же пропорции, что у баннера на просмотре */
-.cover-preview img {
-  display: block;
-  width: 100%;
-  max-height: 260px;
-  object-fit: cover;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-}
-.cover-actions { display: flex; align-items: center; gap: var(--space-2-5); }
-.cover-upload-btn {
-  display: inline-block;
-  padding: var(--space-2) var(--space-3-5);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
-  background: var(--bg-soft);
-  font-size: var(--text-sm);
-  cursor: pointer;
-}
-.cover-upload-btn:hover { border-color: var(--accent); color: var(--accent); }
-.cover-hint { margin: 0; font-size: var(--text-xs); }
-
-.modal label { display: grid; gap: var(--space-1); font-size: var(--text-sm); color: var(--muted); margin-top: var(--space-2-5); }
-</style>

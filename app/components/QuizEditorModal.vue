@@ -97,12 +97,12 @@ function isCorrect(qu: QuizQuestion, optId: string): boolean {
 
 // Навигация по полям ответов: Tab/Shift+Tab и стрелки вверх/вниз
 function focusSiblingOption(el: HTMLElement, dir: -1 | 1): boolean {
-  const row = el.closest('.qb-option')
+  const row = el.closest('[data-option-row]')
   const rows = row?.parentElement
-    ? [...row.parentElement.querySelectorAll<HTMLElement>(':scope > .qb-option')]
+    ? [...row.parentElement.querySelectorAll<HTMLElement>(':scope > [data-option-row]')]
     : []
   const target = rows[rows.indexOf(row!) + dir]
-    ?.querySelector<HTMLInputElement>('.qb-option-text')
+    ?.querySelector<HTMLInputElement>('[data-option-text]')
   if (!target) return false
   target.focus()
   target.select()
@@ -217,27 +217,28 @@ onMounted(async () => {
   >
     <div v-if="loading" class="muted p-5">Загрузка…</div>
     <div v-else-if="loadError" class="error p-5">{{ loadError }}</div>
-    <div v-else class="quiz-builder">
-      <div class="qb-meta">
-        <label class="qb-title-field">
+    <div v-else class="flex flex-col h-full min-h-0">
+      <div class="flex items-center gap-6 px-1 py-3 border-b border-b-line">
+        <label class="flex-[0_1_480px] flex flex-col gap-1 text-sm">
           Название проверки
           <input v-model="title" maxlength="120" placeholder="Например: Проверка по теме">
         </label>
-        <label class="check qb-show">
+        <!-- чекбокс центрируем по полю ввода (40px), а не по всему label+input блоку -->
+        <label class="check flex items-center gap-1-5 text-sm whitespace-nowrap shrink-0 self-end pb-2-5">
           <input v-model="showAnswers" type="checkbox">
           Показывать правильные ответы после проверки
         </label>
       </div>
 
-      <div class="qb-questions">
-        <div v-for="(qu, qi) in questions" :key="qu.id" class="qb-question">
-          <div class="qb-q-head">
-            <span class="qb-q-num">Вопрос {{ qi + 1 }}</span>
-            <select v-model="qu.type" class="qb-type" @change="resetForType(qu)">
+      <div class="flex-1 overflow-y-auto px-0-5 py-2-5 flex flex-col gap-3">
+        <div v-for="(qu, qi) in questions" :key="qu.id" class="border border-line rounded-field px-3 py-2-5">
+          <div class="flex items-center gap-2-5 mb-2">
+            <span class="font-semibold text-sm">Вопрос {{ qi + 1 }}</span>
+            <select v-model="qu.type" class="text-sm" @change="resetForType(qu)">
               <option v-for="(label, t) in TYPE_LABELS" :key="t" :value="t">{{ label }}</option>
             </select>
-            <label class="qb-points">Баллы <input v-model.number="qu.points" type="number" min="0.5" step="0.5" class="w-[64px]"></label>
-            <span class="qb-q-tools">
+            <label class="text-sm flex items-center gap-1">Баллы <input v-model.number="qu.points" type="number" min="0.5" step="0.5" class="w-[64px]"></label>
+            <span class="ml-auto flex gap-0-5">
               <IconBtn icon="lucide:arrow-up" label="Выше" :disabled="qi === 0" @click="moveQuestion(qi, -1)" />
               <IconBtn icon="lucide:arrow-down" label="Ниже" :disabled="qi === questions.length - 1" @click="moveQuestion(qi, 1)" />
               <IconBtn icon="lucide:trash-2" label="Удалить вопрос" danger @click="removeQuestion(qi)" />
@@ -246,60 +247,60 @@ onMounted(async () => {
 
           <textarea
             v-model="qu.prompt"
-            class="qb-prompt"
+            class="w-full resize-y [font:inherit] p-2 border border-line rounded-control bg-transparent text-inherit"
             rows="2"
             :placeholder="qu.type === 'fill' ? 'Текст вопроса. Пропуски — {{1}}, {{2}}…' : 'Текст вопроса (markdown)'"
             @input="qu.type === 'fill' && syncBlanks(qu)"
           />
-          <p v-if="['single', 'multi', 'truefalse'].includes(qu.type)" class="qb-hint muted">
+          <p v-if="['single', 'multi', 'truefalse'].includes(qu.type)" class="muted mt-1-5 mb-0 text-xs">
             Укажите правильные ответы, используя контроллы слева от вариантов.
             Tab или стрелки ↑↓ — переход между полями ответов.
           </p>
 
           <!-- single / multi / truefalse -->
-          <div v-if="['single', 'multi', 'truefalse'].includes(qu.type)" class="qb-options">
-            <div v-for="(opt, oi) in qu.options" :key="opt.id" class="qb-option">
+          <div v-if="['single', 'multi', 'truefalse'].includes(qu.type)" class="mt-2-5 flex flex-col gap-1-5">
+            <div v-for="(opt, oi) in qu.options" :key="opt.id" class="flex items-center gap-2" data-option-row>
               <input
                 :type="qu.type === 'multi' ? 'checkbox' : 'radio'"
                 :name="`q-${qu.id}`"
                 :checked="isCorrect(qu, opt.id)"
                 @change="toggleCorrect(qu, opt.id, ($event.target as HTMLInputElement).checked)"
               >
-              <input v-model="opt.text" class="qb-option-text" placeholder="Вариант ответа" @keydown="onOptionKeydown">
+              <input v-model="opt.text" class="flex-1" placeholder="Вариант ответа" data-option-text @keydown="onOptionKeydown">
               <IconBtn icon="lucide:x" label="Убрать вариант" @click="removeOption(qu, oi)" />
             </div>
-            <button v-if="qu.type !== 'truefalse'" class="qb-add" @click="addOption(qu)">+ вариант</button>
+            <button v-if="qu.type !== 'truefalse'" class="text-xs px-2-5 py-1-5 border border-dashed border-line rounded-control bg-transparent text-inherit cursor-pointer hover:border-accent" @click="addOption(qu)">+ вариант</button>
           </div>
 
           <!-- fill -->
-          <div v-else-if="qu.type === 'fill'" class="qb-blanks">
+          <div v-else-if="qu.type === 'fill'" class="mt-2-5 flex flex-col gap-1-5">
             <p v-if="!blankCount(qu.prompt)" class="muted my-1">
               Добавьте в текст пропуски вида {{ '{' }}{{ '{' }}1{{ '}' }}{{ '}' }}, {{ '{' }}{{ '{' }}2{{ '}' }}{{ '}' }}…
             </p>
-            <label v-for="(b, bi) in qu.blanks ?? []" :key="bi" class="qb-blank">
+            <label v-for="(b, bi) in qu.blanks ?? []" :key="bi" class="flex flex-col gap-1 text-sm">
               Пропуск {{ bi + 1 }} — принимаемые ответы (через запятую)
               <input :value="blankAnswers(qu, bi)" placeholder="ответ, ещё ответ" @input="setBlankAnswers(qu, bi, ($event.target as HTMLInputElement).value)">
             </label>
           </div>
 
           <!-- order -->
-          <div v-else class="qb-order">
+          <div v-else class="mt-2-5 flex flex-col gap-1-5">
             <p class="muted my-1">Перечислите элементы в правильном порядке — ученик увидит их перемешанными.</p>
-            <div v-for="(it, ii) in qu.items" :key="it.id" class="qb-option">
-              <span class="qb-order-num">{{ ii + 1 }}</span>
-              <input v-model="it.text" class="qb-option-text" placeholder="Элемент" @keydown="onOptionKeydown">
+            <div v-for="(it, ii) in qu.items" :key="it.id" class="flex items-center gap-2" data-option-row>
+              <span class="w-[22px] h-[22px] rounded-full bg-line inline-flex items-center justify-center text-xs shrink-0">{{ ii + 1 }}</span>
+              <input v-model="it.text" class="flex-1" placeholder="Элемент" data-option-text @keydown="onOptionKeydown">
               <IconBtn icon="lucide:x" label="Убрать элемент" @click="qu.items?.splice(ii, 1); syncOrder(qu)" />
             </div>
-            <div class="qb-order-tools">
-              <button class="qb-add" @click="qu.items?.push({ id: newOptionId(), text: '' }); syncOrder(qu)">+ элемент</button>
+            <div>
+              <button class="text-xs px-2-5 py-1-5 border border-dashed border-line rounded-control bg-transparent text-inherit cursor-pointer hover:border-accent" @click="qu.items?.push({ id: newOptionId(), text: '' }); syncOrder(qu)">+ элемент</button>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="qb-addbar">
+      <div class="flex items-center flex-wrap gap-1-5 px-0-5 py-2-5 border-t border-t-line">
         <span class="muted mr-2">Добавить вопрос:</span>
-        <button v-for="(label, t) in TYPE_LABELS" :key="t" class="qb-add" @click="addQuestion(t)">{{ label }}</button>
+        <button v-for="(label, t) in TYPE_LABELS" :key="t" class="text-xs px-2-5 py-1-5 border border-dashed border-line rounded-control bg-transparent text-inherit cursor-pointer hover:border-accent" @click="addQuestion(t)">{{ label }}</button>
       </div>
 
       <p v-if="saveError" class="error">{{ saveError }}</p>
@@ -313,89 +314,3 @@ onMounted(async () => {
     </template>
   </BaseModal>
 </template>
-
-<style scoped>
-.quiz-builder {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-height: 0;
-}
-.qb-meta {
-  display: flex;
-  align-items: center;
-  gap: var(--space-6);
-  padding: var(--space-3) var(--space-1);
-  border-bottom: 1px solid var(--line);
-}
-.qb-title-field { flex: 0 1 480px; display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--text-sm); }
-/* чекбокс центрируем по полю ввода (40px), а не по всему label+input блоку */
-.qb-show { display: flex; align-items: center; gap: var(--space-1-5); font-size: var(--text-sm); white-space: nowrap; flex: none; align-self: flex-end; padding-bottom: var(--space-2-5); }
-.qb-questions {
-  flex: 1;
-  overflow-y: auto;
-  padding: var(--space-2-5) var(--space-0-5);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-.qb-question {
-  border: 1px solid var(--line);
-  border-radius: var(--radius-field);
-  padding: var(--space-2-5) var(--space-3);
-}
-.qb-q-head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2-5);
-  margin-bottom: var(--space-2);
-}
-.qb-q-num { font-weight: 600; font-size: var(--text-sm); }
-.qb-type { font-size: var(--text-sm); }
-.qb-points { font-size: var(--text-sm); display: flex; align-items: center; gap: var(--space-1); }
-.qb-q-tools { margin-left: auto; display: flex; gap: var(--space-0-5); }
-.qb-prompt {
-  width: 100%;
-  resize: vertical;
-  font: inherit;
-  padding: var(--space-2);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
-  background: transparent;
-  color: inherit;
-}
-.qb-hint { margin: var(--space-1-5) 0 0; font-size: var(--text-xs); }
-.qb-options, .qb-blanks, .qb-order { margin-top: var(--space-2-5); display: flex; flex-direction: column; gap: var(--space-1-5); }
-.qb-option { display: flex; align-items: center; gap: var(--space-2); }
-.qb-option-text { flex: 1; }
-.qb-blank { display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--text-sm); }
-.qb-order-num {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--line);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: var(--text-xs);
-  flex-shrink: 0;
-}
-.qb-addbar {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-1-5);
-  padding: var(--space-2-5) var(--space-0-5);
-  border-top: 1px solid var(--line);
-}
-.qb-add {
-  font-size: var(--text-xs);
-  padding: var(--space-1-5) var(--space-2-5);
-  border: 1px dashed var(--line);
-  border-radius: var(--radius-control);
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-}
-.qb-add:hover { border-color: var(--accent); }
-</style>

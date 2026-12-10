@@ -26,27 +26,10 @@ const groupless = computed(() => {
 </script>
 
 <template>
-  <span v-if="groupless" class="group-chip groupless">Без группы</span>
+  <span v-if="groupless" class="chip chip-muted mr-1">Без группы</span>
   <span
     v-for="id in realChips"
     :key="id"
-    class="group-chip"
+    class="chip chip-accent mr-1"
   >{{ groupTitle(id) }}</span>
 </template>
-
-<style scoped>
-.group-chip {
-  display: inline-block;
-  padding: var(--space-px) var(--space-2);
-  border-radius: var(--radius-pill);
-  font-size: var(--text-xs);
-  background: var(--accent-soft);
-  color: var(--accent);
-  margin-right: var(--space-1);
-  white-space: nowrap;
-}
-.group-chip.groupless {
-  background: var(--line);
-  color: var(--muted);
-}
-</style>
