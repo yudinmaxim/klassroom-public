@@ -528,9 +528,14 @@ body.modal-open { overflow: hidden; }
    стоять ПОСЛЕ базовых .side-panel/.chat-panel — при равной
    специфичности побеждает более позднее правило. */
 @media (max-width: 640px) {
+  .side-panel {
+    padding: var(--space-4);
+    padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+  }
   /* Чат-обсуждение на телефоне — иммерсивная панель на весь экран
-     (поверх топбара, под модалками z60) */
-  .chat-panel {
+     (поверх топбара, под модалками z60). Селектор .side-panel.chat-panel
+     сильнее .side-panel — иначе его padding-bottom перебьёт наш */
+  .side-panel.chat-panel {
     top: 0;
     left: 0;
     right: 0;
@@ -540,10 +545,6 @@ body.modal-open { overflow: hidden; }
     /* fullscreen-чат: убираем лишний нижний отступ .side-panel,
        оставляем только safe-area под жестовую навигацию */
     padding-bottom: calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
-  }
-  .side-panel {
-    padding: var(--space-4);
-    padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
   }
 }
 
