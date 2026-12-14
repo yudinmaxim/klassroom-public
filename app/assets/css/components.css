@@ -1402,6 +1402,29 @@ body.modal-open { overflow: hidden; }
     animation: sheet-up .2s ease-out;
   }
   .toc-panel.open { display: flex; }
+  /* Кнопка оглавления — круглая FAB справа внизу; текст и шеврон
+     прячем (остаётся иконка-список), шторка открывается как раньше */
+  .toc-toggle {
+    position: fixed;
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    z-index: 40;
+    width: 52px;
+    height: 52px;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+  }
+  .toc-toggle svg { width: 22px; height: 22px; color: #fff; }
+  .toc-toggle > :last-child { display: none; }
+  .toc-toggle:hover { filter: brightness(1.08); }
 }
 @keyframes sheet-up {
   from { transform: translateY(24px); opacity: 0.6; }
@@ -1443,3 +1466,9 @@ body.modal-open { overflow: hidden; }
   padding: 0 var(--space-0-5);
 }
 .toast-close:hover { color: var(--ink); }
+
+/* На телефоне тосты не должны перекрывать FAB оглавления
+   (52px кнопка + 16px отступ + 8px зазор) */
+@media (max-width: 640px) {
+  .toasts { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+}
