@@ -136,8 +136,12 @@ async function audit(page: import('playwright/test').Page, def: PageDef, width: 
       const mOverflow = modal.scrollWidth - modal.clientWidth
       if (mOverflow > 2) modalIssue = `modal-h-overflow +${mOverflow}px`
       else if (mr.left < -2 || mr.right > vw + 2) modalIssue = 'modal-offscreen'
-      else if (vw <= 640 && (mr.height < vh - 4 || mr.top > 2)) {
-        modalIssue = `modal-not-fullscreen ${Math.round(mr.width)}x${Math.round(mr.height)}`
+      // ≤640px — любая модалка fullscreen; 641–800px — только иммерсивные (.modal-fs)
+      else {
+        const expectFs = vw <= 640 || (vw <= 800 && modal.classList.contains('modal-fs'))
+        if (expectFs && (mr.height < vh - 4 || mr.top > 2)) {
+          modalIssue = `modal-not-fullscreen ${Math.round(mr.width)}x${Math.round(mr.height)}`
+        }
       }
     }
     return { hOverflow, tocHit, widest: widest.slice(0, 120), modalIssue }
