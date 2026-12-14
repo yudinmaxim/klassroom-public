@@ -346,12 +346,20 @@ tbody tr:hover td { background: var(--bg-soft); }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  /* на узком экране кнопки шапки переносятся, а не растягивают модалку */
-  flex-wrap: wrap;
   gap: var(--space-2);
   margin-bottom: var(--space-3);
 }
-.modal-head h2 { margin: 0; font-size: var(--text-2xl); }
+/* заголовок сжимается и обрезается ellipsis'ом — кнопки шапки
+   (в т.ч. закрытие справа вверху) не переносятся на вторую строку */
+.modal-head h2 {
+  margin: 0;
+  font-size: var(--text-2xl);
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .modal-body {
   flex: 1 1 auto;
   min-height: 0;
@@ -529,6 +537,9 @@ body.modal-open { overflow: hidden; }
     width: 100%;
     max-width: none;
     z-index: 45;
+    /* fullscreen-чат: убираем лишний нижний отступ .side-panel,
+       оставляем только safe-area под жестовую навигацию */
+    padding-bottom: calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
   }
   .side-panel {
     padding: var(--space-4);
