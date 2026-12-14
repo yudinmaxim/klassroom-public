@@ -495,26 +495,9 @@ body.modal-open { overflow: hidden; }
 .side-panel .form { margin-top: var(--space-3-5); }
 .side-panel .form button { margin-top: var(--space-2-5); }
 
-/* Боковая панель чата (StreamPostChatDrawer / SubmissionChatDrawer).
-   Модальная панель без бэкдропа: страница остаётся интерактивной.
-   top = высота топбара (10+32+10+border ≈ 53px), чтобы не перекрываться. */
-.chat-panel {
-  position: fixed;
-  top: 54px;
-  right: 0;
-  bottom: 0;
-  left: auto;
-  z-index: 9;
-  margin-left: 0;
-  width: min(max(20vw, 380px), calc(100vw - 16px));
-  /* .side-panel задаёт height: 100% — с top:54px это вылезало за низ окна */
-  height: auto;
-  max-width: 100vw;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
+/* Список сообщений чат-модалки (StreamPostChatDrawer / SubmissionChatDrawer).
+   Родитель — flex-колонка h-full внутри .modal-body: список скроллится
+   сам, поле ввода прижато к низу. */
 .chat-list {
   flex: 1;
   overflow-y: auto;
@@ -524,27 +507,14 @@ body.modal-open { overflow: hidden; }
 .chat-list .md-body { overflow-wrap: anywhere; }
 .chat-list .md-body pre { overflow-x: auto; }
 
-/* Мобильный вид чат-панели и боковых панелей. ВАЖНО: этот блок должен
-   стоять ПОСЛЕ базовых .side-panel/.chat-panel — при равной
-   специфичности побеждает более позднее правило. */
+/* Мобильный вид боковых панелей (SidePanel). ВАЖНО: этот блок должен
+   стоять ПОСЛЕ базовых правил — при равной специфичности побеждает
+   более позднее правило. Чат-дроверы — обычные .modal, им эти
+   переопределения не нужны. */
 @media (max-width: 640px) {
   .side-panel {
     padding: var(--space-4);
     padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
-  }
-  /* Чат-обсуждение на телефоне — иммерсивная панель на весь экран
-     (поверх топбара, под модалками z60). Селектор .side-panel.chat-panel
-     сильнее .side-panel — иначе его padding-bottom перебьёт наш */
-  .side-panel.chat-panel {
-    top: 0;
-    left: 0;
-    right: 0;
-    width: 100%;
-    max-width: none;
-    z-index: 45;
-    /* fullscreen-чат: без нижнего отступа, только safe-area под
-       жестовую навигацию — поле ввода прижато к низу экрана */
-    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 }
 

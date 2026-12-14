@@ -10,16 +10,16 @@ import { useSubmissionChat } from '~/composables/useSubmissionChat'
  */
 const { open, ctx, closeThread } = useSubmissionChat()
 
-const panelEl = ref<HTMLElement | null>(null)
+const title = computed(() =>
+  `Обсуждение${ctx.value?.label ? ` — ${ctx.value.label}` : ''}`,
+)
 
-// клик вне панели закрывает её; capture-фаза — чтобы клик, открывший
-// панель, не успел её же закрыть (open ещё false на момент capture)
-function onDocClick(e: MouseEvent) {
-  if (!open.value || !panelEl.value) return
-  if (!panelEl.value.contains(e.target as Node)) closeThread()
+// Esc закрывает модалку
+function onKeydown(e: KeyboardEvent) {
+  if (e.key === 'Escape' && open.value) closeThread()
 }
-onMounted(() => document.addEventListener('click', onDocClick, true))
-onBeforeUnmount(() => document.removeEventListener('click', onDocClick, true))
+onMounted(() => document.addEventListener('keydown', onKeydown))
+onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
 
 const comments = ref<SubmissionComment[]>([])
 const text = ref('')
@@ -71,12 +71,14 @@ async function send() {
 </script>
 
 <template>
-  <aside v-if="open" ref="panelEl" class="side-panel chat-panel">
-      <div class="modal-head">
-        <h2>Обсуждение<template v-if="ctx?.label"> — {{ ctx.label }}</template></h2>
-        <button class="small" aria-label="Закрыть" @click="closeThread">×</button>
-      </div>
-
+  <BaseModal
+    v-if="open"
+    :title="title"
+    size="xl"
+    fullscreen
+    @close="closeThread"
+  >
+    <div class="flex h-full min-h-0 flex-col">
       <div ref="listEl" class="chat-list">
         <p v-if="!comments.length" class="muted">Комментариев пока нет — начните обсуждение.</p>
         <div
@@ -103,5 +105,6 @@ async function send() {
         </button>
       </div>
       <p v-if="error" class="error">{{ error }}</p>
-  </aside>
+    </div>
+  </BaseModal>
 </template>
