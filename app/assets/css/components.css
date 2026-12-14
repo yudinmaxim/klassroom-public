@@ -542,9 +542,9 @@ body.modal-open { overflow: hidden; }
     width: 100%;
     max-width: none;
     z-index: 45;
-    /* fullscreen-чат: убираем лишний нижний отступ .side-panel,
-       оставляем только safe-area под жестовую навигацию */
-    padding-bottom: calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
+    /* fullscreen-чат: без нижнего отступа, только safe-area под
+       жестовую навигацию — поле ввода прижато к низу экрана */
+    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 }
 
