@@ -1425,6 +1425,14 @@ body.modal-open { overflow: hidden; }
   .toc-toggle svg { width: 22px; height: 22px; color: #fff; }
   .toc-toggle > :last-child { display: none; }
   .toc-toggle:hover { filter: brightness(1.08); }
+  /* докрутка: последний контент не должен оставаться под FAB
+     (52px кнопка + 16px отступ + safe-area + зазор).
+     Паддинг — на .course-page: её flex-дети (course-content с
+     flex-shrink:0 и page-foot) не сжимаются, поэтому отступ
+     превращается в реальный запас скролла, а не съедает контент */
+  .page:has(.toc-toggle) .course-page {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  }
 }
 @keyframes sheet-up {
   from { transform: translateY(24px); opacity: 0.6; }
