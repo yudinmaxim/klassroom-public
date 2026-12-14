@@ -36,6 +36,7 @@ function onItemHover(e: MouseEvent) {
     Задания
     <Icon :name="tocOpen ? 'lucide:chevron-up' : 'lucide:chevron-down'" />
   </button>
+  <div v-if="tocOpen" class="toc-backdrop" @click="tocOpen = false" />
   <aside class="toc-panel" :class="{ open: tocOpen }" aria-label="Задания курса">
     <div class="toc-head">Задания</div>
     <nav class="toc-list">

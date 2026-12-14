@@ -44,6 +44,15 @@ const navItems = computed(() => {
   }
   return items
 })
+
+// мобильная «Назад»: цель — ближайшая крошка-предок (последняя с to)
+const backTo = computed(() => {
+  for (let i = crumbs.value.length - 1; i >= 0; i--) {
+    const c = crumbs.value[i]
+    if (c?.to) return c.to
+  }
+  return undefined
+})
 </script>
 
 <template>
@@ -84,10 +93,7 @@ const navItems = computed(() => {
 
     <div class="main-col">
       <header class="topbar">
-        <!-- Мобильный хедер: логотип + меню в дропдауне (сайдбар скрыт) -->
-        <NuxtLink to="/" class="topbar-brand">
-          <img src="/logo.png" alt="Классная комната" class="brand-img">
-        </NuxtLink>
+        <!-- Мобильный хедер: меню + лого + «Назад» (крошки скрыты) -->
         <div v-if="user" class="topbar-menu">
           <AppDropdown>
             <template #trigger="{ open }">
@@ -113,6 +119,13 @@ const navItems = computed(() => {
             </template>
           </AppDropdown>
         </div>
+        <NuxtLink to="/" class="topbar-brand">
+          <img src="/logo.png" alt="Классная комната" class="brand-img">
+        </NuxtLink>
+        <NuxtLink v-if="backTo" :to="backTo" class="topbar-back">
+          <Icon name="lucide:arrow-left" />
+          Назад
+        </NuxtLink>
         <nav v-if="crumbs.length" class="crumbs" aria-label="Хлебные крошки">
           <template v-for="(c, i) in crumbs" :key="i">
             <NuxtLink v-if="c.to" :to="c.to" class="crumb">{{ c.label }}</NuxtLink>

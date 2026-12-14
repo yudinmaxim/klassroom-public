@@ -39,6 +39,7 @@ function onItemHover(e: MouseEvent) {
     Оглавление
     <Icon :name="tocOpen ? 'lucide:chevron-up' : 'lucide:chevron-down'" />
   </button>
+  <div v-if="tocOpen" class="toc-backdrop" @click="tocOpen = false" />
   <aside class="toc-panel" :class="{ open: tocOpen }" aria-label="Оглавление тем">
     <div class="toc-head">Оглавление</div>
     <nav v-if="materials.length" class="toc-list">

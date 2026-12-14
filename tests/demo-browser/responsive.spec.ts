@@ -161,6 +161,8 @@ async function audit(page: import('playwright/test').Page, def: PageDef, width: 
     if (w <= 800) {
       if (visible(sidebar)) return 'sidebar-visible-on-mobile'
       if (!visible(menuBtn)) return 'mobile-menu-missing'
+      const crumbs = document.querySelector<HTMLElement>('.crumbs')
+      if (visible(crumbs)) return 'crumbs-visible-on-mobile'
     } else if (!visible(sidebar)) {
       return 'sidebar-hidden-on-desktop'
     }

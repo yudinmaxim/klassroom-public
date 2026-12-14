@@ -35,6 +35,7 @@ function onItemHover(e: MouseEvent) {
     Группы
     <Icon :name="tocOpen ? 'lucide:chevron-up' : 'lucide:chevron-down'" />
   </button>
+  <div v-if="tocOpen" class="toc-backdrop" @click="tocOpen = false" />
   <aside class="toc-panel" :class="{ open: tocOpen }" aria-label="Группы курса">
     <div class="toc-head">Группы</div>
     <nav class="toc-list">
