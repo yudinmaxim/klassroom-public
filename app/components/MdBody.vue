@@ -15,6 +15,12 @@ const props = withDefaults(defineProps<{
 const previewFiles = computed(() => props.files ?? [])
 const { sel, open, nav, close } = useFilePreview(() => previewFiles.value)
 
+// Широкая markdown-таблица не должна растягивать страницу:
+// оборачиваем <table> в скролл-контейнер (класс .table-scroll из components.css)
+const wrappedHtml = computed(() =>
+  props.html.replace(/<table(\s|>)/g, '<div class="table-scroll"><table$1').replace(/<\/table>/g, '</table></div>'),
+)
+
 function fileFromUrl(raw: string | null): PreviewFile | null {
   if (!raw) return null
   let url: URL
@@ -48,7 +54,7 @@ function onClick(e: MouseEvent) {
 <template>
   <div class="md-body" @click="onClick">
     <!-- eslint-disable-next-line vue/no-v-html -- html санитизирован на сервере -->
-    <div v-html="html" />
+    <div v-html="wrappedHtml" />
     <FilePreviewModal
       :file="sel"
       :files="previewFiles"

@@ -17,6 +17,9 @@ body {
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   font-size: var(--text-lg);
   line-height: 1.5;
+  /* длинные неразрывные строки (URL, хэши, имена файлов) переносятся,
+     а не растягивают страницу за viewport */
+  overflow-wrap: break-word;
 }
 
 /* .app-main — рабочая область справа от сайдбара.
@@ -942,16 +945,27 @@ body.modal-open { overflow: hidden; }
   left: auto;
   right: 0;
 }
+/* Шапка модалки: кнопки прижаты к правому краю — тултип открываем влево,
+   иначе max-content-подсказка вылезает за viewport (полноэкранная
+   модалка на телефоне упирается в край экрана) */
+.modal-head .tip-body { left: auto; right: 0; }
 
 .tip:hover .tip-body,
 .tip:focus-within .tip-body {
   opacity: 1;
   visibility: visible;
 }
+/* На тач-устройствах hover-тултипы не работают, но их absolute-блоки
+   (max-content до 320px) всё равно занимают место в раскладке и могут
+   вылезать за viewport — прячем их совсем (у кнопок есть aria-label) */
+@media (hover: none), (pointer: coarse) {
+  .tip-body { display: none; }
+}
 
 /* --- Материалы: отрендеренный markdown --- */
 
-.md-body { line-height: 1.65; }
+.md-body { line-height: 1.65; overflow-wrap: break-word; }
+.md-body :where(iframe, video, audio) { max-width: 100%; }
 .md-body h2 { margin-top: var(--space-7); }
 .md-body h3 { margin-top: var(--space-6); }
 .md-body img { max-width: 100%; border-radius: var(--radius-control); }
@@ -972,6 +986,8 @@ body.modal-open { overflow: hidden; }
   color: var(--muted);
 }
 .md-body table { border-collapse: collapse; margin: var(--space-3-5) 0; }
+.md-body .table-scroll { margin: var(--space-3-5) 0; }
+.md-body .table-scroll > table { margin: 0; }
 .md-body th, .md-body td { border: 1px solid var(--line); padding: var(--space-1-5) var(--space-2-5); }
 .md-body a { color: var(--accent); text-decoration: underline; }
 
@@ -1366,7 +1382,7 @@ body.modal-open { overflow: hidden; }
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  max-width: 360px;
+  max-width: min(360px, calc(100vw - 32px));
 }
 .toast {
   display: flex;
