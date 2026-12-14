@@ -423,20 +423,6 @@ body.modal-open { overflow: hidden; }
     padding: var(--space-4) var(--space-5);
     animation: modal-pop .18s ease-out;
   }
-  /* Чат-обсуждение на телефоне — иммерсивная панель на весь экран
-     (поверх топбара, под модалками z60) */
-  .chat-panel {
-    top: 0;
-    left: 0;
-    right: 0;
-    width: 100%;
-    max-width: none;
-    z-index: 45;
-  }
-  .side-panel {
-    padding: var(--space-4);
-    padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
-  }
 }
 /* Иммерсивные модалки (просмотр файла, квиз) — полный экран и на
    промежуточных ширинах 641–800px: там окно 960px уже не «модалка»,
@@ -529,6 +515,26 @@ body.modal-open { overflow: hidden; }
 }
 .chat-list .md-body { overflow-wrap: anywhere; }
 .chat-list .md-body pre { overflow-x: auto; }
+
+/* Мобильный вид чат-панели и боковых панелей. ВАЖНО: этот блок должен
+   стоять ПОСЛЕ базовых .side-panel/.chat-panel — при равной
+   специфичности побеждает более позднее правило. */
+@media (max-width: 640px) {
+  /* Чат-обсуждение на телефоне — иммерсивная панель на весь экран
+     (поверх топбара, под модалками z60) */
+  .chat-panel {
+    top: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-width: none;
+    z-index: 45;
+  }
+  .side-panel {
+    padding: var(--space-4);
+    padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .modal-backdrop, .side-backdrop, .modal, .side-panel { animation: none; }
