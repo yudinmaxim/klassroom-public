@@ -9,6 +9,8 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  # для очистки протухших pages-артефактов перед upload (см. шаг ниже)
+  actions: write
 
 # Статическая демка (SPA + клиентский mock-API) → GitHub Pages.
 # Собирается только в публичном репозитории klassroom-public.
@@ -37,6 +39,20 @@ jobs:
           DEMO_BASE_URL: /${{ github.event.repository.name }}/
 
       - uses: actions/configure-pages@v5
+
+      # upload-pages-artifact создаёт артефакт с фиксированным именем
+      # "github-pages" и НЕ перезаписывает старый: при re-run/run-attempt
+      # артефакты копятся, а deploy-pages падает на "Multiple artifacts".
+      # Чистим артефакты этого рана перед загрузкой нового.
+      - name: Clean stale pages artifacts
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts" \
+            --paginate --jq '.artifacts[] | select(.name == "github-pages") | .id' \
+          | while read -r id; do
+              gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/$id"
+            done
 
       - uses: actions/upload-pages-artifact@v3
         with:
