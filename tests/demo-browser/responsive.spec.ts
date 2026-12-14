@@ -79,12 +79,12 @@ async function audit(page: import('playwright/test').Page, def: PageDef, width: 
     const de = document.scrollingElement ?? document.documentElement
     const hOverflow = de.scrollWidth - de.clientWidth
 
-    // TOC-панель в fixed-режиме (>1100px): её правый край не должен
+    // TOC-панель в десктопном режиме (>1100px): её правый край не должен
     // заходить на контентную колонку (.course-content)
     const panel = [...document.querySelectorAll<HTMLElement>('.toc-panel')].find((el) => {
       const r = el.getBoundingClientRect()
       const cs = getComputedStyle(el)
-      return r.width > 0 && cs.display !== 'none' && cs.position === 'fixed'
+      return r.width > 0 && cs.display !== 'none' && cs.position !== 'static'
     })
     let tocHit = ''
     if (panel) {
@@ -122,7 +122,8 @@ async function audit(page: import('playwright/test').Page, def: PageDef, width: 
         widest = `${el.tagName.toLowerCase()}.${String(el.className).slice(0, 40)}${vis} "${txt}"`
       }
     }
-    // Открытая модалка: внутренний горизонтальный скролл и вылезание за viewport
+    // Открытая модалка: внутренний горизонтальный скролл, вылезание за
+    // viewport, а на телефоне — должна занимать весь экран
     const modal = [...document.querySelectorAll<HTMLElement>('.modal')].find((el) => {
       const r = el.getBoundingClientRect()
       return r.width > 0 && getComputedStyle(el).display !== 'none'
@@ -131,9 +132,13 @@ async function audit(page: import('playwright/test').Page, def: PageDef, width: 
     if (modal) {
       const mr = modal.getBoundingClientRect()
       const vw = document.documentElement.clientWidth
+      const vh = window.innerHeight
       const mOverflow = modal.scrollWidth - modal.clientWidth
       if (mOverflow > 2) modalIssue = `modal-h-overflow +${mOverflow}px`
       else if (mr.left < -2 || mr.right > vw + 2) modalIssue = 'modal-offscreen'
+      else if (vw <= 640 && (mr.height < vh - 4 || mr.top > 2)) {
+        modalIssue = `modal-not-fullscreen ${Math.round(mr.width)}x${Math.round(mr.height)}`
+      }
     }
     return { hOverflow, tocHit, widest: widest.slice(0, 120), modalIssue }
   })
@@ -143,6 +148,25 @@ async function audit(page: import('playwright/test').Page, def: PageDef, width: 
   }
   if (found.tocHit) issues.push(`toc-overlap → ${found.tocHit}`)
   if (found.modalIssue) issues.push(found.modalIssue)
+
+  // Навигация: до 800px сайдбар скрыт, меню живёт в дропдауне топбара
+  const navIssue = await page.evaluate((w) => {
+    const sidebar = document.querySelector<HTMLElement>('.sidebar')
+    const menuBtn = document.querySelector<HTMLElement>('.topbar-menu .icon-btn')
+    const visible = (el: HTMLElement | null) => {
+      if (!el) return false
+      const r = el.getBoundingClientRect()
+      return r.width > 0 && r.height > 0 && getComputedStyle(el).display !== 'none'
+    }
+    if (w <= 800) {
+      if (visible(sidebar)) return 'sidebar-visible-on-mobile'
+      if (!visible(menuBtn)) return 'mobile-menu-missing'
+    } else if (!visible(sidebar)) {
+      return 'sidebar-hidden-on-desktop'
+    }
+    return ''
+  }, width)
+  if (navIssue) issues.push(navIssue)
 
   await page.screenshot({ path: `${SHOT_DIR}/${def.name}__${width}.png`, fullPage: true })
   return issues

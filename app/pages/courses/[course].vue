@@ -78,9 +78,12 @@ const showAssignmentsToc = computed(() => {
 })
 const assignmentId = computed(() => (inAssignment.value && route.params.id ? String(route.params.id) : undefined))
 
-// панель групп (GroupsToc в groups.vue) — только на странице группы /groups/<id>
+// панель групп (GroupsToc) — только на странице группы /groups/<id>
 const hasGroupToc = computed(() =>
   route.path.includes('/groups/') && typeof route.params.id === 'string' && route.params.id.length > 0,
+)
+const groupId = computed(() =>
+  (hasGroupToc.value && route.params.id ? String(route.params.id) : undefined),
 )
 
 // любая плавающая TOC-панель → резервируем под неё место слева (.page.has-toc)
@@ -106,6 +109,7 @@ const hasToc = computed(() => showToc.value || showAssignmentsToc.value || hasGr
 
     <TopicsToc v-if="showToc" :course-slug="slug" :active-id="topicId" />
     <AssignmentsToc v-if="showAssignmentsToc" :course-slug="slug" :active-id="assignmentId" />
+    <GroupsToc v-if="hasGroupToc" :course-slug="slug" :active-gid="groupId" />
 
     <div class="course-body">
       <NuxtPage />

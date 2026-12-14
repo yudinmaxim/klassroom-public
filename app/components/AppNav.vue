@@ -29,6 +29,21 @@ const roleLabel = computed(() => ({
   teacher: 'Учитель',
   student: 'Ученик',
 } as Record<string, string>)[user.value?.role ?? ''] ?? '')
+
+// пункты навигации — общие для сайдбара (десктоп) и дропдауна (мобильный)
+const navItems = computed(() => {
+  const items = [
+    { to: '/grades', label: 'Оценки' },
+    { to: '/', label: 'Курсы' },
+  ]
+  if (user.value?.role === 'admin') {
+    items.push(
+      { to: '/admin/users', label: 'Пользователи' },
+      { to: '/admin/roles', label: 'Роли' },
+    )
+  }
+  return items
+})
 </script>
 
 <template>
@@ -42,24 +57,15 @@ const roleLabel = computed(() => ({
         <img src="/logo.png" alt="Классная комната" class="brand-img">
       </NuxtLink>
       <nav v-if="user" class="side-nav">
-        <NuxtLink to="/grades" class="nav-link" :class="{ active: isActive('/grades') }">Оценки</NuxtLink>
-        <NuxtLink to="/" class="nav-link" :class="{ active: isActive('/') }">Курсы</NuxtLink>
-        <template v-if="user.role === 'admin'">
-          <NuxtLink
-            to="/admin/users"
-            class="nav-link"
-            :class="{ active: isActive('/admin/users') }"
-          >
-            Пользователи
-          </NuxtLink>
-          <NuxtLink
-            to="/admin/roles"
-            class="nav-link"
-            :class="{ active: isActive('/admin/roles') }"
-          >
-            Роли
-          </NuxtLink>
-        </template>
+        <NuxtLink
+          v-for="item in navItems"
+          :key="item.to"
+          :to="item.to"
+          class="nav-link"
+          :class="{ active: isActive(item.to) }"
+        >
+          {{ item.label }}
+        </NuxtLink>
       </nav>
       <div v-if="user" class="sidebar-foot">
         <span class="avatar" aria-hidden="true">{{ initials }}</span>
@@ -78,6 +84,35 @@ const roleLabel = computed(() => ({
 
     <div class="main-col">
       <header class="topbar">
+        <!-- Мобильный хедер: логотип + меню в дропдауне (сайдбар скрыт) -->
+        <NuxtLink to="/" class="topbar-brand">
+          <img src="/logo.png" alt="Классная комната" class="brand-img">
+        </NuxtLink>
+        <div v-if="user" class="topbar-menu">
+          <AppDropdown>
+            <template #trigger="{ open }">
+              <button
+                class="icon-btn"
+                aria-label="Меню"
+                aria-haspopup="menu"
+                :aria-expanded="open"
+              >
+                <Icon :name="open ? 'lucide:x' : 'lucide:menu'" />
+              </button>
+            </template>
+            <template #menu="{ close }">
+              <NuxtLink
+                v-for="item in navItems"
+                :key="item.to"
+                :to="item.to"
+                :class="{ active: isActive(item.to) }"
+                @click="close"
+              >
+                {{ item.label }}
+              </NuxtLink>
+            </template>
+          </AppDropdown>
+        </div>
         <nav v-if="crumbs.length" class="crumbs" aria-label="Хлебные крошки">
           <template v-for="(c, i) in crumbs" :key="i">
             <NuxtLink v-if="c.to" :to="c.to" class="crumb">{{ c.label }}</NuxtLink>
