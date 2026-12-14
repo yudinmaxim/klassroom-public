@@ -388,6 +388,29 @@ body.modal-open { overflow: hidden; }
       calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
   }
   .modal-foot button { flex: 1 1 auto; }
+  /* BottomSheet-диалоги (подтверждения, sheet=true): прижаты к низу,
+     по высоте — по контенту, кнопки футера встают в ряд на всю ширину */
+  .modal-backdrop:has(> .modal.modal-sheet) { align-items: flex-end; }
+  .modal.modal-sheet {
+    width: 100%;
+    height: auto;
+    max-height: 80dvh;
+    margin: 0;
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
+    padding: var(--space-4) var(--space-4)
+      calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+    animation: sheet-up .2s ease-out;
+  }
+  .modal.modal-sheet::before {
+    content: '';
+    display: block;
+    width: 36px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--line);
+    margin: 0 auto var(--space-3);
+    flex: none;
+  }
   /* Чат-обсуждение на телефоне — иммерсивная панель на весь экран
      (поверх топбара, под модалками z60) */
   .chat-panel {

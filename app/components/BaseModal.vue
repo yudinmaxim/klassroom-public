@@ -6,14 +6,18 @@
  *
  * size — семантическая ширина (sm/md/lg/xl). fullscreen — иммерсивная модалка:
  * на десктопе широкая и высокая, на мобильном — полный экран (см. main.css).
+ * sheet — на мобильном BottomSheet у нижнего края вместо полного экрана
+ * (для коротких подтверждений; кнопки футера встают в ряд).
  */
 const props = withDefaults(defineProps<{
   title: string
   size?: 'sm' | 'md' | 'lg' | 'xl'
   fullscreen?: boolean
+  sheet?: boolean
 }>(), {
   size: undefined,
   fullscreen: false,
+  sheet: false,
 })
 const emit = defineEmits<{ close: [] }>()
 
@@ -26,6 +30,7 @@ const sizeClass: Record<string, string> = {
 
 const panelClass = computed(() => [
   props.fullscreen ? 'modal-fs' : '',
+  props.sheet ? 'modal-sheet' : '',
   props.size ? sizeClass[props.size] : '',
 ])
 
