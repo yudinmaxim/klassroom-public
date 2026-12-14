@@ -8,16 +8,20 @@
  * на десктопе широкая и высокая, на мобильном — полный экран (см. main.css).
  * sheet — на мобильном BottomSheet у нижнего края вместо полного экрана
  * (для коротких подтверждений; кнопки футера встают в ряд).
+ * centered — на мобильном обычный центрированный диалог (не fullscreen
+ * и не sheet): компактная карточка по центру экрана.
  */
 const props = withDefaults(defineProps<{
   title: string
   size?: 'sm' | 'md' | 'lg' | 'xl'
   fullscreen?: boolean
   sheet?: boolean
+  centered?: boolean
 }>(), {
   size: undefined,
   fullscreen: false,
   sheet: false,
+  centered: false,
 })
 const emit = defineEmits<{ close: [] }>()
 
@@ -31,6 +35,7 @@ const sizeClass: Record<string, string> = {
 const panelClass = computed(() => [
   props.fullscreen ? 'modal-fs' : '',
   props.sheet ? 'modal-sheet' : '',
+  props.centered ? 'modal-center' : '',
   props.size ? sizeClass[props.size] : '',
 ])
 

@@ -411,6 +411,18 @@ body.modal-open { overflow: hidden; }
     margin: 0 auto var(--space-3);
     flex: none;
   }
+  /* Центрированный диалог (centered=true): компактная карточка
+     посередине экрана, кнопки футера в ряд */
+  .modal-backdrop:has(> .modal.modal-center) { align-items: center; }
+  .modal.modal-center {
+    width: min(420px, calc(100vw - 32px));
+    height: auto;
+    max-height: 80dvh;
+    margin: auto;
+    border-radius: var(--radius-card);
+    padding: var(--space-4) var(--space-5);
+    animation: modal-pop .18s ease-out;
+  }
   /* Чат-обсуждение на телефоне — иммерсивная панель на весь экран
      (поверх топбара, под модалками z60) */
   .chat-panel {
