@@ -93,38 +93,13 @@ const backTo = computed(() => {
 
     <div class="main-col">
       <header class="topbar">
-        <!-- Мобильный хедер: меню + лого + «Назад» (крошки скрыты) -->
-        <div v-if="user" class="topbar-menu">
-          <AppDropdown>
-            <template #trigger="{ open }">
-              <button
-                class="icon-btn"
-                aria-label="Меню"
-                aria-haspopup="menu"
-                :aria-expanded="open"
-              >
-                <Icon :name="open ? 'lucide:x' : 'lucide:menu'" />
-              </button>
-            </template>
-            <template #menu="{ close }">
-              <NuxtLink
-                v-for="item in navItems"
-                :key="item.to"
-                :to="item.to"
-                :class="{ active: isActive(item.to) }"
-                @click="close"
-              >
-                {{ item.label }}
-              </NuxtLink>
-            </template>
-          </AppDropdown>
-        </div>
-        <NuxtLink to="/" class="topbar-brand">
-          <img src="/logo.png" alt="Классная комната" class="brand-img">
-        </NuxtLink>
+        <!-- Мобильный хедер: «Назад» слева, лого по центру (абс.), меню пользователя справа -->
         <NuxtLink v-if="backTo" :to="backTo" class="topbar-back">
           <Icon name="lucide:arrow-left" />
           Назад
+        </NuxtLink>
+        <NuxtLink to="/" class="topbar-brand">
+          <img src="/logo.png" alt="Классная комната" class="brand-img">
         </NuxtLink>
         <nav v-if="crumbs.length" class="crumbs" aria-label="Хлебные крошки">
           <template v-for="(c, i) in crumbs" :key="i">
@@ -153,6 +128,18 @@ const backTo = computed(() => {
                 <div class="profile-menu-name">{{ user.pseudonym }}</div>
                 <div class="profile-menu-role">{{ roleLabel }}</div>
               </div>
+            </div>
+            <!-- Мобильная навигация живёт здесь: сайдбар скрыт, кнопки меню нет -->
+            <div class="profile-menu-nav">
+              <NuxtLink
+                v-for="item in navItems"
+                :key="item.to"
+                :to="item.to"
+                :class="{ active: isActive(item.to) }"
+                @click="profileOpen = false"
+              >
+                {{ item.label }}
+              </NuxtLink>
             </div>
             <button role="menuitem" @click="logout">Выйти</button>
           </div>

@@ -149,10 +149,12 @@ async function audit(page: import('playwright/test').Page, def: PageDef, width: 
   if (found.tocHit) issues.push(`toc-overlap → ${found.tocHit}`)
   if (found.modalIssue) issues.push(found.modalIssue)
 
-  // Навигация: до 800px сайдбар скрыт, меню живёт в дропдауне топбара
+  // Навигация: до 800px сайдбар скрыт, меню живёт в дропдауне
+  // пользователя (.profile-btn), лого — по центру топбара
   const navIssue = await page.evaluate((w) => {
     const sidebar = document.querySelector<HTMLElement>('.sidebar')
-    const menuBtn = document.querySelector<HTMLElement>('.topbar-menu .icon-btn')
+    const menuBtn = document.querySelector<HTMLElement>('.profile-btn')
+    const brand = document.querySelector<HTMLElement>('.topbar-brand')
     const visible = (el: HTMLElement | null) => {
       if (!el) return false
       const r = el.getBoundingClientRect()
@@ -161,6 +163,7 @@ async function audit(page: import('playwright/test').Page, def: PageDef, width: 
     if (w <= 800) {
       if (visible(sidebar)) return 'sidebar-visible-on-mobile'
       if (!visible(menuBtn)) return 'mobile-menu-missing'
+      if (!visible(brand)) return 'mobile-brand-missing'
       const crumbs = document.querySelector<HTMLElement>('.crumbs')
       if (visible(crumbs)) return 'crumbs-visible-on-mobile'
     } else if (!visible(sidebar)) {
@@ -169,6 +172,18 @@ async function audit(page: import('playwright/test').Page, def: PageDef, width: 
     return ''
   }, width)
   if (navIssue) issues.push(navIssue)
+
+  // На мобильном навигация живёт внутри меню пользователя
+  if (width <= 800) {
+    await page.click('.profile-btn')
+    const navMenuIssue = await page.evaluate(() => {
+      const nav = document.querySelector<HTMLElement>('.profile-menu-nav')
+      if (!nav) return 'profile-nav-missing'
+      return getComputedStyle(nav).display === 'none' ? 'profile-nav-hidden' : ''
+    })
+    if (navMenuIssue) issues.push(navMenuIssue)
+    await page.click('.dropdown-backdrop')
+  }
 
   await page.screenshot({ path: `${SHOT_DIR}/${def.name}__${width}.png`, fullPage: true })
   return issues

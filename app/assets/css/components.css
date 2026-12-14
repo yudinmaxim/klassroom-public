@@ -761,6 +761,8 @@ body.modal-open { overflow: hidden; }
 }
 .profile-menu-name { font-weight: 600; font-size: var(--text-md); }
 .profile-menu-role { font-size: var(--text-xs); color: var(--muted); }
+/* Навигация внутри меню пользователя — только на мобильном (≤800px) */
+.profile-menu-nav { display: none; }
 
 .icon-btn {
   width: 32px;
@@ -806,10 +808,7 @@ body.modal-open { overflow: hidden; }
 
 /* Мобильные элементы топбара: видны только когда сайдбар скрыт (≤800px) */
 .topbar-brand,
-.topbar-menu,
 .topbar-back { display: none; }
-/* Меню в топбаре прижато к левому краю — дропдаун открываем вправо */
-.topbar-menu .dropdown-menu { left: 0; right: auto; }
 
 .crumbs {
   display: flex;
@@ -839,18 +838,30 @@ body.modal-open { overflow: hidden; }
 
 @media (max-width: 800px) {
   .shell { grid-template-columns: 1fr; }
-  /* Сайдбар не нужен: навигация переехала в дропдаун топбара */
+  /* Сайдбар не нужен: навигация живёт внутри меню пользователя */
   .sidebar { display: none; }
+  /* Лого по центру топбара — абсолютом, чтобы не зависеть от ширины
+     кнопок «Назад» и аватара по бокам */
   .topbar-brand {
     display: flex;
     align-items: center;
     text-decoration: none;
-    flex: none;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
   }
   .topbar-brand .brand-img { width: auto; height: 28px; }
-  .topbar-menu { display: flex; flex: none; }
   /* имя в профиле дублируется в меню — на телефоне оставляем только аватар */
   .profile-name { display: none; }
+  /* мобильная навигация — блок ссылок внутри меню пользователя */
+  .profile-menu-nav {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-0-5);
+    padding-bottom: var(--space-1-5);
+    margin-bottom: var(--space-1-5);
+    border-bottom: 1px solid var(--line);
+  }
   /* крошки заменены кнопкой «Назад» */
   .crumbs { display: none; }
   .topbar-back {
