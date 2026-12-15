@@ -1421,6 +1421,9 @@ body.modal-open { overflow: hidden; }
     display: flex;
     align-items: center;
     justify-content: center;
+    /* базовый .toc-toggle даёт gap — с невидимым текстом он смещал
+       иконку от центра; здесь один видимый элемент, gap не нужен */
+    gap: 0;
     background: var(--accent);
     color: #fff;
     /* font-size:0 прячет текст «Оглавление», но iconify-иконка
