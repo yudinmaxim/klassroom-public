@@ -36,6 +36,19 @@ export function useRouteModal(param: string) {
     return router.push({ query: { ...route.query, [param]: value } })
   }
 
+  async function removeParam() {
+    const { [param]: _omit, ...rest } = route.query
+    await router.replace({ query: rest })
+  }
+
+  /** Ждём, пока router.back() реально сменит маршрут (или таймаут). */
+  function waitForRoute(timeoutMs = 600): Promise<void> {
+    return new Promise((resolve) => {
+      const stop = watch(() => route.fullPath, () => { stop(); resolve() }, { flush: 'post' })
+      setTimeout(() => { stop(); resolve() }, timeoutMs)
+    })
+  }
+
   async function close() {
     if (!routeValue.value) {
       pushed.value = false
@@ -43,11 +56,13 @@ export function useRouteModal(param: string) {
     }
     if (pushed.value) {
       pushed.value = false
-      await router.back()
-    } else {
-      const { [param]: _omit, ...rest } = route.query
-      await router.replace({ query: rest })
+      // back() асинхронен и может вернуть на другую запись с ТЕМ ЖЕ
+      // параметром (из модалки успели открыть вложенную) — тогда модалка
+      // осталась бы открытой. После возврата убираем остаток сами.
+      void router.back()
+      await waitForRoute()
     }
+    if (routeValue.value) await removeParam()
   }
 
   return { routeValue, open, close }
