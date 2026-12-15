@@ -32,6 +32,8 @@ export default defineNuxtConfig({
         'lucide:qr-code',
         'lucide:send',
         'lucide:list',
+        'lucide:arrow-up',
+        'lucide:arrow-down',
         'lucide:arrow-right',
         'lucide:chevron-down',
         'lucide:chevron-up',
