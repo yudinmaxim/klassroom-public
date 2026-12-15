@@ -1043,29 +1043,6 @@ body.modal-open { overflow: hidden; }
 .md-editor-wrap .md-editor.md-editor-fullscreen { border-radius: 0; }
 .md-editor-wrap .cm-content { font-family: ui-monospace, monospace; font-size: var(--text-sm); }
 
-/* Мобильный переключатель режима редактора: «Текст» / «Просмотр»
-   вместо live-сплита (см. useMediaQuery в страницах редакторов) */
-.editor-mode-tabs {
-  display: flex;
-  gap: var(--space-1);
-}
-.editor-mode-tabs button {
-  flex: 1;
-  padding: var(--space-1-5) var(--space-2);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
-  background: var(--card);
-  color: var(--muted);
-  font: inherit;
-  font-size: var(--text-sm);
-  cursor: pointer;
-}
-.editor-mode-tabs button.active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
-}
-
 /* Сворачиваемая подсказка в формах редакторов (<details class="hint">):
    по умолчанию закрыта — контент не грузит экран на мобильном */
 .hint summary {

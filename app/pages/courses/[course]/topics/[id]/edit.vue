@@ -3,7 +3,7 @@ import type { DocPayload, ExternalLink } from '#shared/types'
 import { errText } from '#shared/errors'
 import { useCourseContext } from '~/composables/useCourseContext'
 import { PUBLIC_GROUP } from '#shared/types'
-import { MdEditor, MdPreview } from 'md-editor-v3'
+import { MdEditor } from 'md-editor-v3'
 import 'md-editor-v3/lib/style.css'
 import type { MdEditorExpose } from '~/composables/useEditorFileDrop'
 import { normalizeExternalUrl, isHttpUrl, urlDomain } from '#shared/url'
@@ -81,12 +81,14 @@ const topicDrop = useEditorFileDrop(topicEditor, () => docPayload.value?.attachm
   onOsFiles: uploadOsFiles,
 })
 
-// Мобильный редактор: без live-сплита — явный режим «Текст»/«Просмотр»
-// (MdPreview вместо MdEditor). На десктопе — split-превью (preview=true).
+// Мобильный редактор: превью изначально выключено (preview=false),
+// включается штатной кнопкой «preview»/«previewOnly» в тулбаре редактора.
+// На десктопе — split-превью (preview=true).
 const isMobile = useMediaQuery('(max-width: 640px)')
-const editorMode = ref<'edit' | 'preview'>('edit')
 const editorToolbars = computed(() =>
-  isMobile.value ? MD_TOOLBARS.filter(t => t !== 'preview') : MD_TOOLBARS,
+  isMobile.value
+    ? MD_TOOLBARS.flatMap(t => (t === 'preview' ? [t, 'previewOnly'] : [t]))
+    : MD_TOOLBARS,
 )
 
 const leaveConfirmOpen = ref(false)
@@ -234,18 +236,6 @@ const attachmentUrl = (name: string) =>
         Название
         <input v-model="form.title">
       </label>
-      <div v-if="isMobile" class="editor-mode-tabs" role="tablist">
-        <button
-          type="button"
-          :class="{ active: editorMode === 'edit' }"
-          @click="editorMode = 'edit'"
-        >Текст</button>
-        <button
-          type="button"
-          :class="{ active: editorMode === 'preview' }"
-          @click="editorMode = 'preview'"
-        >Просмотр</button>
-      </div>
       <div
         class="md-editor-wrap mt-2-5"
         @dragover="topicDrop.onDragover"
@@ -253,16 +243,14 @@ const attachmentUrl = (name: string) =>
         @drop="topicDrop.onDrop"
       >
         <MdEditor
-          v-if="!isMobile || editorMode === 'edit'"
-          :key="isMobile ? 'mobile' : 'desktop'"
           id="klassroom-topic-edit-editor"
+          :key="isMobile ? 'mobile' : 'desktop'"
           ref="topicEditor"
           v-model="form.content"
           language="en-US"
           :toolbars="editorToolbars"
           :preview="!isMobile"
         />
-        <MdPreview v-else :model-value="form.content" />
       </div>
       <div class="mt-3-5">
         <h3 class="mb-1-5">Вложения</h3>
