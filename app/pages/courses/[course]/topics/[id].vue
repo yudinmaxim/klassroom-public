@@ -257,17 +257,22 @@ const fmtDate = (iso: string) => new Date(iso).toLocaleString('ru-RU', { dateSty
   <NuxtPage v-if="isChildPage" />
   <div v-else-if="material" class="course-page">
   <div class="course-content">
-    <header v-if="!editing" class="page-head items-center mb-8">
-      <div class="flex-1 min-w-0">
+    <header v-if="!editing" class="topic-head mb-8">
+      <div class="min-w-0 flex-1">
         <h1 class="page-title">{{ material.title }}</h1>
         <p class="muted mt-1">Конспект · обновлён {{ fmtDate(material.updatedAt) }}
           <GroupChips :slug="slug" :groups="material.groups" />
         </p>
       </div>
-      <div v-if="!editing && canEdit" class="page-actions">
-        <IconBtn icon="lucide:pencil" label="Редактировать" @click="startEdit" />
-        <IconBtn icon="lucide:trash-2" label="Удалить" danger :disabled="deleting" @click="deleteOpen = true" />
-      </div>
+      <AppDropdown v-if="canEdit" class="topic-actions">
+        <template #trigger>
+          <IconBtn icon="lucide:ellipsis-vertical" label="Действия с темой" />
+        </template>
+        <template #menu="{ close }">
+          <button @click="startEdit(); close()">Редактировать</button>
+          <button class="danger" :disabled="deleting" @click="deleteOpen = true; close()">Удалить</button>
+        </template>
+      </AppDropdown>
     </header>
 
     <p v-if="saveError && !editing" class="error">{{ saveError }}</p>

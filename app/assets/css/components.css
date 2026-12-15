@@ -585,6 +585,8 @@ body.modal-open { overflow: hidden; }
 .dropdown-menu button:hover,
 .dropdown-menu a:hover { background: var(--bg); }
 .dropdown-menu a.active { color: var(--accent); font-weight: 600; }
+.dropdown-menu button.danger { color: var(--danger); }
+.dropdown-menu button.danger:hover { background: color-mix(in srgb, var(--danger) 8%, var(--card)); }
 
 /* Шаблон страницы (PageShell) */
 .page {
@@ -628,6 +630,15 @@ body.modal-open { overflow: hidden; }
   justify-content: space-between;
   gap: var(--space-4);
 }
+/* Шапка темы: заголовок от края до края + меню действий справа.
+   В отличие от .page-head не переходит в колонку на мобильном —
+   строка держится на любой ширине (ужимается заголовок, не кнопка). */
+.topic-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.topic-actions { flex-shrink: 0; }
 /* Узкий экран: заголовок и действия страницы — в столбик, иначе
    .page-actions (flex-shrink:0) выдавливает заголовок под себя */
 @media (max-width: 640px) {
