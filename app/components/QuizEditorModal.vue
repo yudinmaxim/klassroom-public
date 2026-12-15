@@ -74,11 +74,34 @@ async function addQuestion(type: QuizQuestionType) {
 function removeQuestion(i: number) {
   questions.value.splice(i, 1)
 }
-function moveQuestion(i: number, dir: -1 | 1) {
+
+function questionCards(): HTMLElement[] {
+  return [...(listEl.value?.children ?? [])] as HTMLElement[]
+}
+
+/** Перемещение вопроса с FLIP-анимацией: карточки «переезжают» на новые места. */
+async function moveQuestion(i: number, dir: -1 | 1) {
   const j = i + dir
   if (j < 0 || j >= questions.value.length) return
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const before = new Map<HTMLElement, number>()
+  for (const el of questionCards()) before.set(el, el.getBoundingClientRect().top)
   const [q] = questions.value.splice(i, 1)
   questions.value.splice(j, 0, q!)
+  await nextTick()
+  for (const el of questionCards()) {
+    const first = before.get(el)
+    if (first == null || reduced) continue
+    const dy = first - el.getBoundingClientRect().top
+    if (!dy) continue
+    el.style.transition = 'none'
+    el.style.transform = `translateY(${dy}px)`
+    requestAnimationFrame(() => {
+      el.style.transition = 'transform 0.25s ease'
+      el.style.transform = ''
+    })
+  }
+  questionCards()[j]?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' })
 }
 
 function addOption(qu: QuizQuestion) {
