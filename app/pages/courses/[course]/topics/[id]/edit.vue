@@ -3,7 +3,7 @@ import type { DocPayload, ExternalLink } from '#shared/types'
 import { errText } from '#shared/errors'
 import { useCourseContext } from '~/composables/useCourseContext'
 import { PUBLIC_GROUP } from '#shared/types'
-import { MdEditor } from 'md-editor-v3'
+import { MdEditor, MdPreview } from 'md-editor-v3'
 import 'md-editor-v3/lib/style.css'
 import type { MdEditorExpose } from '~/composables/useEditorFileDrop'
 import { normalizeExternalUrl, isHttpUrl, urlDomain } from '#shared/url'
@@ -81,11 +81,10 @@ const topicDrop = useEditorFileDrop(topicEditor, () => docPayload.value?.attachm
   onOsFiles: uploadOsFiles,
 })
 
-// Мобильный редактор: без live-сплита — явный режим «Текст»/«Просмотр».
-// На десктопе остаётся split-превью ('live').
+// Мобильный редактор: без live-сплита — явный режим «Текст»/«Просмотр»
+// (MdPreview вместо MdEditor). На десктопе — split-превью (preview=true).
 const isMobile = useMediaQuery('(max-width: 640px)')
 const editorMode = ref<'edit' | 'preview'>('edit')
-const editorPreview = computed(() => (isMobile.value ? editorMode.value : 'live'))
 const editorToolbars = computed(() =>
   isMobile.value ? MD_TOOLBARS.filter(t => t !== 'preview') : MD_TOOLBARS,
 )
@@ -254,13 +253,15 @@ const attachmentUrl = (name: string) =>
         @drop="topicDrop.onDrop"
       >
         <MdEditor
+          v-if="!isMobile || editorMode === 'edit'"
           id="klassroom-topic-edit-editor"
           ref="topicEditor"
           v-model="form.content"
           language="en-US"
           :toolbars="editorToolbars"
-          :preview="editorPreview"
+          :preview="!isMobile"
         />
+        <MdPreview v-else :model-value="form.content" />
       </div>
       <div class="mt-3-5">
         <h3 class="mb-1-5">Вложения</h3>
