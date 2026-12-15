@@ -50,6 +50,20 @@ const activeTab = computed(() => {
   return sorted.find(t => path === t.to || path.startsWith(`${t.to}/`))?.id ?? 'info'
 })
 
+// Свайп по контенту переключает вкладки, но только на «корне» вкладки:
+// внутри темы/задания/редактора навигация по свайпу мешала бы чтению и вводу.
+const tabIndex = computed(() => tabs.value.findIndex(t => t.id === activeTab.value))
+const atTabRoot = computed(() => tabs.value[tabIndex.value]?.to === route.path)
+const courseBodyEl = ref<HTMLElement | null>(null)
+function goTab(dir: -1 | 1) {
+  const tab = tabs.value[tabIndex.value + dir]
+  if (tab) void router.push(tab.to)
+}
+useHorizontalSwipe(courseBodyEl, {
+  enabled: () => atTabRoot.value,
+  onSwipe: goTab,
+})
+
 // «Учащиеся» недоступна без courses.roster.view — редирект на «Информацию»
 const studentsTo = computed(() => `/courses/${slug.value}/students`)
 watchEffect(() => {
@@ -114,7 +128,7 @@ const hasToc = computed(() => showToc.value || showAssignmentsToc.value || hasGr
     <AssignmentsToc v-if="showAssignmentsToc" :course-slug="slug" :active-id="assignmentId" />
     <GroupsToc v-if="hasGroupToc" :course-slug="slug" :active-gid="groupId" />
 
-    <div class="course-body">
+    <div ref="courseBodyEl" class="course-body">
       <NuxtPage />
     </div>
   </div>
