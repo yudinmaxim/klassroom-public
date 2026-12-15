@@ -251,7 +251,7 @@ onMounted(async () => {
 
           <textarea
             v-model="qu.prompt"
-            class="w-full resize-y [font:inherit] p-2 border border-line rounded-control bg-transparent text-inherit"
+            class="w-full resize-y [font:inherit] p-2 border border-line rounded-control bg-transparent text-inherit min-h-14"
             rows="2"
             :placeholder="qu.type === 'fill' ? 'Текст вопроса. Пропуски — {{1}}, {{2}}…' : 'Текст вопроса (markdown)'"
             @input="qu.type === 'fill' && syncBlanks(qu)"
