@@ -635,10 +635,11 @@ body.modal-open { overflow: hidden; }
    строка держится на любой ширине (ужимается заголовок, не кнопка). */
 .topic-head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-3);
 }
-.topic-actions { flex-shrink: 0; }
+/* кнопка меню — у верхнего края шапки, по центру первой строки заголовка */
+.topic-actions { flex-shrink: 0; margin-top: var(--space-0-5); }
 /* Узкий экран: заголовок и действия страницы — в столбик, иначе
    .page-actions (flex-shrink:0) выдавливает заголовок под себя */
 @media (max-width: 640px) {
