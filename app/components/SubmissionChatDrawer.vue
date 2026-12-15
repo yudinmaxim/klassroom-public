@@ -8,15 +8,31 @@ import { useSubmissionChat } from '~/composables/useSubmissionChat'
  * Боковая панель-чата по треду сдачи. Монтируется в app.vue — живёт
  * при навигации; закрывается явным × или кликом вне панели.
  */
-const { open, ctx, closeThread } = useSubmissionChat()
+const { open, ctx, closeThread, openThread, chatKey, chatRoute } = useSubmissionChat()
 
 const title = computed(() =>
   `Обсуждение${ctx.value?.label ? ` — ${ctx.value.label}` : ''}`,
 )
 
+// ?chat=w.<slug>.<aid>.<username> — deep-link и «Назад» открывают/закрывают тред.
+// Если тред уже открыт этим UI (label сохранён в ctx) — не переоткрываем.
+watch(chatRoute.routeValue, (v) => {
+  if (v?.startsWith('w.')) {
+    const parts = v.split('.')
+    const slug = parts[1]
+    const aid = parts[2]
+    const username = decodeURIComponent(parts.slice(3).join('.'))
+    if (slug && aid && username && (!ctx.value || chatKey(ctx.value) !== `${slug}/${aid}/${username}`)) {
+      openThread({ slug, aid, username })
+    }
+  } else {
+    closeThread()
+  }
+}, { immediate: true })
+
 // Esc закрывает модалку
 function onKeydown(e: KeyboardEvent) {
-  if (e.key === 'Escape' && open.value) closeThread()
+  if (e.key === 'Escape' && open.value) void chatRoute.close()
 }
 onMounted(() => document.addEventListener('keydown', onKeydown))
 onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
@@ -76,7 +92,7 @@ async function send() {
     :title="title"
     size="xl"
     fullscreen
-    @close="closeThread"
+    @close="chatRoute.close"
   >
     <div class="flex h-full min-h-0 flex-col">
       <div ref="listEl" class="chat-list">

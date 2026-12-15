@@ -19,7 +19,7 @@ const courseSlug = ref('')
 const filterCourse = ref('')
 const busy = ref(false)
 
-const { openThread } = useStreamChat()
+const { openThreadRoute: openThread } = useStreamChat()
 
 const visiblePosts = computed(() =>
   filterCourse.value ? posts.value.filter(p => p.course === filterCourse.value) : posts.value,

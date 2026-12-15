@@ -55,6 +55,20 @@ export function chatHasUnread(slug: string, aid: string, lastCommentAt?: string 
 }
 
 export function useSubmissionChat() {
+  // чат-тред = query-параметр ?chat=w.<slug>.<aid>.<username>
+  // (префикс 'w' — чтобы не путать со stream-чатом 's.').
+  const chatRoute = useRouteModal('chat')
+
+  function submissionChatParam(c: { slug: string, aid: string, username: string }): string {
+    return `w.${c.slug}.${c.aid}.${encodeURIComponent(c.username)}`
+  }
+
+  /** Открытие из UI: состояние + запись в истории (deep-link/Back работают). */
+  function openThreadRoute(c: ChatContext) {
+    openThread(c)
+    void chatRoute.open(submissionChatParam(c))
+  }
+
   function openThread(c: ChatContext) {
     ctx.value = c
     unread.value[chatKey(c)] = 0
@@ -66,5 +80,5 @@ export function useSubmissionChat() {
     ctx.value = null
   }
 
-  return { open, ctx, unread, openThread, closeThread, chatKey }
+  return { open, ctx, unread, openThread, openThreadRoute, closeThread, chatKey, submissionChatParam, chatRoute }
 }

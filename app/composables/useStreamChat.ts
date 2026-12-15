@@ -50,6 +50,20 @@ export function streamHasUnread(slug: string, pid: string, lastCommentAt?: strin
 }
 
 export function useStreamChat() {
+  // чат-тред = query-параметр ?chat=s.<slug>.<pid> (см. useRouteModal);
+  // drawer в app.vue следит за routeValue и открывает/закрывает тред.
+  const chatRoute = useRouteModal('chat')
+
+  function streamChatParam(c: { slug: string, pid: string }): string {
+    return `s.${c.slug}.${c.pid}`
+  }
+
+  /** Открытие из UI: состояние + запись в истории (deep-link/Back работают). */
+  function openThreadRoute(c: StreamChatContext) {
+    openThread(c)
+    void chatRoute.open(streamChatParam(c))
+  }
+
   function openThread(c: StreamChatContext) {
     ctx.value = c
     unread.value[streamChatKey(c)] = 0
@@ -61,5 +75,5 @@ export function useStreamChat() {
     ctx.value = null
   }
 
-  return { open, ctx, unread, openThread, closeThread, streamChatKey }
+  return { open, ctx, unread, openThread, openThreadRoute, closeThread, streamChatKey, streamChatParam, chatRoute }
 }

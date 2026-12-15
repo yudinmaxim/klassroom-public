@@ -46,7 +46,7 @@ const filteredPosts = computed(() => {
   return posts.value
 })
 
-const { openThread } = useStreamChat()
+const { openThreadRoute: openThread } = useStreamChat()
 
 async function load() {
   if (!slug.value) return

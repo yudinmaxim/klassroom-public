@@ -8,15 +8,30 @@ import { useStreamChat } from '~/composables/useStreamChat'
  * Боковая панель-чата по треду поста ленты. Монтируется в app.vue — живёт
  * при навигации; закрывается явным × или кликом вне панели.
  */
-const { open, ctx, closeThread } = useStreamChat()
+const { open, ctx, closeThread, openThread, chatRoute } = useStreamChat()
 
 const title = computed(() =>
   `Обсуждение поста${ctx.value?.label ? ` — ${ctx.value.label}` : ''}`,
 )
 
+// ?chat=s.<slug>.<pid> — deep-link и «Назад» открывают/закрывают тред.
+// Если тред уже открыт этим UI (label сохранён в ctx) — не переоткрываем.
+watch(chatRoute.routeValue, (v) => {
+  if (v?.startsWith('s.')) {
+    const parts = v.split('.')
+    const slug = parts[1]
+    const pid = parts.slice(2).join('.')
+    if (slug && pid && (!ctx.value || `${ctx.value.slug}/${ctx.value.pid}` !== `${slug}/${pid}`)) {
+      openThread({ slug, pid })
+    }
+  } else {
+    closeThread()
+  }
+}, { immediate: true })
+
 // Esc закрывает модалку
 function onKeydown(e: KeyboardEvent) {
-  if (e.key === 'Escape' && open.value) closeThread()
+  if (e.key === 'Escape' && open.value) void chatRoute.close()
 }
 onMounted(() => document.addEventListener('keydown', onKeydown))
 onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
@@ -76,7 +91,7 @@ async function send() {
     :title="title"
     size="xl"
     fullscreen
-    @close="closeThread"
+    @close="chatRoute.close"
   >
     <div class="flex h-full min-h-0 flex-col">
       <div ref="listEl" class="chat-list">

@@ -163,7 +163,7 @@ async function removeAttachment(name: string) {
 }
 
 // --- чат-обсуждение сдачи (боковая панель) ---
-const { openThread: openChat, unread: chatUnreadMap, chatKey } = useSubmissionChat()
+const { openThreadRoute: openChat, unread: chatUnreadMap, chatKey } = useSubmissionChat()
 function chatUnread(c: { slug: string, aid: string, username: string }): number {
   return chatUnreadMap.value[chatKey(c)] ?? 0
 }
