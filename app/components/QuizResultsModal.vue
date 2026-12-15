@@ -43,7 +43,7 @@ const fmtDate = (iso: string) => new Date(iso).toLocaleString('ru-RU', { dateSty
 </script>
 
 <template>
-  <BaseModal :title="`Результаты: ${title}`" size="lg" fullscreen @close="emit('close')">
+  <BaseModal :title="`Результаты: ${title}`" size="lg" fullscreen swipe-close @close="emit('close')">
     <div class="overflow-y-auto p-1">
       <p v-if="loadError" class="error">{{ loadError }}</p>
       <p v-else-if="!rows.length" class="muted">Пока никто не проходил проверку.</p>

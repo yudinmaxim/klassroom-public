@@ -10,6 +10,8 @@
  * (для коротких подтверждений; кнопки футера встают в ряд).
  * centered — на мобильном обычный центрированный диалог (не fullscreen
  * и не sheet): компактная карточка по центру экрана.
+ * swipeClose — свайп влево по модалке закрывает её (для иммерсивных
+ * просмотрщиков; срабатывает только на touch-устройствах).
  */
 const props = withDefaults(defineProps<{
   title: string
@@ -17,11 +19,13 @@ const props = withDefaults(defineProps<{
   fullscreen?: boolean
   sheet?: boolean
   centered?: boolean
+  swipeClose?: boolean
 }>(), {
   size: undefined,
   fullscreen: false,
   sheet: false,
   centered: false,
+  swipeClose: false,
 })
 const emit = defineEmits<{ close: [] }>()
 
@@ -59,10 +63,31 @@ function unlockScroll() {
 
 onMounted(lockScroll)
 onBeforeUnmount(unlockScroll)
+
+// Свайп влево закрывает модалку. Порог по X с доминированием над Y,
+// чтобы вертикальный скролл контента не закрывал её случайно.
+let touchX = 0
+let touchY = 0
+function onTouchStart(e: TouchEvent) {
+  touchX = e.touches[0]!.clientX
+  touchY = e.touches[0]!.clientY
+}
+function onTouchEnd(e: TouchEvent) {
+  if (!props.swipeClose) return
+  const t = e.changedTouches[0]!
+  const dx = t.clientX - touchX
+  const dy = t.clientY - touchY
+  if (dx < -60 && Math.abs(dx) > Math.abs(dy) * 1.5) emit('close')
+}
 </script>
 
 <template>
-  <div class="modal-backdrop" @click.self="emit('close')">
+  <div
+    class="modal-backdrop"
+    @click.self="emit('close')"
+    @touchstart="onTouchStart"
+    @touchend="onTouchEnd"
+  >
     <div
       class="modal"
       role="dialog"
