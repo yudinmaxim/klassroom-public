@@ -14,24 +14,31 @@ const { data, refresh } = await useFetch<{ quizzes: QuizSummary[] }>(
 )
 const quizzes = computed(() => data.value?.quizzes ?? [])
 
-const editorOpen = ref(false)
-const editing = ref<QuizSummary | null>(null)
+// Модалки проверок живут в query-параметрах роута (?quizRun/?quizResults/?quizEdit)
+// — «Назад» браузера закрывает их, deep-link открывает.
+const runModal = useRouteModal('quizRun')
+const resultsModal = useRouteModal('quizResults')
+const editModal = useRouteModal('quizEdit')
+
 const deleting = ref<QuizSummary | null>(null)
-const resultsFor = ref<QuizSummary | null>(null)
-const taking = ref<QuizSummary | null>(null)
 const deleteError = ref('')
 
+const resultsQuiz = computed(() =>
+  quizzes.value.find(q => q.id === resultsModal.routeValue.value) ?? null,
+)
+const editQuizId = computed(() => {
+  const v = editModal.routeValue.value
+  return v && v !== 'new' ? v : null
+})
+
 function openCreate() {
-  editing.value = null
-  editorOpen.value = true
+  void editModal.open('new')
 }
 function openEdit(q: QuizSummary) {
-  editing.value = q
-  editorOpen.value = true
+  void editModal.open(q.id)
 }
 async function onSaved() {
-  editorOpen.value = false
-  editing.value = null
+  await editModal.close()
   await refresh()
 }
 async function confirmDelete() {
@@ -65,8 +72,8 @@ const fmtDate = (iso: string) => new Date(iso).toLocaleString('ru-RU', { dateSty
         :key="q.id"
         class="flex items-center gap-3 px-3-5 py-2-5 border border-line rounded-field bg-card max-w-[480px] cursor-pointer hover:border-accent"
         tabindex="0"
-        @click="taking = q"
-        @keydown.enter="taking = q"
+        @click="runModal.open(q.id)"
+        @keydown.enter="runModal.open(q.id)"
       >
         <div class="flex-1 min-w-0">
           <span class="font-semibold">{{ q.title }}</span>
@@ -78,13 +85,13 @@ const fmtDate = (iso: string) => new Date(iso).toLocaleString('ru-RU', { dateSty
           </p>
         </div>
         <div v-if="canEdit" class="flex gap-1" @click.stop>
-          <IconBtn icon="lucide:users" label="Результаты" @click="resultsFor = q" />
+          <IconBtn icon="lucide:users" label="Результаты" @click="resultsModal.open(q.id)" />
           <template v-if="editable">
             <IconBtn icon="lucide:pencil" label="Редактировать" @click="openEdit(q)" />
             <IconBtn icon="lucide:trash-2" label="Удалить" danger @click="deleting = q" />
           </template>
         </div>
-        <button v-else class="text-md whitespace-nowrap" @click.stop="taking = q">
+        <button v-else class="text-md whitespace-nowrap" @click.stop="runModal.open(q.id)">
           {{ q.myAttempts ? 'Пройти ещё раз' : 'Пройти' }}
         </button>
       </li>
@@ -92,28 +99,28 @@ const fmtDate = (iso: string) => new Date(iso).toLocaleString('ru-RU', { dateSty
     <p v-else class="muted">Проверок пока нет — материал можно пройти без самопроверки.</p>
 
     <QuizEditorModal
-      v-if="editorOpen"
+      v-if="editModal.routeValue.value"
       :slug="slug"
       :material-id="materialId"
-      :quiz-id="editing?.id ?? null"
+      :quiz-id="editQuizId"
       @saved="onSaved"
-      @close="editorOpen = false; editing = null"
+      @close="editModal.close"
     />
     <QuizRunnerModal
-      v-if="taking"
+      v-if="runModal.routeValue.value"
       :slug="slug"
       :material-id="materialId"
-      :quiz-id="taking.id"
+      :quiz-id="runModal.routeValue.value"
       @submitted="refresh()"
-      @close="taking = null"
+      @close="runModal.close"
     />
     <QuizResultsModal
-      v-if="resultsFor"
+      v-if="resultsQuiz"
       :slug="slug"
       :material-id="materialId"
-      :quiz-id="resultsFor.id"
-      :title="resultsFor.title"
-      @close="resultsFor = null"
+      :quiz-id="resultsQuiz.id"
+      :title="resultsQuiz.title"
+      @close="resultsModal.close"
     />
     <ConfirmModal
       v-if="deleting"
