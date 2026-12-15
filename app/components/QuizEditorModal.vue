@@ -100,10 +100,7 @@ async function moveQuestion(i: number, dir: -1 | 1) {
     el.style.transition = 'transform 0.25s ease'
     el.style.transform = ''
   }
-  // докрутка — после завершения FLIP, чтобы скролл не спорил с анимацией
-  setTimeout(() => {
-    questionCards()[j]?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' })
-  }, reduced ? 0 : 260)
+  questionCards()[j]?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' })
 }
 
 function addOption(qu: QuizQuestion) {
