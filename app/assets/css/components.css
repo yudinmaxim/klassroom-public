@@ -152,6 +152,16 @@ label.check input[type="checkbox"]:indeterminate {
 /* в .row чекбокс опускаем к нижнему краю — выравниваем текст с инпутами */
 .row > label.check { align-self: flex-end; padding-bottom: var(--space-2-5); }
 
+/* LinksField: строка ссылки. На мобильном — две линии:
+   ручка+название+удаление, затем url на всю ширину (order:1 —
+   в DOM url идёт перед кнопкой удаления, визуально она в первой строке). */
+.link-title { position: relative; display: flex; flex: none; flex-basis: 220px; }
+.link-url { flex: 1; min-width: 0; }
+@media (max-width: 640px) {
+  .link-title { flex: 1 1 calc(100% - 66px); }
+  .link-url { flex: 1 1 100%; order: 1; }
+}
+
 /* Кнопка без класса — нейтральное secondary-действие (bg-soft).
    .primary — главное действие, .danger-btn — разрушительное. */
 button {

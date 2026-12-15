@@ -127,7 +127,7 @@ defineExpose({ validLinks })
       class="flex flex-col gap-1"
       data-link-row
     >
-    <div class="flex gap-2 items-center">
+    <div class="flex gap-2 items-center max-sm:flex-wrap">
       <span
         class="flex-none w-[18px] grid place-items-center text-muted cursor-grab active:cursor-grabbing hover:text-accent"
         draggable="true"
@@ -136,7 +136,7 @@ defineExpose({ validLinks })
       >
         <Icon name="lucide:grip-vertical" class="w-3-5 h-3-5" />
       </span>
-      <div class="relative flex-none basis-[220px] flex">
+      <div class="link-title">
         <input
           :value="l.title"
           class="w-full pr-8"
@@ -157,7 +157,7 @@ defineExpose({ validLinks })
       </div>
       <input
         :value="l.url"
-        class="flex-1 min-w-0"
+        class="link-url"
         :class="{ 'opacity-60': fetching === i }"
         placeholder="example.com или https://…"
         maxlength="2000"
