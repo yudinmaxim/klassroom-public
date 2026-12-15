@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { ExternalLink } from '#shared/types'
 import { normalizeExternalUrl, isHttpUrl } from '#shared/url'
-import { LINK_DRAG_MIME, externalLinkRefMatches } from '~/utils/file-ref'
+import { externalLinkRefMatches } from '~/utils/file-ref'
 
 /**
  * Редактор блока «Ссылки»: строки «название + URL», добавление/удаление.
@@ -91,14 +91,16 @@ function onUrlKeydown(i: number, e: KeyboardEvent) {
   }
 }
 
-/** Перетаскивание строки в md-редактор → вставка `[title](url)`. */
-function onDragStart(i: number, e: DragEvent) {
-  const l = props.modelValue[i]
-  if (!l?.url) { e.preventDefault(); return }
-  const url = normalizeExternalUrl(l.url)
-  e.dataTransfer?.setData(LINK_DRAG_MIME, JSON.stringify({ title: l.title, url }))
-  e.dataTransfer?.setData('text/plain', url)
-  e.dataTransfer?.setData('text/uri-list', url)
+/** Перемещение ссылки на позицию dir (−1 вверх, +1 вниз). */
+function move(i: number, dir: -1 | 1) {
+  const j = i + dir
+  if (j < 0 || j >= props.modelValue.length) return
+  const next = [...props.modelValue]
+  const [item] = next.splice(i, 1)
+  if (item) next.splice(j, 0, item)
+  blockError.value = ''
+  blockIndex.value = null
+  emit('update:modelValue', next)
 }
 
 /** Валидные ссылки для сохранения: оба поля заполнены, url — http(s). */
@@ -116,9 +118,9 @@ defineExpose({ validLinks })
       <summary>Как работать со ссылками</summary>
       <p class="muted mb-0-5 mt-1-5 text-xs leading-[1.45]">
         Внешние источники: видео, статьи, тренажёры. Enter в поле адреса подтянет
-        название страницы, а за ручку ссылку можно перетащить в текст — вставится
-        markdown-ссылка. Ссылки из текста попадают сюда автоматически при сохранении.
-        Ссылку, которая есть в тексте, удалить нельзя — сначала уберите её оттуда.
+        название страницы, стрелки меняют порядок ссылок. Ссылки из текста попадают
+        сюда автоматически при сохранении. Ссылку, которая есть в тексте, удалить
+        нельзя — сначала уберите её оттуда.
       </p>
     </details>
     <div
@@ -128,14 +130,26 @@ defineExpose({ validLinks })
       data-link-row
     >
     <div class="flex gap-2 items-center max-sm:flex-wrap">
-      <span
-        class="flex-none w-[18px] grid place-items-center text-muted cursor-grab active:cursor-grabbing hover:text-accent"
-        draggable="true"
-        title="Перетащите в текст — вставится markdown-ссылка"
-        @dragstart="onDragStart(i, $event)"
-      >
-        <Icon name="lucide:grip-vertical" class="w-3-5 h-3-5" />
-      </span>
+      <div class="flex flex-none flex-col w-[18px]">
+        <button
+          class="w-[18px] h-4 grid place-items-center p-0 border-0 rounded-control bg-transparent text-muted cursor-pointer hover:text-accent disabled:opacity-30 disabled:cursor-default"
+          :disabled="i === 0"
+          aria-label="Переместить ссылку выше"
+          title="Переместить выше"
+          @click="move(i, -1)"
+        >
+          <Icon name="lucide:arrow-up" class="w-3 h-3" />
+        </button>
+        <button
+          class="w-[18px] h-4 grid place-items-center p-0 border-0 rounded-control bg-transparent text-muted cursor-pointer hover:text-accent disabled:opacity-30 disabled:cursor-default"
+          :disabled="i === modelValue.length - 1"
+          aria-label="Переместить ссылку ниже"
+          title="Переместить ниже"
+          @click="move(i, 1)"
+        >
+          <Icon name="lucide:arrow-down" class="w-3 h-3" />
+        </button>
+      </div>
       <div class="link-title">
         <input
           :value="l.title"
