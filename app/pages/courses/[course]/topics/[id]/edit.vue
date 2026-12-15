@@ -3,12 +3,8 @@ import type { DocPayload, ExternalLink } from '#shared/types'
 import { errText } from '#shared/errors'
 import { useCourseContext } from '~/composables/useCourseContext'
 import { PUBLIC_GROUP } from '#shared/types'
-import { MdEditor } from 'md-editor-v3'
-import 'md-editor-v3/lib/style.css'
-import type { MdEditorExpose } from '~/composables/useEditorFileDrop'
-import { normalizeExternalUrl, isHttpUrl, urlDomain } from '#shared/url'
-import { extractExternalLinks, attachmentRefMatches } from '~/utils/file-ref'
-import { useMediaQuery } from '~/composables/useMediaQuery'
+import { attachmentRefMatches } from '~/utils/file-ref'
+import { syncExternalLinks, validExternalLinks } from '~/utils/links'
 
 /**
  * Редактирование темы — отдельный роут /topics/<id>/edit.
@@ -74,46 +70,7 @@ function editSnapshot() {
   return JSON.stringify({ t: form.title, c: form.content, l: form.links, g: form.groups })
 }
 const dirty = computed(() => !!material.value && editSnapshot() !== savedSnapshot.value)
-
-// drag-and-drop чипов вложений/ссылок и файлов ОС в редактор → markdown
-const topicEditor = ref<MdEditorExpose | null>(null)
-const topicDrop = useEditorFileDrop(topicEditor, () => docPayload.value?.attachments ?? [], {
-  onOsFiles: uploadOsFiles,
-})
-
-// Мобильный редактор: одна кнопка «previewOnly» первой в тулбаре —
-// заменяет всю область редактора на предпросмотр. «preview» (сплит)
-// на мобильном убран. Превью изначально выключено.
-// На десктопе — split-превью (preview=true) и обычный тулбар.
-const isMobile = useMediaQuery('(max-width: 640px)')
-const editorToolbars = computed(() =>
-  isMobile.value
-    ? ['previewOnly' as const, ...MD_TOOLBARS.filter(t => t !== 'preview')]
-    : MD_TOOLBARS,
-)
-
-const leaveConfirmOpen = ref(false)
-let leaveResolve: ((v: boolean) => void) | null = null
-const leaveGuard = () => {
-  if (!dirty.value) return true
-  return new Promise<boolean>((resolve) => {
-    leaveResolve = resolve
-    leaveConfirmOpen.value = true
-  })
-}
-onBeforeRouteLeave(leaveGuard)
-function answerLeave(stay: boolean) {
-  leaveConfirmOpen.value = false
-  leaveResolve?.(stay)
-  leaveResolve = null
-}
-function onBeforeUnload(e: BeforeUnloadEvent) {
-  if (!dirty.value) return
-  e.preventDefault()
-  e.returnValue = ''
-}
-onMounted(() => window.addEventListener('beforeunload', onBeforeUnload))
-onBeforeUnmount(() => window.removeEventListener('beforeunload', onBeforeUnload))
+const { leaveConfirmOpen, answerLeave, leaveMessage } = useUnsavedGuard(dirty, 'Тема не сохранена')
 
 // «Отмена» — обычный переход на просмотр: dirty перехватит leaveGuard
 function cancelEdit() {
@@ -123,30 +80,14 @@ function cancelEdit() {
 const saveError = ref('')
 const saving = ref(false)
 
-/** Ссылка из текста → в блок «Ссылки» (дедуп по url, title = текст или домен). */
-function syncLinksFromContent() {
-  for (const l of extractExternalLinks(form.content)) {
-    const url = normalizeExternalUrl(l.url)
-    if (!isHttpUrl(url)) continue
-    if (form.links.some(x => normalizeExternalUrl(x.url.trim()) === url)) continue
-    if (form.links.length >= 50) break
-    form.links.push({ title: (l.title || urlDomain(url)).slice(0, 120), url })
-  }
-}
-
-const validFormLinks = () =>
-  form.links
-    .map(l => ({ title: l.title.trim(), url: normalizeExternalUrl(l.url.trim()) }))
-    .filter(l => l.title && isHttpUrl(l.url))
-
 async function save() {
   saving.value = true
   saveError.value = ''
   try {
-    syncLinksFromContent()
+    syncExternalLinks(form.links, form.content)
     await $fetch(`/api/courses/${slug.value}/topics/${materialId.value}`, {
       method: 'PATCH',
-      body: { title: form.title, content: form.content, links: validFormLinks(), groups: form.groups },
+      body: { title: form.title, content: form.content, links: validExternalLinks(form.links), groups: form.groups },
     })
     await refresh()
     savedSnapshot.value = ''
@@ -161,6 +102,7 @@ async function save() {
 // --- вложения ---
 const uploadError = ref('')
 const uploadBusy = ref(false)
+const topicEditor = ref<{ highlight: (i: number, l: number) => void } | null>(null)
 
 async function uploadAttachment(file: File): Promise<boolean> {
   uploadError.value = ''
@@ -193,10 +135,7 @@ async function uploadOsFiles(files: File[]): Promise<string[]> {
 
 /** Выделить место в редакторе (для подсветки ссылки на файл). */
 function highlightInEditor(index: number, length: number) {
-  const view = topicEditor.value?.getEditorView?.()
-  if (!view) return
-  view.dispatch({ selection: { anchor: index, head: index + length }, scrollIntoView: true })
-  view.focus()
+  topicEditor.value?.highlight(index, length)
 }
 
 async function removeAttachment(name: string) {
@@ -237,22 +176,14 @@ const attachmentUrl = (name: string) =>
         Название
         <input v-model="form.title">
       </label>
-      <div
-        class="md-editor-wrap mt-2-5"
-        @dragover="topicDrop.onDragover"
-        @dragleave="topicDrop.onDragleave"
-        @drop="topicDrop.onDrop"
-      >
-        <MdEditor
-          id="klassroom-topic-edit-editor"
-          :key="isMobile ? 'mobile' : 'desktop'"
-          ref="topicEditor"
-          v-model="form.content"
-          language="en-US"
-          :toolbars="editorToolbars"
-          :preview="!isMobile"
-        />
-      </div>
+      <MdEditorField
+        id="klassroom-topic-edit-editor"
+        ref="topicEditor"
+        v-model="form.content"
+        :attachments="docPayload?.attachments ?? []"
+        :on-os-files="uploadOsFiles"
+        class="mt-2-5"
+      />
       <div class="mt-3-5">
         <h3 class="mb-1-5">Вложения</h3>
         <details class="hint">
@@ -297,7 +228,7 @@ const attachmentUrl = (name: string) =>
   <ConfirmModal
     v-if="leaveConfirmOpen"
     title="Несохранённые изменения"
-    message="Тема не сохранена. Уйти без сохранения?"
+    :message="leaveMessage"
     confirm-label="Уйти без сохранения"
     danger
     @confirm="answerLeave(true)"

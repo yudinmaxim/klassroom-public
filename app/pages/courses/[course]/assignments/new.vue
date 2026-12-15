@@ -2,11 +2,7 @@
 import { errText } from '#shared/errors'
 import type { ExternalLink } from '#shared/types'
 import { useCourseContext } from '~/composables/useCourseContext'
-import { MdEditor } from 'md-editor-v3'
-import 'md-editor-v3/lib/style.css'
-import { useEditorFileDrop, type MdEditorExpose } from '~/composables/useEditorFileDrop'
-import { normalizeExternalUrl, isHttpUrl, urlDomain } from '#shared/url'
-import { extractExternalLinks } from '~/utils/file-ref'
+import { syncExternalLinks, validExternalLinks } from '~/utils/links'
 import { PUBLIC_GROUP } from '#shared/types'
 
 const route = useRoute()
@@ -42,38 +38,18 @@ const saving = ref(false)
 const canSave = computed(() => form.title.trim().length >= 3)
 
 // drag-and-drop чипов ссылок в редактор описания → markdown-ссылка
-const descEditor = ref<MdEditorExpose | null>(null)
-const descDrop = useEditorFileDrop(descEditor, () => [])
+const descEditor = ref<{ highlight: (i: number, l: number) => void } | null>(null)
 
 /** Выделить место в редакторе (для подсветки ссылки при блокировке удаления). */
 function highlightInEditor(index: number, length: number) {
-  const view = descEditor.value?.getEditorView?.()
-  if (!view) return
-  view.dispatch({ selection: { anchor: index, head: index + length }, scrollIntoView: true })
-  view.focus()
+  descEditor.value?.highlight(index, length)
 }
-
-/** Ссылки из текста → в блок «Ссылки» (дедуп по url). */
-function syncLinksFromContent() {
-  for (const l of extractExternalLinks(form.description)) {
-    const url = normalizeExternalUrl(l.url)
-    if (!isHttpUrl(url)) continue
-    if (form.links.some(x => normalizeExternalUrl(x.url.trim()) === url)) continue
-    if (form.links.length >= 50) break
-    form.links.push({ title: (l.title || urlDomain(url)).slice(0, 120), url })
-  }
-}
-
-const validFormLinks = () =>
-  form.links
-    .map(l => ({ title: l.title.trim(), url: normalizeExternalUrl(l.url.trim()) }))
-    .filter(l => l.title && isHttpUrl(l.url))
 
 async function save() {
   saving.value = true
   saveError.value = ''
   try {
-    syncLinksFromContent()
+    syncExternalLinks(form.links, form.description)
     const res = await $fetch<{ assignment: { slug: string } }>(
       `/api/courses/${slug.value}/assignments`,
       {
@@ -84,7 +60,7 @@ async function save() {
           maxPoints: form.maxPoints,
           description: form.description,
           allowResubmit: form.allowResubmit,
-          links: validFormLinks(),
+          links: validExternalLinks(form.links),
           groups: form.groups,
         },
       },
@@ -126,20 +102,12 @@ async function save() {
           Разрешить пересдачу
         </label>
       </div>
-      <div
-        class="md-editor-wrap mt-2-5"
-        @dragover="descDrop.onDragover"
-        @dragleave="descDrop.onDragleave"
-        @drop="descDrop.onDrop"
-      >
-        <MdEditor
-          id="klassroom-assignment-new-editor"
-          ref="descEditor"
-          v-model="form.description"
-          language="en-US"
-          :toolbars="MD_TOOLBARS"
-        />
-      </div>
+      <MdEditorField
+        id="klassroom-assignment-new-editor"
+        ref="descEditor"
+        v-model="form.description"
+        class="mt-2-5"
+      />
       <div class="mt-3-5">
         <h3 class="mb-1-5">Ссылки</h3>
         <LinksField v-model="form.links" :content="form.description" :highlight="highlightInEditor" />

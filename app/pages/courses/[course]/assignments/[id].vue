@@ -3,10 +3,6 @@ import type { Assignment, Submission, SubmissionVersion } from '#shared/types'
 import { errText } from '#shared/errors'
 import { useCourseContext } from '~/composables/useCourseContext'
 import { onNotification } from '~/composables/useNotifications'
-import { MdEditor } from 'md-editor-v3'
-import 'md-editor-v3/lib/style.css'
-import type { MdEditorExpose } from '~/composables/useEditorFileDrop'
-import { useEditorFileDrop } from '~/composables/useEditorFileDrop'
 
 const route = useRoute()
 const slug = computed(() => String(route.params.course))
@@ -87,10 +83,7 @@ const submitBusy = ref(false)
 const submitError = ref('')
 
 // drag-and-drop чипов вложений сдачи в редактор ответа → markdown-ссылка на файл
-const answerEditor = ref<MdEditorExpose | null>(null)
-const answerDrop = useEditorFileDrop(answerEditor, () => mySubmission.value?.attachments ?? [], {
-  onOsFiles: uploadOsAnswerFiles,
-})
+const answerEditor = ref<{ highlight: (i: number, l: number) => void } | null>(null)
 
 // --- редактор ответа + вложения сдачи ---
 const attachBusy = ref(false)
@@ -143,10 +136,7 @@ async function uploadOsAnswerFiles(files: File[]): Promise<string[]> {
 
 /** Выделить место в редакторе ответа (для подсветки ссылки на файл). */
 function highlightAnswerRef(index: number, length: number) {
-  const view = answerEditor.value?.getEditorView?.()
-  if (!view) return
-  view.dispatch({ selection: { anchor: index, head: index + length }, scrollIntoView: true })
-  view.focus()
+  answerEditor.value?.highlight(index, length)
 }
 
 async function removeAttachment(name: string) {
@@ -398,19 +388,14 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
           </div>
           <template v-if="assignment.canResubmit">
             <h3 class="mt-3-5 mb-2">Ответ на задание</h3>
-            <div
-              class="md-editor-wrap sm"
-              @dragover="answerDrop.onDragover"
-              @dragleave="answerDrop.onDragleave"
-              @drop="answerDrop.onDrop"
-            >
-              <MdEditor
-                ref="answerEditor"
-                v-model="answer"
-                language="en-US"
-                :toolbars="MD_TOOLBARS"
-              />
-            </div>
+            <MdEditorField
+              ref="answerEditor"
+              v-model="answer"
+              :attachments="mySubmission?.attachments ?? []"
+              :on-os-files="uploadOsAnswerFiles"
+              compact
+              class="mt-2-5"
+            />
             <div class="row mt-2-5">
               <AttachmentField
                 :items="mySubmission?.attachments ?? []"
@@ -433,19 +418,14 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
         </template>
         <template v-else>
           <h3 class="mt-3-5 mb-2">Ответ на задание</h3>
-          <div
-            class="md-editor-wrap sm"
-            @dragover="answerDrop.onDragover"
-            @dragleave="answerDrop.onDragleave"
-            @drop="answerDrop.onDrop"
-          >
-            <MdEditor
-              ref="answerEditor"
-              v-model="answer"
-              language="en-US"
-              :toolbars="MD_TOOLBARS"
-            />
-          </div>
+          <MdEditorField
+            ref="answerEditor"
+            v-model="answer"
+            :attachments="mySubmission?.attachments ?? []"
+            :on-os-files="uploadOsAnswerFiles"
+            compact
+            class="mt-2-5"
+          />
         </template>
         <p v-if="submitError" class="error">{{ submitError }}</p>
         <button

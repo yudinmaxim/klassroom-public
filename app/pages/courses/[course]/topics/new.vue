@@ -2,13 +2,8 @@
 import { errText } from '#shared/errors'
 import type { ExternalLink } from '#shared/types'
 import { useCourseContext } from '~/composables/useCourseContext'
-import { MdEditor } from 'md-editor-v3'
-import 'md-editor-v3/lib/style.css'
-import { useEditorFileDrop, type MdEditorExpose } from '~/composables/useEditorFileDrop'
-import { normalizeExternalUrl, isHttpUrl, urlDomain } from '#shared/url'
-import { extractExternalLinks } from '~/utils/file-ref'
+import { syncExternalLinks, validExternalLinks } from '~/utils/links'
 import { PUBLIC_GROUP } from '#shared/types'
-import { useMediaQuery } from '~/composables/useMediaQuery'
 
 const route = useRoute()
 const slug = computed(() => String(route.params.course))
@@ -30,40 +25,11 @@ watchEffect(() => {
 
 const form = reactive({ title: '', content: '', links: [] as ExternalLink[], groups: [PUBLIC_GROUP] as string[] })
 
-const validLinks = () => form.links.filter(l => l.title.trim() && l.url.trim())
-
-/** Ссылки из текста → в блок «Ссылки» (дедуп по url). */
-function syncLinksFromContent() {
-  for (const l of extractExternalLinks(form.content)) {
-    const url = normalizeExternalUrl(l.url)
-    if (!isHttpUrl(url)) continue
-    if (form.links.some(x => normalizeExternalUrl(x.url.trim()) === url)) continue
-    if (form.links.length >= 50) break
-    form.links.push({ title: (l.title || urlDomain(url)).slice(0, 120), url })
-  }
-}
-
-// drag-and-drop: чипы ссылок и файлы ОС → markdown в редактор
-const topicEditor = ref<MdEditorExpose | null>(null)
-const topicDrop = useEditorFileDrop(topicEditor, () => [], { onOsFiles: uploadOsFiles })
-
-// Мобильный редактор: одна кнопка «previewOnly» первой в тулбаре —
-// заменяет всю область редактора на предпросмотр. «preview» (сплит)
-// на мобильном убран. Превью изначально выключено.
-// На десктопе — split-превью (preview=true) и обычный тулбар.
-const isMobile = useMediaQuery('(max-width: 640px)')
-const editorToolbars = computed(() =>
-  isMobile.value
-    ? ['previewOnly' as const, ...MD_TOOLBARS.filter(t => t !== 'preview')]
-    : MD_TOOLBARS,
-)
+const topicEditor = ref<{ highlight: (i: number, l: number) => void } | null>(null)
 
 /** Выделить место в редакторе (для подсветки ссылки при блокировке удаления). */
 function highlightInEditor(index: number, length: number) {
-  const view = topicEditor.value?.getEditorView?.()
-  if (!view) return
-  view.dispatch({ selection: { anchor: index, head: index + length }, scrollIntoView: true })
-  view.focus()
+  topicEditor.value?.highlight(index, length)
 }
 
 const saveError = ref('')
@@ -75,7 +41,7 @@ async function ensureCreated(): Promise<string> {
   if (createdId.value) return createdId.value
   const created = await $fetch<{ material: { id: string } }>(
     `/api/courses/${slug.value}/topics`,
-    { method: 'POST', body: { title: form.title, type: 'doc', content: form.content, links: validLinks(), groups: form.groups } },
+    { method: 'POST', body: { title: form.title, type: 'doc', content: form.content, links: validExternalLinks(form.links), groups: form.groups } },
   )
   createdId.value = created.material.id
   return createdId.value
@@ -85,14 +51,14 @@ async function save() {
   saving.value = true
   saveError.value = ''
   try {
-    syncLinksFromContent()
+    syncExternalLinks(form.links, form.content)
     const existed = !!createdId.value
     const target = await ensureCreated()
     if (existed) {
       // тема создана лениво при вложении — досохраняем последние правки
       await $fetch(`/api/courses/${slug.value}/topics/${target}`, {
         method: 'PATCH',
-        body: { title: form.title, content: form.content, links: validLinks(), groups: form.groups },
+        body: { title: form.title, content: form.content, links: validExternalLinks(form.links), groups: form.groups },
       })
     }
     await navigateTo(`/courses/${slug.value}/topics/${target}`)
@@ -178,22 +144,13 @@ async function uploadOsFiles(files: File[]): Promise<string[]> {
         Название
         <input v-model="form.title">
       </label>
-      <div
-        class="md-editor-wrap mt-2-5"
-        @dragover="topicDrop.onDragover"
-        @dragleave="topicDrop.onDragleave"
-        @drop="topicDrop.onDrop"
-      >
-        <MdEditor
-          id="klassroom-topic-new-editor"
-          :key="isMobile ? 'mobile' : 'desktop'"
-          ref="topicEditor"
-          v-model="form.content"
-          language="en-US"
-          :toolbars="editorToolbars"
-          :preview="!isMobile"
-        />
-      </div>
+      <MdEditorField
+        id="klassroom-topic-new-editor"
+        ref="topicEditor"
+        v-model="form.content"
+        :on-os-files="uploadOsFiles"
+        class="mt-2-5"
+      />
       <div class="mt-3-5">
         <h3 class="mb-1-5">Вложения</h3>
         <details v-if="!canAttach" class="hint">

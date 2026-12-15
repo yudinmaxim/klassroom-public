@@ -106,29 +106,7 @@ function settingsSnapshot() {
   return JSON.stringify({ t: form.title, d: form.description, s: form.scaleType })
 }
 const dirty = computed(() => !!course.value && settingsSnapshot() !== savedSnapshot.value)
-
-const leaveConfirmOpen = ref(false)
-let leaveResolve: ((v: boolean) => void) | null = null
-const leaveGuard = () => {
-  if (!dirty.value) return true
-  return new Promise<boolean>((resolve) => {
-    leaveResolve = resolve
-    leaveConfirmOpen.value = true
-  })
-}
-onBeforeRouteLeave(leaveGuard)
-function answerLeave(stay: boolean) {
-  leaveConfirmOpen.value = false
-  leaveResolve?.(stay)
-  leaveResolve = null
-}
-function onBeforeUnload(e: BeforeUnloadEvent) {
-  if (!dirty.value) return
-  e.preventDefault()
-  e.returnValue = ''
-}
-onMounted(() => window.addEventListener('beforeunload', onBeforeUnload))
-onBeforeUnmount(() => window.removeEventListener('beforeunload', onBeforeUnload))
+const { leaveConfirmOpen, answerLeave, leaveMessage } = useUnsavedGuard(dirty, 'Настройки курса не сохранены')
 
 // «Отмена» — обычный переход на просмотр: dirty перехватит leaveGuard
 function cancelEdit() {
@@ -224,7 +202,7 @@ async function saveSettings() {
   <ConfirmModal
     v-if="leaveConfirmOpen"
     title="Несохранённые изменения"
-    message="Настройки курса не сохранены. Уйти без сохранения?"
+    :message="leaveMessage"
     confirm-label="Уйти без сохранения"
     danger
     @confirm="answerLeave(true)"

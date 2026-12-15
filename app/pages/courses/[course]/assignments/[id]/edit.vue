@@ -2,11 +2,7 @@
 import type { Assignment, ExternalLink } from '#shared/types'
 import { errText } from '#shared/errors'
 import { useCourseContext } from '~/composables/useCourseContext'
-import { MdEditor } from 'md-editor-v3'
-import 'md-editor-v3/lib/style.css'
-import { useEditorFileDrop, type MdEditorExpose } from '~/composables/useEditorFileDrop'
-import { normalizeExternalUrl, isHttpUrl, urlDomain } from '#shared/url'
-import { extractExternalLinks } from '~/utils/file-ref'
+import { syncExternalLinks, validExternalLinks } from '~/utils/links'
 
 /**
  * Редактирование задания — отдельный роут /assignments/<id>/edit.
@@ -83,29 +79,7 @@ function editSnapshot() {
   })
 }
 const dirty = computed(() => !!assignment.value && editSnapshot() !== savedSnapshot.value)
-
-const leaveConfirmOpen = ref(false)
-let leaveResolve: ((v: boolean) => void) | null = null
-const leaveGuard = () => {
-  if (!dirty.value) return true
-  return new Promise<boolean>((resolve) => {
-    leaveResolve = resolve
-    leaveConfirmOpen.value = true
-  })
-}
-onBeforeRouteLeave(leaveGuard)
-function answerLeave(stay: boolean) {
-  leaveConfirmOpen.value = false
-  leaveResolve?.(stay)
-  leaveResolve = null
-}
-function onBeforeUnload(e: BeforeUnloadEvent) {
-  if (!dirty.value) return
-  e.preventDefault()
-  e.returnValue = ''
-}
-onMounted(() => window.addEventListener('beforeunload', onBeforeUnload))
-onBeforeUnmount(() => window.removeEventListener('beforeunload', onBeforeUnload))
+const { leaveConfirmOpen, answerLeave, leaveMessage } = useUnsavedGuard(dirty, 'Задание не сохранено')
 
 // «Отмена» — обычный переход на просмотр: dirty перехватит leaveGuard
 function cancelEdit() {
@@ -113,32 +87,12 @@ function cancelEdit() {
 }
 
 // drag-and-drop чипов ссылок в редактор описания → markdown-ссылка
-const descEditor = ref<MdEditorExpose | null>(null)
-const descDrop = useEditorFileDrop(descEditor, () => [])
+const descEditor = ref<{ highlight: (i: number, l: number) => void } | null>(null)
 
 /** Выделить место в редакторе (для подсветки ссылки при блокировке удаления). */
 function highlightDescRef(index: number, length: number) {
-  const view = descEditor.value?.getEditorView?.()
-  if (!view) return
-  view.dispatch({ selection: { anchor: index, head: index + length }, scrollIntoView: true })
-  view.focus()
+  descEditor.value?.highlight(index, length)
 }
-
-/** Ссылки из текста → в блок «Ссылки» (дедуп по url). */
-function syncLinksFromContent() {
-  for (const l of extractExternalLinks(form.description)) {
-    const url = normalizeExternalUrl(l.url)
-    if (!isHttpUrl(url)) continue
-    if (form.links.some(x => normalizeExternalUrl(x.url.trim()) === url)) continue
-    if (form.links.length >= 50) break
-    form.links.push({ title: (l.title || urlDomain(url)).slice(0, 120), url })
-  }
-}
-
-const validFormLinks = () =>
-  form.links
-    .map(l => ({ title: l.title.trim(), url: normalizeExternalUrl(l.url.trim()) }))
-    .filter(l => l.title && isHttpUrl(l.url))
 
 const saveError = ref('')
 const saving = ref(false)
@@ -147,7 +101,7 @@ async function save() {
   saving.value = true
   saveError.value = ''
   try {
-    syncLinksFromContent()
+    syncExternalLinks(form.links, form.description)
     await $fetch(`/api/courses/${slug.value}/assignments/${aid.value}`, {
       method: 'PATCH',
       body: {
@@ -156,7 +110,7 @@ async function save() {
         maxPoints: form.maxPoints,
         description: form.description,
         allowResubmit: form.allowResubmit,
-        links: validFormLinks(),
+        links: validExternalLinks(form.links),
         groups: form.groups,
       },
     })
@@ -203,20 +157,11 @@ async function save() {
           Разрешить пересдачу
         </label>
       </div>
-      <div
-        class="md-editor-wrap mt-2-5"
-        @dragover="descDrop.onDragover"
-        @dragleave="descDrop.onDragleave"
-        @drop="descDrop.onDrop"
-      >
-        <MdEditor
-          id="klassroom-assignment-edit-editor"
-          ref="descEditor"
-          v-model="form.description"
-          language="en-US"
-          :toolbars="MD_TOOLBARS"
-        />
-      </div>
+      <MdEditorField
+        id="klassroom-assignment-edit-editor"
+        ref="descEditor"
+        v-model="form.description"
+      />
       <div class="mt-3-5">
         <h3 class="mb-1-5">Ссылки</h3>
         <LinksField v-model="form.links" :content="form.description" :highlight="highlightDescRef" />
@@ -243,7 +188,7 @@ async function save() {
   <ConfirmModal
     v-if="leaveConfirmOpen"
     title="Несохранённые изменения"
-    message="Задание не сохранено. Уйти без сохранения?"
+    :message="leaveMessage"
     confirm-label="Уйти без сохранения"
     danger
     @confirm="answerLeave(true)"
