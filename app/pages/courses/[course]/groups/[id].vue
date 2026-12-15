@@ -46,8 +46,9 @@ watchEffect(() => {
     : [{ label: 'Курсы', to: '/' }]
 })
 
-// --- название (боковая модалка) ---
-const editOpen = ref(false)
+// --- название (?group=edit) ---
+const groupModal = useRouteModal('group')
+const editOpen = computed(() => groupModal.routeValue.value === 'edit')
 const titleDraft = ref('')
 const savingTitle = ref(false)
 watch(group, (g) => { if (g) titleDraft.value = g.title }, { immediate: true })
@@ -62,7 +63,7 @@ async function saveTitle() {
       method: 'PATCH',
       body: { title: titleDraft.value.trim() },
     })
-    editOpen.value = false
+    await groupModal.close()
     await load()
   } catch (e) {
     error.value = errText(e, 'Не удалось переименовать группу')
@@ -136,7 +137,7 @@ async function remove() {
     <header class="page-head mb-6">
       <h1 class="page-title">{{ group.title }}</h1>
       <div v-if="canManage" class="page-actions">
-        <IconBtn icon="lucide:pencil" label="Редактировать" @click="editOpen = true" />
+        <IconBtn icon="lucide:pencil" label="Редактировать" @click="groupModal.open('edit')" />
         <IconBtn icon="lucide:trash-2" label="Удалить группу" danger @click="deleteOpen = true" />
       </div>
     </header>
@@ -212,7 +213,7 @@ async function remove() {
       v-if="editOpen"
       title="Редактировать группу"
       size="sm"
-      @close="editOpen = false"
+      @close="groupModal.close"
     >
       <label>
         Название
@@ -220,7 +221,7 @@ async function remove() {
       </label>
       <p v-if="error" class="error">{{ error }}</p>
       <template #foot>
-        <button @click="editOpen = false">Отмена</button>
+        <button @click="groupModal.close">Отмена</button>
         <button
           class="primary"
           :disabled="savingTitle || !titleDirty"

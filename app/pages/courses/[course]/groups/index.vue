@@ -34,16 +34,21 @@ async function load() {
 }
 watch(slug, () => { void load() }, { immediate: true })
 
-// --- создание (модалка) ---
-const createOpen = ref(false)
+// --- создание (модалка, ?group=new) ---
+const groupModal = useRouteModal('group')
+const createOpen = computed(() => groupModal.routeValue.value === 'new')
 const newTitle = ref('')
 const creating = ref(false)
 const createError = ref('')
 
+watch(createOpen, (v) => {
+  if (v) {
+    newTitle.value = ''
+    createError.value = ''
+  }
+})
 function openCreate() {
-  newTitle.value = ''
-  createError.value = ''
-  createOpen.value = true
+  void groupModal.open('new')
 }
 async function create() {
   if (!slug.value || !newTitle.value.trim() || creating.value) return
@@ -54,8 +59,9 @@ async function create() {
       method: 'POST',
       body: { title: newTitle.value.trim() },
     })
-    createOpen.value = false
-    await navigateTo(`/courses/${slug.value}/groups/${g.id}`)
+    // replace: модалка-запись в истории заменяется страницей группы —
+    // «Назад» с неё ведёт на чистый список, а не на переоткрытие формы.
+    await navigateTo(`/courses/${slug.value}/groups/${g.id}`, { replace: true })
   } catch (e) {
     createError.value = errText(e, 'Не удалось создать группу')
   } finally {
@@ -113,7 +119,7 @@ function openGroup(g: CourseGroup) {
       v-if="createOpen"
       title="Новая группа"
       size="sm"
-      @close="createOpen = false"
+      @close="groupModal.close"
     >
       <label>
         Название
@@ -125,7 +131,7 @@ function openGroup(g: CourseGroup) {
       </label>
       <p v-if="createError" class="error mt-2">{{ createError }}</p>
       <template #foot>
-        <button @click="createOpen = false">Отмена</button>
+        <button @click="groupModal.close">Отмена</button>
         <button
           class="primary"
           :disabled="creating || !newTitle.trim()"

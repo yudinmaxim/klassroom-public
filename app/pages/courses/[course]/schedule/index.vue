@@ -18,6 +18,9 @@ watchEffect(() => {
     : [{ label: 'Курсы', to: '/' }]
 })
 
+const route = useRoute()
+const router = useRouter()
+
 const { data } = await useFetch<CourseSchedule>(
   `/api/courses/${slug.value}/schedule`,
   { key: `schedule-${slug.value}` },
@@ -154,8 +157,14 @@ function dayToneClass(d: Date): string {
   return ''
 }
 
-// --- модалка дня: все слоты выбранной даты ---
-const dayModalDate = ref<Date | null>(null)
+// --- модалка дня: все слоты выбранной даты (?day=YYYY-MM-DD) ---
+const dayModal = useRouteModal('day')
+const dayModalDate = computed<Date | null>(() => {
+  const v = dayModal.routeValue.value
+  if (!v) return null
+  const d = new Date(`${v}T00:00:00`)
+  return Number.isNaN(d.getTime()) ? null : d
+})
 const dayModalSlots = computed(() =>
   dayModalDate.value ? slotsOn(dayModalDate.value) : [],
 )
@@ -165,11 +174,12 @@ const dayModalTitle = computed(() =>
     : '',
 )
 function openDay(d: Date) {
-  dayModalDate.value = startOfDay(d)
+  void dayModal.open(isoDay(d))
 }
-function editFromDay(s: ScheduleSlot) {
-  dayModalDate.value = null
-  openEdit(s)
+async function editFromDay(s: ScheduleSlot) {
+  // меняем query одной заменой: день → редактор слота (без лишней записи)
+  const { day: _d, ...rest } = route.query
+  await router.replace({ query: { ...rest, slot: s.id } })
 }
 
 function slotTitle(s: ScheduleSlot): string {
@@ -181,9 +191,14 @@ function slotTitle(s: ScheduleSlot): string {
   return parts.join(' · ')
 }
 
-// --- редактор слота ---
-const editorOpen = ref(false)
-const editing = ref<ScheduleSlot | null>(null)
+// --- редактор слота (?slot=<id|new>) ---
+const slotModal = useRouteModal('slot')
+const editorOpen = computed(() => slotModal.routeValue.value !== null)
+const editing = computed<ScheduleSlot | null>(() => {
+  const v = slotModal.routeValue.value
+  if (!v || v === 'new') return null
+  return slots.value.find(s => s.id === v) ?? null
+})
 const form = ref({
   repeat: 'weekly' as ScheduleRepeat,
   weekday: 1,
@@ -197,35 +212,42 @@ const form = ref({
 const formError = ref('')
 const formBusy = ref(false)
 
-function openCreate(weekday = weekdayOf(new Date())) {
-  editing.value = null
-  form.value = {
-    repeat: 'weekly',
-    weekday,
-    date: isoDay(new Date()),
-    time: '18:00',
-    durationMin: 60,
-    groups: [PUBLIC_GROUP],
-    color: '',
-    note: '',
-  }
+function fillForm(s: ScheduleSlot | null, weekday = weekdayOf(new Date())) {
+  form.value = s
+    ? {
+        repeat: repeatOf(s),
+        weekday: s.weekday ?? 1,
+        date: s.date ?? isoDay(new Date()),
+        time: s.time,
+        durationMin: s.durationMin,
+        groups: [...s.groups],
+        color: s.color ?? '',
+        note: s.note ?? '',
+      }
+    : {
+        repeat: 'weekly',
+        weekday,
+        date: isoDay(new Date()),
+        time: '18:00',
+        durationMin: 60,
+        groups: [PUBLIC_GROUP],
+        color: '',
+        note: '',
+      }
   formError.value = ''
-  editorOpen.value = true
+}
+
+// наполнение формы при открытии/смене записи (deep-link: slots уже загружены)
+watch(() => slotModal.routeValue.value, (v) => {
+  if (!v) return
+  fillForm(v === 'new' ? null : slots.value.find(s => s.id === v) ?? null)
+}, { immediate: true })
+
+function openCreate() {
+  void slotModal.open('new')
 }
 function openEdit(s: ScheduleSlot) {
-  editing.value = s
-  form.value = {
-    repeat: repeatOf(s),
-    weekday: s.weekday ?? 1,
-    date: s.date ?? isoDay(new Date()),
-    time: s.time,
-    durationMin: s.durationMin,
-    groups: [...s.groups],
-    color: s.color ?? '',
-    note: s.note ?? '',
-  }
-  formError.value = ''
-  editorOpen.value = true
+  void slotModal.open(s.id)
 }
 
 async function persistSlots(next: ScheduleSlot[]) {
@@ -268,7 +290,7 @@ async function saveSlot() {
     : [...slots.value, draft]
   try {
     await persistSlots(next)
-    editorOpen.value = false
+    void slotModal.close()
   } catch (e) {
     formError.value = errText(e, 'Не удалось сохранить слот')
   } finally {
@@ -283,7 +305,7 @@ async function deleteSlot() {
   formError.value = ''
   try {
     await persistSlots(slots.value.filter(x => x.id !== s.id))
-    editorOpen.value = false
+    void slotModal.close()
   } catch (e) {
     formError.value = errText(e, 'Не удалось удалить слот')
   } finally {
@@ -449,7 +471,7 @@ async function deleteSlot() {
         v-if="editorOpen"
         :title="editing ? 'Слот расписания' : 'Новый слот'"
         size="md"
-        @close="editorOpen = false"
+        @close="slotModal.close"
       >
         <div class="grid gap-3">
           <div class="row gap-3 items-stretch">
@@ -516,7 +538,7 @@ async function deleteSlot() {
             Удалить
           </button>
           <span class="flex-1" />
-          <button @click="editorOpen = false">Отмена</button>
+          <button @click="slotModal.close">Отмена</button>
           <button
             class="primary"
             :disabled="formBusy || !form.time || (form.repeat === 'once' && !form.date)"
@@ -531,7 +553,7 @@ async function deleteSlot() {
         v-if="dayModalDate"
         :title="dayModalTitle"
         size="md"
-        @close="dayModalDate = null"
+        @close="dayModal.close"
       >
         <div v-if="dayModalSlots.length" class="grid">
           <button

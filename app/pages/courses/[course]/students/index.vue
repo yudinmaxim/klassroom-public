@@ -51,15 +51,17 @@ async function addToGroup(username: string, groupId: string) {
   }
 }
 
-// создание группы с предустановленным учеником
-const newGroupFor = ref('')
+// создание группы с предустановленным учеником (?groupNew=<username>)
 const newGroupTitle = ref('')
 const newGroupBusy = ref(false)
 const newGroupError = ref('')
-function openNewGroup(username: string) {
-  newGroupFor.value = username
+const newGroupFor = computed(() => newGroupModal.routeValue.value ?? '')
+watch(newGroupFor, () => {
   newGroupTitle.value = ''
   newGroupError.value = ''
+})
+function openNewGroup(username: string) {
+  void newGroupModal.open(username)
 }
 async function createGroupWithStudent() {
   if (!newGroupFor.value || !newGroupTitle.value.trim() || newGroupBusy.value) return
@@ -70,7 +72,7 @@ async function createGroupWithStudent() {
       method: 'POST',
       body: { title: newGroupTitle.value.trim(), members: [newGroupFor.value] },
     })
-    newGroupFor.value = ''
+    void newGroupModal.close()
     await refreshGroups()
   } catch (e) {
     newGroupError.value = errText(e, 'Не удалось создать группу')
@@ -88,8 +90,10 @@ onMounted(() => onNotification((n) => {
 
 const rosterError = ref('')
 const rosterBusy = ref(false)
-const enrollOpen = ref(false)
-const newStudentOpen = ref(false)
+// Модалки в query: ?enroll=new, ?student=new, ?groupNew=<username>
+const enrollModal = useRouteModal('enroll')
+const studentModal = useRouteModal('student')
+const newGroupModal = useRouteModal('groupNew')
 const revealedSecret = ref('')
 
 async function removeStudent(username: string) {
@@ -121,8 +125,8 @@ async function removeStudent(username: string) {
               <IconBtn icon="lucide:plus" label="Учащиеся" />
             </template>
             <template #menu="{ close }">
-              <button @click="enrollOpen = true; close()">Записать учащегося на курс</button>
-              <button @click="newStudentOpen = true; close()">Добавить нового учащегося</button>
+              <button @click="enrollModal.open('new'); close()">Записать учащегося на курс</button>
+              <button @click="studentModal.open('new'); close()">Добавить нового учащегося</button>
             </template>
           </AppDropdown>
         </template>
@@ -191,24 +195,24 @@ async function removeStudent(username: string) {
     </div>
 
     <EnrollModal
-      v-if="enrollOpen && course"
+      v-if="enrollModal.routeValue.value && course"
       :slug="course.slug"
       :enrolled="rosterUsernames"
-      @close="enrollOpen = false"
-      @changed="enrollOpen = false; refreshRoster()"
+      @close="enrollModal.close"
+      @changed="enrollModal.close(); refreshRoster()"
     />
     <NewStudentPanel
-      v-if="newStudentOpen && course"
+      v-if="studentModal.routeValue.value && course"
       :slug="course.slug"
-      @close="newStudentOpen = false"
-      @created="(pw) => { revealedSecret = pw ?? ''; newStudentOpen = false; refreshRoster() }"
+      @close="studentModal.close"
+      @created="(pw) => { revealedSecret = pw ?? ''; studentModal.close(); refreshRoster() }"
     />
 
     <BaseModal
       v-if="newGroupFor"
       title="Новая группа"
       size="sm"
-      @close="newGroupFor = ''"
+      @close="newGroupModal.close"
     >
       <p class="muted mb-2-5">
         Ученик будет добавлен в группу сразу после создания.
@@ -220,7 +224,7 @@ async function removeStudent(username: string) {
       >
       <p v-if="newGroupError" class="error mt-2">{{ newGroupError }}</p>
       <template #foot>
-        <button @click="newGroupFor = ''">Отмена</button>
+        <button @click="newGroupModal.close">Отмена</button>
         <button
           class="primary"
           :disabled="newGroupBusy || !newGroupTitle.trim()"

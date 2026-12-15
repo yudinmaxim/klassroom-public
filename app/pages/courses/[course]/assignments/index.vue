@@ -83,12 +83,17 @@ async function confirmDeleteAssignment() {
   }
 }
 
-// --- выдача задания: выбор аудитории — в модалке ---
-const publishTarget = ref<AssignmentRow | null>(null)
+// --- выдача задания: выбор аудитории — в модалке (?publish=<id>) ---
+const publishModal = useRouteModal('publish')
+const publishTarget = computed<AssignmentRow | null>(() => {
+  const v = publishModal.routeValue.value
+  if (!v) return null
+  return assignments.value.find(a => a.id === v) ?? null
+})
 const publishBusy = ref('')
 
 function openPublish(a: AssignmentRow) {
-  publishTarget.value = a
+  void publishModal.open(a.id)
 }
 
 async function unpublishAssignment(a: AssignmentRow) {
@@ -204,8 +209,8 @@ async function unpublishAssignment(a: AssignmentRow) {
       :slug="course.slug"
       :assignment-id="publishTarget.id"
       :title="publishTarget.title"
-      @close="publishTarget = null"
-      @changed="publishTarget = null; loadAssignments()"
+      @close="publishModal.close()"
+      @changed="publishModal.close(); loadAssignments()"
     />
 
     <ConfirmModal

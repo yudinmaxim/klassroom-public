@@ -54,25 +54,33 @@ function dayTitle(date: string): string {
   })
 }
 
-// --- создание/редактирование записи ---
-const formOpen = ref(false)
-const formEntry = ref<AttendanceEntry | null>(null) // null = создание
+// --- создание/редактирование записи (?entry=<id|new>) ---
+const entryModal = useRouteModal('entry')
+const formOpen = computed(() => entryModal.routeValue.value !== null)
+const formEntry = computed<AttendanceEntry | null>(() => {
+  const v = entryModal.routeValue.value
+  if (!v || v === 'new') return null
+  return entries.value.find(e => e.id === v) ?? null
+})
 const form = ref({ date: '', title: '', comment: '' })
 const formBusy = ref(false)
 const formError = ref('')
 
-function openCreate() {
-  formEntry.value = null
-  form.value = { date: new Date().toISOString().slice(0, 10), title: '', comment: '' }
+watch(formOpen, (v) => {
+  if (!v) return
+  const e = formEntry.value
+  form.value = e
+    ? { date: e.date, title: e.title ?? '', comment: e.comment ?? '' }
+    : { date: new Date().toISOString().slice(0, 10), title: '', comment: '' }
   formError.value = ''
-  formOpen.value = true
+})
+
+function openCreate() {
+  void entryModal.open('new')
 }
 
 function openEdit(e: AttendanceEntry) {
-  formEntry.value = e
-  form.value = { date: e.date, title: e.title ?? '', comment: e.comment ?? '' }
-  formError.value = ''
-  formOpen.value = true
+  void entryModal.open(e.id)
 }
 
 async function saveEntry() {
@@ -93,7 +101,7 @@ async function saveEntry() {
     } else {
       await $fetch(`/api/courses/${course.value?.slug}/attendance`, { method: 'POST', body })
     }
-    formOpen.value = false
+    void entryModal.close()
     await refresh()
   } catch (e2) {
     formError.value = errText(e2, 'Не удалось сохранить запись')
@@ -271,7 +279,7 @@ async function confirmDelete() {
         v-if="formOpen"
         :title="formEntry ? 'Запись журнала' : 'Новая запись'"
         size="md"
-        @close="formOpen = false"
+        @close="entryModal.close"
       >
         <label>
           Дата занятия
@@ -287,7 +295,7 @@ async function confirmDelete() {
         </label>
         <p v-if="formError" class="error mt-2-5">{{ formError }}</p>
         <template #foot>
-          <button @click="formOpen = false">Отмена</button>
+          <button @click="entryModal.close">Отмена</button>
           <button class="primary" :disabled="formBusy || !form.date" @click="saveEntry">
             {{ formBusy ? '…' : 'Сохранить' }}
           </button>

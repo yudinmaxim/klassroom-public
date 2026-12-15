@@ -24,14 +24,15 @@ const stats = computed(() => {
   }
 })
 
-const showForm = ref(false)
+// Форма создания курса — ?course=new
+const courseModal = useRouteModal('course')
 </script>
 
 <template>
   <PageShell v-if="user">
     <template #title>Добро пожаловать, {{ user.pseudonym }}</template>
     <template #actions>
-      <button v-if="canCreate" class="primary" @click="showForm = true">
+      <button v-if="canCreate" class="primary" @click="courseModal.open('new')">
         Создать курс
       </button>
     </template>
@@ -86,8 +87,8 @@ const showForm = ref(false)
     </p>
 
     <CoursePanel
-      v-if="showForm"
-      @close="showForm = false"
+      v-if="courseModal.routeValue.value"
+      @close="courseModal.close"
       @saved="(slug) => navigateTo(`/courses/${slug}`)"
     />
   </PageShell>

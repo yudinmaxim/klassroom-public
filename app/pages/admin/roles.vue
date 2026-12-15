@@ -13,13 +13,20 @@ const SCOPE_TITLES: Record<RoleScope, string> = {
   none: 'Только платформенные права',
 }
 
-// undefined — панель закрыта, null — создание, объект — редактирование
-const panelRole = ref<RoleDef | null | undefined>(undefined)
+// Панель роли живёт в ?role=<name|new>: undefined — закрыта,
+// null — создание, объект — редактирование.
+const roleModal = useRouteModal('role')
+const panelRole = computed<RoleDef | null | undefined>(() => {
+  const v = roleModal.routeValue.value
+  if (v === null) return undefined
+  if (v === 'new') return null
+  return roles.value.find(r => r.name === v) ?? undefined
+})
 const error = ref('')
 const busy = ref(false)
 
 function onSaved() {
-  panelRole.value = undefined
+  void roleModal.close()
   void refresh()
 }
 
@@ -41,7 +48,7 @@ async function resetRole(role: RoleDef) {
   <PageShell>
     <template #title>Роли</template>
     <template #actions>
-      <button class="icon-btn" aria-label="Создать роль" @click="panelRole = null">
+      <button class="icon-btn" aria-label="Создать роль" @click="roleModal.open('new')">
         <Icon name="lucide:plus" />
       </button>
     </template>
@@ -70,7 +77,7 @@ async function resetRole(role: RoleDef) {
             <td class="muted">{{ SCOPE_TITLES[r.scope] }}</td>
             <td>{{ r.name === 'admin' ? 'все' : r.permissions.length }}</td>
             <td v-if="r.name !== 'admin'" class="row-actions">
-              <IconBtn icon="lucide:pencil" label="Редактировать" @click="panelRole = r" />
+              <IconBtn icon="lucide:pencil" label="Редактировать" @click="roleModal.open(r.name)" />
               <IconBtn
                 icon="lucide:trash-2"
                 :label="r.builtin ? 'Сбросить к системной' : 'Удалить'"
@@ -88,7 +95,7 @@ async function resetRole(role: RoleDef) {
     <RolePanel
       v-if="panelRole !== undefined"
       :role="panelRole"
-      @close="panelRole = undefined"
+      @close="roleModal.close"
       @saved="onSaved"
     />
   </PageShell>

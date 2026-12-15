@@ -31,14 +31,17 @@ const coverDisplayUrl = computed(() =>
   coverUrl.value || (course.value ? placeholderCover(course.value.title) : ''),
 )
 
-// --- удаление курса ---
-const showDelete = ref(false)
+// --- удаление курса (?delete=1) ---
+const deleteModal = useRouteModal('delete')
+const showDelete = computed(() => deleteModal.routeValue.value !== null)
 const deleteInput = ref('')
 const deleting = ref(false)
 const deleteError = ref('')
 const deleteReady = computed(() =>
   course.value && deleteInput.value.trim() === course.value.title,
 )
+
+watch(showDelete, (v) => { if (v) { deleteInput.value = ''; deleteError.value = '' } })
 
 async function confirmDelete() {
   const c = course.value
@@ -79,7 +82,7 @@ const scaleLabel: Record<GradingScale['type'], string> = {
             <button
               class="icon-btn danger"
               aria-label="Удалить курс"
-              @click="showDelete = true; deleteInput = ''; deleteError = ''"
+              @click="deleteModal.open('1')"
             >
               <Icon name="lucide:trash-2" />
             </button>
@@ -99,7 +102,7 @@ const scaleLabel: Record<GradingScale['type'], string> = {
   </div>
 
   <!-- удаление курса: подтверждение вводом названия -->
-  <BaseModal v-if="showDelete" title="Удалить курс?" @close="showDelete = false">
+  <BaseModal v-if="showDelete" title="Удалить курс?" @close="deleteModal.close()">
     <p>
       Курс <strong>«{{ course?.title }}»</strong> и все его материалы,
       задания и сдачи будут удалены безвозвратно.
@@ -110,7 +113,7 @@ const scaleLabel: Record<GradingScale['type'], string> = {
     </label>
     <p v-if="deleteError" class="error">{{ deleteError }}</p>
     <template #foot>
-      <button @click="showDelete = false">Отмена</button>
+      <button @click="deleteModal.close()">Отмена</button>
       <button class="danger-btn" :disabled="!deleteReady || deleting" @click="confirmDelete">
         {{ deleting ? 'Удаление…' : 'Удалить курс' }}
       </button>

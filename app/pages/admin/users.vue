@@ -152,12 +152,29 @@ function flashCopied() {
   copiedTimer = setTimeout(() => { copiedQr.value = false }, 1500)
 }
 
-// undefined — панель закрыта, null — создание, объект — редактирование
-const panelUser = ref<UserPublic | null | undefined>(undefined)
+// Панель пользователя живёт в ?user=<username|new>: undefined — закрыта,
+// null — создание, объект — редактирование. Список пагинирован/фильтрован,
+// поэтому для deep-link догружаем пользователя отдельным запросом.
+const userModal = useRouteModal('user')
+const panelUserExtra = ref<UserPublic | null>(null)
+const panelUser = computed<UserPublic | null | undefined>(() => {
+  const v = userModal.routeValue.value
+  if (v === null) return undefined
+  if (v === 'new') return null
+  return users.value.find(u => u.username === v) ?? panelUserExtra.value ?? undefined
+})
+watch(() => userModal.routeValue.value, async (v) => {
+  panelUserExtra.value = null
+  if (!v || v === 'new' || users.value.some(u => u.username === v)) return
+  try {
+    const res = await $fetch<UsersResponse>('/api/users?pageSize=100')
+    panelUserExtra.value = res.users.find(u => u.username === v) ?? null
+  } catch { /* панель просто не откроется */ }
+}, { immediate: true })
 
 function onSaved(generatedPassword?: string) {
   if (generatedPassword) revealedSecret.value = generatedPassword
-  panelUser.value = undefined
+  void userModal.close()
   void loadUsers()
 }
 
@@ -252,7 +269,7 @@ async function generateQr() {
   <PageShell>
     <template #title>Пользователи</template>
     <template #actions>
-      <IconBtn icon="lucide:plus" label="Создать аккаунт" @click="panelUser = null" />
+      <IconBtn icon="lucide:plus" label="Создать аккаунт" @click="userModal.open('new')" />
     </template>
 
     <SecretReveal v-if="revealedSecret" :secret="revealedSecret" @hide="revealedSecret = ''" />
@@ -371,7 +388,7 @@ async function generateQr() {
               {{ seenText(u.username) }}
             </td>
             <td class="row-actions">
-              <IconBtn icon="lucide:pencil" label="Редактировать" @click="panelUser = u" />
+              <IconBtn icon="lucide:pencil" label="Редактировать" @click="userModal.open(u.username)" />
               <IconBtn
                 icon="lucide:key-round"
                 label="Сбросить пароль"
@@ -428,7 +445,7 @@ async function generateQr() {
       v-if="panelUser !== undefined"
       :user="panelUser"
       :roles="roles"
-      @close="panelUser = undefined"
+      @close="userModal.close"
       @saved="onSaved"
     />
 

@@ -44,7 +44,8 @@ watchEffect(() => {
 const saveError = ref('')
 
 const deleting = ref(false)
-const publishOpen = ref(false)
+const publishModal = useRouteModal('publish')
+const publishOpen = computed(() => publishModal.routeValue.value !== null)
 const deleteOpen = ref(false)
 
 async function confirmRemoveAssignment() {
@@ -352,7 +353,7 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
           <IconBtn icon="lucide:ellipsis-vertical" label="Действия с заданием" />
         </template>
         <template #menu="{ close }">
-          <button v-if="assignment.status === 'draft'" @click="publishOpen = true; close()">Выдать задание</button>
+          <button v-if="assignment.status === 'draft'" @click="publishModal.open('1'); close()">Выдать задание</button>
           <button @click="navigateTo(editUrl); close()">Редактировать</button>
           <button class="danger" :disabled="deleting" @click="deleteOpen = true; close()">Удалить</button>
         </template>
@@ -609,8 +610,8 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
       :slug="slug"
       :assignment-id="aid"
       :title="assignment.title"
-      @close="publishOpen = false"
-      @changed="publishOpen = false; refresh()"
+      @close="publishModal.close()"
+      @changed="publishModal.close(); refresh()"
     />
 
     <ConfirmModal
