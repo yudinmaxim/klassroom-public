@@ -1034,6 +1034,9 @@ body.modal-open { overflow: hidden; }
 /* Редактор материала: md-editor-v3.
    Корневой класс библиотеки — .md-editor (flex-колонка с overflow:hidden),
    поэтому border-radius на нём клипает тулбар/контент/футер по краям. */
+.md-editor-wrap {
+  min-width: 0;
+}
 .md-editor-wrap .md-editor,
 .md-editor-wrap.sm .md-editor {
   border-radius: var(--radius-field);

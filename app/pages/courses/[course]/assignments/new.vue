@@ -88,7 +88,7 @@ async function save() {
         Название
         <input v-model="form.title">
       </label>
-      <div class="row gap-4">
+      <div class="row gap-4 flex-wrap">
         <label>
           Дата сдачи
           <input v-model="form.due" type="date">
