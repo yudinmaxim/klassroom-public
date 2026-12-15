@@ -39,3 +39,32 @@ export function recordFailure(key: string): void {
 export function clearFailures(key: string): void {
   buckets.delete(key)
 }
+
+// --- кулдаун действий: не чаще одного действия за окно ---
+
+const lastActions = new Map<string, number>()
+
+/**
+ * Остаток кулдауна для ключа, мс (0 — действие разрешено).
+ * notBeforeMs — уже известное время последнего действия из сохранённых
+ * данных, чтобы лимит переживал рестарт процесса.
+ */
+export function cooldownLeft(key: string, windowMs: number, notBeforeMs = 0): number {
+  const last = Math.max(lastActions.get(key) ?? 0, notBeforeMs || 0)
+  return Math.max(0, last + windowMs - Date.now())
+}
+
+/**
+ * Зарезервировать действие прямо сейчас. Резерв закрывает гонку двух
+ * параллельных запросов до записи на диск; возвращает метку для release.
+ */
+export function markAction(key: string): number {
+  const at = Date.now()
+  lastActions.set(key, at)
+  return at
+}
+
+/** Откатить резерв, если действие не удалось (запись не произошла). */
+export function releaseAction(key: string, at: number): void {
+  if (lastActions.get(key) === at) lastActions.delete(key)
+}

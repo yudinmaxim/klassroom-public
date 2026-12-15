@@ -331,6 +331,11 @@ test('stream: посты и комментарии, права и видимос
   const p = await store.addStreamPost(teacher, SLUG, 'Объявление: **домашка**')
   assert.ok(p.html.includes('<strong>'))
 
+  // время последнего своего поста — для лимита частоты
+  assert.equal(await store.lastStreamPostAt(teacher, SLUG), p.createdAt)
+  assert.equal(await store.lastStreamPostAt(s1, SLUG), null)
+  await assert.rejects(store.lastStreamPostAt(s3, SLUG))
+
   const posts = await store.listStreamPosts(s1, SLUG)
   assert.equal(posts.length, 1)
   assert.equal(posts[0]!.lastCommentAt, null)

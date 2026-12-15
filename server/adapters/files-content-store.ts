@@ -2478,6 +2478,26 @@ export function createFilesContentStore(baseDir: string, journal: GitJournal, ro
       return post
     },
 
+    async lastStreamPostAt(actor, courseSlug) {
+      const norm = normalizeSlug(courseSlug)
+      await requireCourseMember(actor, norm)
+      const dir = streamDir(norm)
+      let files: string[]
+      try {
+        files = (await readdir(dir)).filter(x => x.endsWith('.yml'))
+      } catch {
+        return null
+      }
+      let latest: string | null = null
+      for (const file of files) {
+        const p = await readYaml<StreamPost>(resolveDataPath(dir, file))
+        if (p?.author === actor.username && p.createdAt && (!latest || p.createdAt > latest)) {
+          latest = p.createdAt
+        }
+      }
+      return latest
+    },
+
     async listStreamComments(actor, courseSlug, postId) {
       const norm = normalizeSlug(courseSlug)
       await requireCourseMember(actor, norm)

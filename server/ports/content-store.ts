@@ -298,6 +298,9 @@ export interface ContentStore {
   /** Новый пост в ленте (участник курса). groups — целевые группы (default [public]). */
   addStreamPost(actor: UserPublic, courseSlug: string, text: string, groups?: string[]): Promise<StreamPost>
 
+  /** Время последнего поста автора в ленте курса (ISO) или null. */
+  lastStreamPostAt(actor: UserPublic, courseSlug: string): Promise<string | null>
+
   // --- Группы учащихся курса ---
 
   /** Группы курса (участникам — для фильтров/селекторов). */

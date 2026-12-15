@@ -7,7 +7,7 @@ import { slugify } from '../server/lib/slug'
 import { generateReadablePassword } from '../server/lib/passwords'
 import { renderDocMarkdown } from '../server/lib/md'
 import { canByRole, builtinDefaultsFor, filterKnownPermissions } from '../server/lib/permissions'
-import { isRateLimited, recordFailure, clearFailures } from '../server/lib/rate-limit'
+import { isRateLimited, recordFailure, clearFailures, cooldownLeft, markAction, releaseAction } from '../server/lib/rate-limit'
 import { atomicWriteString, atomicWriteBytes, readString, readBytes, readYaml, writeYaml } from '../server/lib/atomic'
 import { createQrTokenStore } from '../server/lib/qr-tokens'
 import { createActivityStore } from '../server/lib/activity'
@@ -179,6 +179,17 @@ test('rate-limit: ключи независимы', () => {
   for (let i = 0; i < 5; i++) recordFailure(k1)
   assert.ok(isRateLimited(k1))
   assert.ok(!isRateLimited(k2))
+})
+
+test('rate-limit: кулдаун действия и откат резерва', () => {
+  const key = `${rlKey}-cd`
+  assert.equal(cooldownLeft(key, 1000), 0)
+  const at = markAction(key)
+  assert.ok(cooldownLeft(key, 1000) > 0)
+  releaseAction(key, at)
+  assert.equal(cooldownLeft(key, 1000), 0)
+  // сохранённое время действия учитывается даже без резерва (рестарт процесса)
+  assert.ok(cooldownLeft(key, 60_000, Date.now()) > 0)
 })
 
 // --- atomic ---
