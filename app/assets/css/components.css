@@ -1297,7 +1297,8 @@ body.modal-open { overflow: hidden; }
   gap: var(--space-2);
   margin-bottom: var(--space-2-5);
 }
-.toc-toggle svg { width: 15px; height: 15px; }
+/* iconify-иконка (mode:'css') — span размером 1em, svg-селектора нет */
+.toc-toggle > :first-child { font-size: 15px; }
 
 .toc-panel {
   top: 88px;
@@ -1419,10 +1420,13 @@ body.modal-open { overflow: hidden; }
     place-items: center;
     background: var(--accent);
     color: #fff;
+    /* font-size:0 прячет текст «Оглавление», но iconify-иконка
+       (mode:'css') имеет размер 1em — схлопнулась бы в 0;
+       поэтому первой иконке задаём собственный font-size */
     font-size: 0;
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
   }
-  .toc-toggle svg { width: 22px; height: 22px; color: #fff; }
+  .toc-toggle > :first-child { font-size: 22px; color: #fff; }
   .toc-toggle > :last-child { display: none; }
   .toc-toggle:hover { filter: brightness(1.08); }
   /* докрутка: последний контент не должен оставаться под FAB
