@@ -26,23 +26,31 @@ onMounted(() => document.addEventListener('click', onDocClick))
 onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
 
 // предпросмотр файла в модалке (с циклической навигацией по всему набору)
-const previewIdx = ref(-1)
 const previewFiles = computed(() => {
   const hf = props.hrefFor
   return hf ? props.files.map(n => ({ name: n, url: hf(n) })) : []
 })
-const previewFile = computed(() =>
-  previewIdx.value >= 0 ? previewFiles.value[previewIdx.value] ?? null : null,
-)
+const { sel, open, nav, close, isOwner } = useFilePreview(() => previewFiles.value)
+
+// ?file=<url> — deep-link и «Назад» открывают/закрывают предпросмотр.
+// Срабатывает только у инстанса, чей список файлов содержит ссылку.
+const fileModal = useRouteModal('file')
+watch(fileModal.routeValue, (v) => {
+  if (!v) {
+    close()
+    return
+  }
+  const f = previewFiles.value.find(f => f.url === v || f.name === v)
+  if (f && sel.value?.url !== f.url) open(f)
+}, { immediate: true })
+
 function openPreview(name: string) {
   if (!props.hrefFor) return
   rootEl.value?.querySelector('details[open]')?.removeAttribute('open')
-  previewIdx.value = props.files.indexOf(name)
-}
-function navPreview(dir: number) {
-  const len = previewFiles.value.length
-  if (!len) return
-  previewIdx.value = ((previewIdx.value + dir) % len + len) % len
+  const f = previewFiles.value.find(f => f.name === name)
+  if (!f) return
+  open(f)
+  void fileModal.open(f.url)
 }
 function onChipClick(name: string, e: MouseEvent) {
   if (!props.hrefFor) return
@@ -101,10 +109,10 @@ function onDragStart(name: string, e: DragEvent) {
       </div>
     </details>
     <FilePreviewModal
-      :file="previewFile"
+      :file="isOwner ? sel : null"
       :files="previewFiles"
-      @close="previewIdx = -1"
-      @nav="navPreview"
+      @close="fileModal.close"
+      @nav="nav"
     />
   </div>
 </template>
