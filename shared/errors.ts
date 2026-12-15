@@ -9,3 +9,9 @@ export function errText(e: unknown, fallback: string): string {
   if (e instanceof Error && e.message) return e.message
   return fallback
 }
+
+/** retryAfter (секунды) из 429-ответа сервера; 0 — если его нет. */
+export function retryAfterSecs(e: unknown): number {
+  const data = (e as { data?: { data?: { retryAfter?: unknown } } })?.data?.data
+  return typeof data?.retryAfter === 'number' ? data.retryAfter : 0
+}

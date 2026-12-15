@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { StreamPost } from '#shared/types'
 import { PUBLIC_GROUP } from '#shared/types'
-import { errText } from '#shared/errors'
+import { errText, retryAfterSecs } from '#shared/errors'
 import { useCourseContext } from '~/composables/useCourseContext'
 import { useCourseGroups } from '~/composables/useCourseGroups'
 import { onNotification } from '~/composables/useNotifications'
@@ -29,18 +29,7 @@ const canManage = computed(() => Boolean(coursePageData.value?.canManage))
 const { myGroupIds } = useCourseGroups(slug)
 
 // таймер до следующего сообщения: сервер разрешает один пост раз в 5 минут
-const POST_COOLDOWN_MS = 5 * 60 * 1000
 const { data: meData } = useFetch<{ user?: { username?: string } }>('/api/auth/me', { key: 'me' })
-
-const mounted = ref(false)
-const now = ref(0)
-let tick: ReturnType<typeof setInterval> | null = null
-onMounted(() => {
-  mounted.value = true
-  now.value = Date.now()
-  tick = setInterval(() => { now.value = Date.now() }, 1000)
-})
-onBeforeUnmount(() => { if (tick) clearInterval(tick) })
 
 /** Время последнего своего поста в этой ленте (мс) или 0. */
 const myLastPostAt = computed(() => {
@@ -56,15 +45,7 @@ const myLastPostAt = computed(() => {
 })
 
 // 429 мог прийти раньше, чем пост появился в списке, — держим паузу из ответа
-const blockedUntil = ref(0)
-const cooldownSecs = computed(() => {
-  if (!mounted.value) return 0
-  const until = Math.max(myLastPostAt.value + POST_COOLDOWN_MS, blockedUntil.value)
-  return Math.max(0, Math.ceil((until - now.value) / 1000))
-})
-const cooldownText = computed(() =>
-  `${Math.floor(cooldownSecs.value / 60)}:${String(cooldownSecs.value % 60).padStart(2, '0')}`,
-)
+const { secs: cooldownSecs, text: cooldownText, blockFor: blockCooldown } = useSendCooldown(() => myLastPostAt.value)
 
 // фильтр ленты: объединённая / общая / групповая
 type FeedFilter = 'all' | 'public' | 'group'
@@ -116,8 +97,7 @@ async function send() {
     postGroups.value = [PUBLIC_GROUP]
     await load()
   } catch (e) {
-    const retry = (e as { data?: { data?: { retryAfter?: number } } }).data?.data?.retryAfter
-    if (retry) blockedUntil.value = Date.now() + retry * 1000
+    blockCooldown(retryAfterSecs(e))
     error.value = errText(e)
   } finally {
     busy.value = false

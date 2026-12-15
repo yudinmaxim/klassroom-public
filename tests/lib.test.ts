@@ -7,7 +7,7 @@ import { slugify } from '../server/lib/slug'
 import { generateReadablePassword } from '../server/lib/passwords'
 import { renderDocMarkdown } from '../server/lib/md'
 import { canByRole, builtinDefaultsFor, filterKnownPermissions } from '../server/lib/permissions'
-import { isRateLimited, recordFailure, clearFailures, cooldownLeft, markAction, releaseAction } from '../server/lib/rate-limit'
+import { isRateLimited, recordFailure, clearFailures, cooldownLeft, markAction, releaseAction, lastByAuthor } from '../server/lib/rate-limit'
 import { atomicWriteString, atomicWriteBytes, readString, readBytes, readYaml, writeYaml } from '../server/lib/atomic'
 import { createQrTokenStore } from '../server/lib/qr-tokens'
 import { createActivityStore } from '../server/lib/activity'
@@ -190,6 +190,16 @@ test('rate-limit: кулдаун действия и откат резерва',
   assert.equal(cooldownLeft(key, 1000), 0)
   // сохранённое время действия учитывается даже без резерва (рестарт процесса)
   assert.ok(cooldownLeft(key, 60_000, Date.now()) > 0)
+})
+
+test('rate-limit: lastByAuthor берёт последнее сообщение автора', () => {
+  const items = [
+    { author: 'a', createdAt: '2026-01-01T10:00:00.000Z' },
+    { author: 'b', createdAt: '2026-01-01T12:00:00.000Z' },
+    { author: 'a', createdAt: '2026-01-01T11:00:00.000Z' },
+  ]
+  assert.equal(lastByAuthor(items, 'a'), Date.parse('2026-01-01T11:00:00.000Z'))
+  assert.equal(lastByAuthor(items, 'c'), 0)
 })
 
 // --- atomic ---

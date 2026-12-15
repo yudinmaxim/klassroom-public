@@ -68,3 +68,14 @@ export function markAction(key: string): number {
 export function releaseAction(key: string, at: number): void {
   if (lastActions.get(key) === at) lastActions.delete(key)
 }
+
+/** Время последнего сообщения автора в списке (по createdAt), мс; 0 — если нет. */
+export function lastByAuthor(items: { author: string, createdAt: string }[], author: string): number {
+  let last = 0
+  for (const it of items) {
+    if (it.author !== author) continue
+    const at = Date.parse(it.createdAt)
+    if (at > last) last = at
+  }
+  return last
+}

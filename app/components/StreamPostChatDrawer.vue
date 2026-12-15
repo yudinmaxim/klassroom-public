@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { StreamComment } from '#shared/types'
-import { errText } from '#shared/errors'
+import { errText, retryAfterSecs } from '#shared/errors'
 import { onNotification } from '~/composables/useNotifications'
 import { useStreamChat } from '~/composables/useStreamChat'
 
@@ -42,6 +42,21 @@ const busy = ref(false)
 const error = ref('')
 const listEl = ref<HTMLElement | null>(null)
 
+// таймер до следующего сообщения: сервер разрешает одно сообщение в треде раз в 5 минут
+const { data: meData } = useFetch<{ user?: { username?: string } }>('/api/auth/me', { key: 'me' })
+const myLastCommentAt = computed(() => {
+  const name = meData.value?.user?.username
+  if (!name) return 0
+  let last = 0
+  for (const c of comments.value) {
+    if (c.author !== name) continue
+    const at = Date.parse(c.createdAt)
+    if (at > last) last = at
+  }
+  return last
+})
+const { secs: cooldownSecs, text: cooldownText, blockFor, reset: resetCooldown } = useSendCooldown(() => myLastCommentAt.value)
+
 async function load() {
   if (!ctx.value) return
   try {
@@ -57,6 +72,7 @@ async function load() {
 watch(() => ctx.value && `${ctx.value.slug}/${ctx.value.pid}`, () => {
   text.value = ''
   error.value = ''
+  resetCooldown()
   void load()
 })
 onNotification((n) => {
@@ -67,7 +83,7 @@ onNotification((n) => {
 })
 
 async function send() {
-  if (!ctx.value || !text.value.trim() || busy.value) return
+  if (!ctx.value || !text.value.trim() || busy.value || cooldownSecs.value > 0) return
   busy.value = true
   error.value = ''
   try {
@@ -78,6 +94,7 @@ async function send() {
     text.value = ''
     await load()
   } catch (e) {
+    blockFor(retryAfterSecs(e))
     error.value = errText(e, 'Не удалось отправить')
   } finally {
     busy.value = false
@@ -115,10 +132,13 @@ async function send() {
           placeholder="Вопрос или комментарий (markdown)…"
           class="flex-1"
         />
-        <button class="primary" :disabled="busy || !text.trim()" @click="send">
+        <button class="primary" :disabled="busy || !text.trim() || cooldownSecs > 0" @click="send">
           {{ busy ? '…' : 'Отправить' }}
         </button>
       </div>
+      <p v-if="cooldownSecs > 0" class="muted text-xs mt-2">
+        Следующее сообщение можно отправить через {{ cooldownText }}
+      </p>
       <p v-if="error" class="error">{{ error }}</p>
     </div>
   </BaseModal>
