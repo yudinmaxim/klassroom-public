@@ -29,6 +29,27 @@ export interface EditorDropOptions {
   onOsFiles?: (files: File[]) => Promise<string[]>
 }
 
+/** Событие дропа markdown на редактор из touch-перетаскивания (без HTML5 DnD). */
+export const MD_DROP_EVENT = 'klassroom-md-drop'
+export interface MdDropDetail { markdown: string }
+
+/**
+ * Вставка markdown в позицию курсора MdEditor. md-editor-v3 не экспонирует
+ * insert — работаем через CodeMirror view: changes обновляют модель
+ * редактора (v-model), selection ставит курсор после вставленного текста.
+ */
+export function insertMarkdown(editor: MdEditorExpose | null | undefined, md: string) {
+  const view = editor?.getEditorView?.()
+  if (!view) return
+  const { from, to } = view.state.selection.main
+  view.dispatch({
+    changes: { from, to, insert: md },
+    selection: { anchor: from + md.length },
+    scrollIntoView: true,
+  })
+  view.focus()
+}
+
 /**
  * Дроп на MdEditor:
  * - чип вложения (FILE_DRAG_MIME) → `![имя](имя)` / `[имя](имя)`;
@@ -47,21 +68,6 @@ export function useEditorFileDrop(
     types.includes(FILE_DRAG_MIME)
     || types.includes(LINK_DRAG_MIME)
     || (!!opts?.onOsFiles && types.includes('Files'))
-
-  // md-editor-v3 не экспонирует insert — вставляем через CodeMirror view:
-  // changes обновляют модель редактора (v-model), selection ставит курсор
-  // после вставленного текста.
-  function insertMarkdown(md: string) {
-    const view = editor.value?.getEditorView?.()
-    if (!view) return
-    const { from, to } = view.state.selection.main
-    view.dispatch({
-      changes: { from, to, insert: md },
-      selection: { anchor: from + md.length },
-      scrollIntoView: true,
-    })
-    view.focus()
-  }
 
   function onDragOver(e: DragEvent) {
     if (!e.dataTransfer || !accepts(e.dataTransfer.types)) return
@@ -87,7 +93,7 @@ export function useEditorFileDrop(
         const link = JSON.parse(raw) as { title?: string, url?: string }
         if (link.url) {
           e.preventDefault()
-          insertMarkdown(linkMarkdown(link.title ?? '', link.url ?? ''))
+          insertMarkdown(editor.value, linkMarkdown(link.title ?? '', link.url ?? ''))
         }
       } catch { /* битый payload — игнорируем */ }
       return
@@ -97,7 +103,7 @@ export function useEditorFileDrop(
       const name = dt.getData(FILE_DRAG_MIME) || dt.getData('text/plain')
       if (name && files().includes(name)) {
         e.preventDefault()
-        insertMarkdown(attachmentMarkdown(name))
+        insertMarkdown(editor.value, attachmentMarkdown(name))
       }
       return
     }
@@ -106,7 +112,7 @@ export function useEditorFileDrop(
       e.preventDefault()
       const names = await opts.onOsFiles([...dt.files])
       for (const name of names) {
-        insertMarkdown(attachmentMarkdown(name))
+        insertMarkdown(editor.value, attachmentMarkdown(name))
       }
     }
   }

@@ -1,7 +1,14 @@
 <script setup lang="ts">
+import { onBeforeUnmount, onMounted } from 'vue'
 import { MdEditor } from 'md-editor-v3'
 import 'md-editor-v3/lib/style.css'
-import { useEditorFileDrop, type MdEditorExpose } from '~/composables/useEditorFileDrop'
+import {
+  MD_DROP_EVENT,
+  insertMarkdown,
+  useEditorFileDrop,
+  type MdDropDetail,
+  type MdEditorExpose,
+} from '~/composables/useEditorFileDrop'
 import { useMediaQuery } from '~/composables/useMediaQuery'
 
 /**
@@ -32,8 +39,17 @@ const props = withDefaults(defineProps<{
 const model = defineModel<string>({ required: true })
 const editorId = props.id ?? `md-editor-${useId()}`
 
+const rootEl = ref<HTMLElement | null>(null)
 const editor = ref<MdEditorExpose | null>(null)
 const drop = useEditorFileDrop(editor, () => props.attachments, { onOsFiles: props.onOsFiles })
+
+/** Touch-дроп из LinksField/чипов: вставляем markdown в позицию курсора. */
+function onTouchDrop(e: Event) {
+  const markdown = (e as CustomEvent<MdDropDetail>).detail?.markdown
+  if (markdown) insertMarkdown(editor.value, markdown)
+}
+onMounted(() => rootEl.value?.addEventListener(MD_DROP_EVENT, onTouchDrop))
+onBeforeUnmount(() => rootEl.value?.removeEventListener(MD_DROP_EVENT, onTouchDrop))
 
 const isMobile = useMediaQuery('(max-width: 640px)')
 const toolbars = computed(() =>
@@ -54,6 +70,7 @@ defineExpose({ highlight })
 
 <template>
   <div
+    ref="rootEl"
     class="md-editor-wrap"
     :class="{ sm: compact }"
     @dragover="drop.onDragover"

@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import type { ExternalLink } from '#shared/types'
 import { normalizeExternalUrl, isHttpUrl } from '#shared/url'
-import { LINK_DRAG_MIME, externalLinkRefMatches } from '~/utils/file-ref'
+import { LINK_DRAG_MIME, externalLinkRefMatches, linkMarkdown } from '~/utils/file-ref'
+import { MD_DROP_EVENT, type MdDropDetail } from '~/composables/useEditorFileDrop'
+import { useTouchDrag } from '~/composables/useTouchDrag'
+import { useMediaQuery } from '~/composables/useMediaQuery'
 
 /**
  * Редактор блока «Ссылки»: строки «название + URL», добавление/удаление.
@@ -101,6 +104,27 @@ function onDragStart(i: number, e: DragEvent) {
   e.dataTransfer?.setData('text/uri-list', url)
 }
 
+// На тач-экранах HTML5 DnD не стартует — ведём перетаскивание Pointer Events.
+const isCoarse = useMediaQuery('(pointer: coarse)')
+const { onPointerDown } = useTouchDrag({
+  onDrop: (target, markdown) => {
+    target.dispatchEvent(new CustomEvent<MdDropDetail>(MD_DROP_EVENT, {
+      detail: { markdown },
+      bubbles: true,
+    }))
+  },
+})
+function onGripPointerDown(i: number, e: PointerEvent) {
+  const l = props.modelValue[i]
+  if (!l?.url) return
+  const url = normalizeExternalUrl(l.url)
+  if (!isHttpUrl(url)) return
+  onPointerDown(e, {
+    label: l.title.trim() || url,
+    data: linkMarkdown(l.title, url),
+  })
+}
+
 /** Валидные ссылки для сохранения: оба поля заполнены, url — http(s). */
 function validLinks(): ExternalLink[] {
   return props.modelValue
@@ -129,10 +153,11 @@ defineExpose({ validLinks })
     >
     <div class="flex gap-2 items-center max-sm:flex-wrap">
       <span
-        class="flex-none w-[18px] grid place-items-center text-muted cursor-grab active:cursor-grabbing hover:text-accent"
-        draggable="true"
+        class="link-grip flex-none w-[18px] grid place-items-center text-muted cursor-grab active:cursor-grabbing hover:text-accent"
+        :draggable="!isCoarse"
         title="Перетащите в текст — вставится markdown-ссылка"
         @dragstart="onDragStart(i, $event)"
+        @pointerdown="onGripPointerDown(i, $event)"
       >
         <Icon name="lucide:grip-vertical" class="w-3-5 h-3-5" />
       </span>
