@@ -61,10 +61,14 @@ function resetForType(qu: QuizQuestion) {
   }
 }
 
-function addQuestion(type: QuizQuestionType) {
+const listEl = ref<HTMLElement | null>(null)
+
+async function addQuestion(type: QuizQuestionType) {
   const qu: QuizQuestion = { id: newQuestionId(), type, prompt: '', points: 1 }
   resetForType(qu)
   questions.value.push(qu)
+  await nextTick()
+  listEl.value?.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
 function removeQuestion(i: number) {
@@ -230,8 +234,8 @@ onMounted(async () => {
         </label>
       </div>
 
-      <div class="flex-1 overflow-y-auto px-0-5 py-2-5 flex flex-col gap-3">
-        <div v-for="(qu, qi) in questions" :key="qu.id" class="border border-line rounded-field px-3 py-2-5">
+      <div ref="listEl" class="flex-1 overflow-y-auto px-0-5 py-2-5 flex flex-col gap-3">
+        <div v-for="(qu, qi) in questions" :key="qu.id" class="border border-line rounded-field px-3 py-2-5 scroll-mt-2">
           <div class="flex flex-wrap items-center gap-x-2-5 gap-y-1-5 mb-2">
             <span class="font-semibold text-sm">Вопрос {{ qi + 1 }}</span>
             <select v-model="qu.type" class="text-sm max-w-full" @change="resetForType(qu)">
