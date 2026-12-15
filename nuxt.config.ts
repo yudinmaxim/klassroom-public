@@ -42,6 +42,7 @@ export default defineNuxtConfig({
         'lucide:grip-vertical',
         'lucide:chevron-left',
         'lucide:chevron-right',
+        'lucide:ellipsis-vertical',
       ],
     },
   },
