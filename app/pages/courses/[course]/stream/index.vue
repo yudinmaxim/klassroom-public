@@ -142,7 +142,7 @@ function openPostChat(p: StreamPost) {
             {{ p.author }} · {{ new Date(p.createdAt).toLocaleString('ru') }}
             <GroupChips :slug="slug" :groups="p.groups" />
           </p>
-          <button class="small" @click="openPostChat(p)">
+          <button class="small shrink-0 whitespace-nowrap" @click="openPostChat(p)">
             Обсуждение
             <span
               v-if="streamHasUnread(slug, p.id, p.lastCommentAt)"

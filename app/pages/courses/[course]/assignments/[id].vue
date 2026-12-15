@@ -349,7 +349,7 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
         </template>
       </AppDropdown>
       <div v-else-if="mySubmission" class="topic-actions">
-        <button class="small relative" @click="openChat({ slug, aid, username: myUsername, label: 'Ваша сдача' })">
+        <button class="small relative whitespace-nowrap" @click="openChat({ slug, aid, username: myUsername, label: 'Ваша сдача' })">
           Обсуждение
           <span v-if="chatUnread({ slug, aid, username: myUsername })" class="unread-dot-corner" />
         </button>
@@ -459,7 +459,7 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
               <span class="muted">{{ subStatusLabel(s.status) }}</span>
               <span v-if="s.grade !== null"><strong>{{ s.grade }}</strong></span>
               <button
-                class="small relative"
+                class="small relative shrink-0 whitespace-nowrap"
                 @click.stop="openChat({ slug, aid, username: s.username, label: pseudo(s.username) })"
               >
                 Обсуждение
