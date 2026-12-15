@@ -119,6 +119,7 @@ function openGroup(g: CourseGroup) {
       v-if="createOpen"
       title="Новая группа"
       size="sm"
+      sheet
       @close="groupModal.close"
     >
       <label>

@@ -102,7 +102,7 @@ const scaleLabel: Record<GradingScale['type'], string> = {
   </div>
 
   <!-- удаление курса: подтверждение вводом названия -->
-  <BaseModal v-if="showDelete" title="Удалить курс?" @close="deleteModal.close()">
+  <BaseModal v-if="showDelete" title="Удалить курс?" sheet @close="deleteModal.close()">
     <p>
       Курс <strong>«{{ course?.title }}»</strong> и все его материалы,
       задания и сдачи будут удалены безвозвратно.

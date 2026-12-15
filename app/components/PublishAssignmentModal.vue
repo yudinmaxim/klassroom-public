@@ -85,7 +85,7 @@ async function save() {
 </script>
 
 <template>
-  <BaseModal :title="`Выдать задание`" @close="emit('close')">
+  <BaseModal :title="`Выдать задание`" sheet @close="emit('close')">
 
       <p class="muted mt-0">{{ title }}</p>
 

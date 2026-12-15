@@ -212,6 +212,7 @@ async function removeStudent(username: string) {
       v-if="newGroupFor"
       title="Новая группа"
       size="sm"
+      sheet
       @close="newGroupModal.close"
     >
       <p class="muted mb-2-5">

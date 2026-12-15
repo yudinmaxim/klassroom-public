@@ -72,7 +72,7 @@ async function save() {
 </script>
 
 <template>
-  <BaseModal title="Зачисление на курс" @close="emit('close')">
+  <BaseModal title="Зачисление на курс" sheet @close="emit('close')">
 
       <input
         v-model="search"

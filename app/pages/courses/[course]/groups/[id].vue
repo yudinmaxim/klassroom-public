@@ -213,6 +213,7 @@ async function remove() {
       v-if="editOpen"
       title="Редактировать группу"
       size="sm"
+      sheet
       @close="groupModal.close"
     >
       <label>

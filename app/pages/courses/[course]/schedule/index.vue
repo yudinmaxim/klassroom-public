@@ -471,6 +471,7 @@ async function deleteSlot() {
         v-if="editorOpen"
         :title="editing ? 'Слот расписания' : 'Новый слот'"
         size="md"
+        sheet
         @close="slotModal.close"
       >
         <div class="grid gap-3">
@@ -553,6 +554,7 @@ async function deleteSlot() {
         v-if="dayModalDate"
         :title="dayModalTitle"
         size="md"
+        sheet
         @close="dayModal.close"
       >
         <div v-if="dayModalSlots.length" class="grid">

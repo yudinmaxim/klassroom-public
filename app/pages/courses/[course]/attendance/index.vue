@@ -279,6 +279,7 @@ async function confirmDelete() {
         v-if="formOpen"
         :title="formEntry ? 'Запись журнала' : 'Новая запись'"
         size="md"
+        sheet
         @close="entryModal.close"
       >
         <label>
