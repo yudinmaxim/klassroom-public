@@ -81,13 +81,14 @@ const topicDrop = useEditorFileDrop(topicEditor, () => docPayload.value?.attachm
   onOsFiles: uploadOsFiles,
 })
 
-// Мобильный редактор: превью изначально выключено (preview=false),
-// включается штатной кнопкой «preview»/«previewOnly» в тулбаре редактора.
-// На десктопе — split-превью (preview=true).
+// Мобильный редактор: одна кнопка «previewOnly» первой в тулбаре —
+// заменяет всю область редактора на предпросмотр. «preview» (сплит)
+// на мобильном убран. Превью изначально выключено.
+// На десктопе — split-превью (preview=true) и обычный тулбар.
 const isMobile = useMediaQuery('(max-width: 640px)')
 const editorToolbars = computed(() =>
   isMobile.value
-    ? MD_TOOLBARS.flatMap(t => (t === 'preview' ? [t, 'previewOnly'] : [t]))
+    ? ['previewOnly' as const, ...MD_TOOLBARS.filter(t => t !== 'preview')]
     : MD_TOOLBARS,
 )
 
