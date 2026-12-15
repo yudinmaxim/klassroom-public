@@ -21,6 +21,7 @@ export default defineNuxtConfig({
       icons: [
         'lucide:user',
         'lucide:user-plus',
+        'lucide:users',
         'lucide:plus',
         'lucide:x',
         'lucide:key-round',
@@ -32,6 +33,7 @@ export default defineNuxtConfig({
         'lucide:qr-code',
         'lucide:send',
         'lucide:list',
+        'lucide:arrow-left',
         'lucide:arrow-up',
         'lucide:arrow-down',
         'lucide:arrow-right',
