@@ -254,6 +254,7 @@ const attachmentUrl = (name: string) =>
       >
         <MdEditor
           v-if="!isMobile || editorMode === 'edit'"
+          :key="isMobile ? 'mobile' : 'desktop'"
           id="klassroom-topic-edit-editor"
           ref="topicEditor"
           v-model="form.content"

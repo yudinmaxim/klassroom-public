@@ -195,6 +195,7 @@ async function uploadOsFiles(files: File[]): Promise<string[]> {
       >
         <MdEditor
           v-if="!isMobile || editorMode === 'edit'"
+          :key="isMobile ? 'mobile' : 'desktop'"
           id="klassroom-topic-new-editor"
           ref="topicEditor"
           v-model="form.content"
