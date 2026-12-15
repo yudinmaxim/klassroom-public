@@ -218,13 +218,13 @@ onMounted(async () => {
     <div v-if="loading" class="muted p-5">Загрузка…</div>
     <div v-else-if="loadError" class="error p-5">{{ loadError }}</div>
     <div v-else class="flex flex-col h-full min-h-0">
-      <div class="flex items-center gap-6 px-1 py-3 border-b border-b-line">
-        <label class="flex-[0_1_480px] flex flex-col gap-1 text-sm">
+      <div class="flex items-center gap-6 px-1 py-3 border-b border-b-line max-md:flex-col max-md:items-stretch max-md:gap-2">
+        <label class="flex-[0_1_480px] flex flex-col gap-1 text-sm max-md:flex-none">
           Название проверки
           <input v-model="title" maxlength="120" placeholder="Например: Проверка по теме">
         </label>
         <!-- чекбокс центрируем по полю ввода (40px), а не по всему label+input блоку -->
-        <label class="check flex items-center gap-1-5 text-sm whitespace-nowrap shrink-0 self-end pb-2-5">
+        <label class="check flex items-center gap-1-5 text-sm whitespace-nowrap shrink-0 self-end pb-2-5 max-md:self-start max-md:pb-0 max-md:whitespace-normal">
           <input v-model="showAnswers" type="checkbox">
           Показывать правильные ответы после проверки
         </label>
@@ -232,9 +232,9 @@ onMounted(async () => {
 
       <div class="flex-1 overflow-y-auto px-0-5 py-2-5 flex flex-col gap-3">
         <div v-for="(qu, qi) in questions" :key="qu.id" class="border border-line rounded-field px-3 py-2-5">
-          <div class="flex items-center gap-2-5 mb-2">
+          <div class="flex flex-wrap items-center gap-x-2-5 gap-y-1-5 mb-2">
             <span class="font-semibold text-sm">Вопрос {{ qi + 1 }}</span>
-            <select v-model="qu.type" class="text-sm" @change="resetForType(qu)">
+            <select v-model="qu.type" class="text-sm max-w-full" @change="resetForType(qu)">
               <option v-for="(label, t) in TYPE_LABELS" :key="t" :value="t">{{ label }}</option>
             </select>
             <label class="text-sm flex items-center gap-1">Баллы <input v-model.number="qu.points" type="number" min="0.5" step="0.5" class="w-[64px]"></label>
