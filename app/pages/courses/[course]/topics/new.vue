@@ -112,7 +112,7 @@ async function attachFile(file: File) {
       method: 'POST',
       body: fd,
     })
-    await navigateTo(`/courses/${slug.value}/topics/${target}?edit=1`)
+    await navigateTo(`/courses/${slug.value}/topics/${target}/edit`)
   } catch (e) {
     uploadError.value = errText(e, 'Не удалось прикрепить файл')
     uploadBusy.value = false

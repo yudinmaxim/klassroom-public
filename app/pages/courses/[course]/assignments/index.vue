@@ -188,7 +188,7 @@ async function unpublishAssignment(a: AssignmentRow) {
               <IconBtn
                 icon="lucide:pencil"
                 label="Редактировать"
-                @click.stop="navigateTo(`/courses/${course?.slug}/assignments/${a.id}?edit=1`)"
+                @click.stop="navigateTo(`/courses/${course?.slug}/assignments/${a.id}/edit`)"
               />
               <IconBtn icon="lucide:trash-2" label="Удалить" danger @click.stop="deleteTarget = a" />
             </td>

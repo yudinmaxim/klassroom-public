@@ -61,11 +61,13 @@ watchEffect(() => {
 const fullWidth = usePageFullWidth()
 
 // оглавление тем — только на странице просмотра темы (/topics/<id>,
-// не на списке /topics и не на /topics/new)
+// не на списке /topics, не на /topics/new и не на /topics/<id>/edit)
 const inTopic = computed(() => route.path.includes('/topics/'))
+const isEditPage = computed(() => route.path.endsWith('/edit'))
 const showToc = computed(() => {
   const t = route.params.id
-  return inTopic.value && typeof t === 'string' && t.length > 0 && t !== 'new'
+  return inTopic.value && !isEditPage.value
+    && typeof t === 'string' && t.length > 0 && t !== 'new'
 })
 const topicId = computed(() => (inTopic.value && route.params.id ? String(route.params.id) : undefined))
 
@@ -74,7 +76,8 @@ const topicId = computed(() => (inTopic.value && route.params.id ? String(route.
 const inAssignment = computed(() => route.path.includes('/assignments/'))
 const showAssignmentsToc = computed(() => {
   const id = route.params.id
-  return inAssignment.value && typeof id === 'string' && id.length > 0 && id !== 'new'
+  return inAssignment.value && !isEditPage.value
+    && typeof id === 'string' && id.length > 0 && id !== 'new'
 })
 const assignmentId = computed(() => (inAssignment.value && route.params.id ? String(route.params.id) : undefined))
 

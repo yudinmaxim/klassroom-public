@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Assignment, ExternalLink, Submission, SubmissionVersion } from '#shared/types'
+import type { Assignment, Submission, SubmissionVersion } from '#shared/types'
 import { errText } from '#shared/errors'
 import { useCourseContext } from '~/composables/useCourseContext'
 import { onNotification } from '~/composables/useNotifications'
@@ -7,8 +7,6 @@ import { MdEditor } from 'md-editor-v3'
 import 'md-editor-v3/lib/style.css'
 import type { MdEditorExpose } from '~/composables/useEditorFileDrop'
 import { useEditorFileDrop } from '~/composables/useEditorFileDrop'
-import { normalizeExternalUrl, isHttpUrl, urlDomain } from '#shared/url'
-import { extractExternalLinks, attachmentRefMatches } from '~/utils/file-ref'
 
 const route = useRoute()
 const slug = computed(() => String(route.params.course))
@@ -25,6 +23,7 @@ const { data: coursePageData } = useCourseContext()
 const canEdit = computed(() => coursePageData.value?.canAssignments ?? false)
 
 const assignment = computed<Assignment | null>(() => data.value?.assignment ?? null)
+const editUrl = computed(() => `/courses/${slug.value}/assignments/${aid.value}/edit`)
 
 const crumbs = useBreadcrumbs()
 watchEffect(() => {
@@ -42,66 +41,7 @@ watchEffect(() => {
       ]
 })
 
-// --- редактирование (учитель) ---
-const editing = ref(false)
-const form = reactive({
-  title: '',
-  due: '',
-  maxPoints: null as number | null,
-  description: '',
-  allowResubmit: true,
-  links: [] as ExternalLink[],
-  groups: [] as string[],
-})
-
-function startEdit() {
-  const a = assignment.value
-  if (!a) return
-  form.title = a.title
-  form.due = a.due ?? ''
-  form.maxPoints = a.maxPoints
-  form.description = a.description
-  form.allowResubmit = a.allowResubmit
-  form.links = (a.links ?? []).map(l => ({ ...l }))
-  form.groups = [...(a.groups ?? [])]
-  editing.value = true
-}
-
-function cancelEdit() {
-  editing.value = false
-}
-
-if (route.query.edit === '1' && canEdit.value) startEdit()
-
 const saveError = ref('')
-const saving = ref(false)
-
-async function save() {
-  saving.value = true
-  saveError.value = ''
-  try {
-    syncLinksFromContent()
-    await $fetch(`/api/courses/${slug.value}/assignments/${aid.value}`, {
-      method: 'PATCH',
-      body: {
-        title: form.title,
-        due: form.due || null,
-        maxPoints: form.maxPoints,
-        description: form.description,
-        allowResubmit: form.allowResubmit,
-        links: validFormLinks(),
-        groups: form.groups,
-      },
-    })
-    editing.value = false
-    await refresh()
-    await loadSubmissions()
-  } catch (e) {
-    saveError.value = errText(e, 'Не удалось сохранить задание')
-  } finally {
-    saving.value = false
-  }
-}
 
 const deleting = ref(false)
 const publishOpen = ref(false)
@@ -150,33 +90,6 @@ const answerEditor = ref<MdEditorExpose | null>(null)
 const answerDrop = useEditorFileDrop(answerEditor, () => mySubmission.value?.attachments ?? [], {
   onOsFiles: uploadOsAnswerFiles,
 })
-// drag-and-drop чипов ссылок в редактор описания задания
-const descEditor = ref<MdEditorExpose | null>(null)
-const descDrop = useEditorFileDrop(descEditor, () => [])
-
-/** Выделить место в редакторе описания (для подсветки ссылки при блокировке удаления). */
-function highlightDescRef(index: number, length: number) {
-  const view = descEditor.value?.getEditorView?.()
-  if (!view) return
-  view.dispatch({ selection: { anchor: index, head: index + length }, scrollIntoView: true })
-  view.focus()
-}
-
-/** Ссылки из описания → в блок «Ссылки» (дедуп по url). */
-function syncLinksFromContent() {
-  for (const l of extractExternalLinks(form.description)) {
-    const url = normalizeExternalUrl(l.url)
-    if (!isHttpUrl(url)) continue
-    if (form.links.some(x => normalizeExternalUrl(x.url.trim()) === url)) continue
-    if (form.links.length >= 50) break
-    form.links.push({ title: (l.title || urlDomain(url)).slice(0, 120), url })
-  }
-}
-
-const validFormLinks = () =>
-  form.links
-    .map(l => ({ title: l.title.trim(), url: normalizeExternalUrl(l.url.trim()) }))
-    .filter(l => l.title && isHttpUrl(l.url))
 
 // --- редактор ответа + вложения сдачи ---
 const attachBusy = ref(false)
@@ -425,12 +338,12 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
   <div class="course-content">
     <header class="page-head">
       <h1 class="page-title">{{ assignment.title }}</h1>
-      <div v-if="!editing && canEdit" class="page-actions">
+      <div v-if="canEdit" class="page-actions">
         <button v-if="assignment.status === 'draft'" class="small" @click="publishOpen = true">Выдать</button>
-        <IconBtn icon="lucide:pencil" label="Редактировать" @click="startEdit" />
+        <IconBtn icon="lucide:pencil" label="Редактировать" @click="navigateTo(editUrl)" />
         <IconBtn icon="lucide:trash-2" label="Удалить" danger :disabled="deleting" @click="deleteOpen = true" />
       </div>
-      <div v-if="!editing && !canEdit && mySubmission" class="page-actions">
+      <div v-if="!canEdit && mySubmission" class="page-actions">
         <button class="small relative" @click="openChat({ slug, aid, username: myUsername, label: 'Ваша сдача' })">
           Обсуждение
           <span v-if="chatUnread({ slug, aid, username: myUsername })" class="unread-dot-corner" />
@@ -438,7 +351,7 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
       </div>
     </header>
 
-    <p v-if="!editing" class="muted">
+    <p class="muted">
       <template v-if="assignment.status === 'published'">{{ typeLabel(assignment.type) }} · </template>{{ statusLabel(assignment.status) }}
       <GroupChips :slug="slug" :groups="assignment.groups" />
       <template v-if="assignment.due"> · до {{ assignment.due }}</template>
@@ -446,7 +359,7 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
       <template v-if="fmtDate(assignment.updatedAt)"> · обновлено {{ fmtDate(assignment.updatedAt) }}</template>
     </p>
     <!-- Просмотр -->
-    <div v-if="!editing">
+    <div>
       <h2>Задание</h2>
       <MdBody :html="assignment.html" />
       <LinkList
@@ -685,51 +598,6 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
       </div>
     </div>
 
-    <!-- Редактирование -->
-    <div v-if="editing" class="mt-3-5">
-      <div class="form">
-        <label>
-          Название
-          <input v-model="form.title">
-        </label>
-        <div class="row gap-4">
-          <label>
-            Дата сдачи
-            <input v-model="form.due" type="date">
-          </label>
-          <label>
-            Макс. баллов
-            <input v-model.number="form.maxPoints" type="number" min="1" max="1000" class="w-[110px]">
-          </label>
-          <label class="check">
-            <input v-model="form.allowResubmit" type="checkbox">
-            Разрешить пересдачу
-          </label>
-        </div>
-        <div
-          class="md-editor-wrap mt-2-5"
-          @dragover="descDrop.onDragover"
-          @dragleave="descDrop.onDragleave"
-          @drop="descDrop.onDrop"
-        >
-          <MdEditor
-            id="klassroom-assignment-editor"
-            ref="descEditor"
-            v-model="form.description"
-            language="en-US"
-            :toolbars="MD_TOOLBARS"
-          />
-        </div>
-        <div class="mt-3-5">
-          <h3 class="mb-1-5">Ссылки</h3>
-          <LinksField v-model="form.links" :content="form.description" :highlight="highlightDescRef" />
-        </div>
-        <div class="mt-3-5">
-          <GroupField v-model="form.groups" :slug="slug" />
-        </div>
-      </div>
-    </div>
-
     <PublishAssignmentModal
       v-if="publishOpen && assignment"
       :slug="slug"
@@ -749,17 +617,4 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
       @cancel="deleteOpen = false"
     />
   </div>
-
-  <footer v-if="editing" class="page-foot">
-    <p v-if="saveError" class="error m-0">{{ saveError }}</p>
-    <button
-      class="primary"
-      :disabled="saving || form.title.trim().length < 3"
-      @click="save"
-    >
-      {{ saving ? 'Сохраняю…' : 'Сохранить' }}
-    </button>
-    <button @click="cancelEdit">Отмена</button>
-  </footer>
-  </div>
-</template>
+</div></template>

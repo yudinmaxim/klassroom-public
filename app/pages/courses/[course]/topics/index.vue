@@ -41,7 +41,7 @@ onMounted(() => onNotification((n) => {
 
 const materialUrl = (m: MaterialRow) => `/courses/${course.value?.slug}/topics/${m.id}`
 function openMaterial(m: MaterialRow) { void navigateTo(materialUrl(m)) }
-function editMaterial(m: MaterialRow) { void navigateTo(`${materialUrl(m)}?edit=1`) }
+function editMaterial(m: MaterialRow) { void navigateTo(`${materialUrl(m)}/edit`) }
 
 const deleteTarget = ref<MaterialRow | null>(null)
 
