@@ -336,28 +336,34 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
 <template>
   <div v-if="assignment" class="course-page">
   <div class="course-content">
-    <header class="page-head">
-      <h1 class="page-title">{{ assignment.title }}</h1>
-      <div v-if="canEdit" class="page-actions">
-        <button v-if="assignment.status === 'draft'" class="small" @click="publishOpen = true">Выдать</button>
-        <IconBtn icon="lucide:pencil" label="Редактировать" @click="navigateTo(editUrl)" />
-        <IconBtn icon="lucide:trash-2" label="Удалить" danger :disabled="deleting" @click="deleteOpen = true" />
+    <header class="topic-head mb-8">
+      <div class="min-w-0 flex-1">
+        <h1 class="page-title">{{ assignment.title }}</h1>
+        <p class="muted mt-1">
+          <template v-if="assignment.status === 'published'">{{ typeLabel(assignment.type) }} · </template>{{ statusLabel(assignment.status) }}
+          <GroupChips :slug="slug" :groups="assignment.groups" />
+          <template v-if="assignment.due"> · до {{ assignment.due }}</template>
+          <template v-if="assignment.maxPoints"> · {{ assignment.maxPoints }} балл.</template>
+          <template v-if="fmtDate(assignment.updatedAt)"> · обновлено {{ fmtDate(assignment.updatedAt) }}</template>
+        </p>
       </div>
-      <div v-if="!canEdit && mySubmission" class="page-actions">
+      <AppDropdown v-if="canEdit" class="topic-actions">
+        <template #trigger>
+          <IconBtn icon="lucide:ellipsis-vertical" label="Действия с заданием" />
+        </template>
+        <template #menu="{ close }">
+          <button v-if="assignment.status === 'draft'" @click="publishOpen = true; close()">Выдать задание</button>
+          <button @click="navigateTo(editUrl); close()">Редактировать</button>
+          <button class="danger" :disabled="deleting" @click="deleteOpen = true; close()">Удалить</button>
+        </template>
+      </AppDropdown>
+      <div v-else-if="mySubmission" class="topic-actions">
         <button class="small relative" @click="openChat({ slug, aid, username: myUsername, label: 'Ваша сдача' })">
           Обсуждение
           <span v-if="chatUnread({ slug, aid, username: myUsername })" class="unread-dot-corner" />
         </button>
       </div>
     </header>
-
-    <p class="muted">
-      <template v-if="assignment.status === 'published'">{{ typeLabel(assignment.type) }} · </template>{{ statusLabel(assignment.status) }}
-      <GroupChips :slug="slug" :groups="assignment.groups" />
-      <template v-if="assignment.due"> · до {{ assignment.due }}</template>
-      <template v-if="assignment.maxPoints"> · {{ assignment.maxPoints }} балл.</template>
-      <template v-if="fmtDate(assignment.updatedAt)"> · обновлено {{ fmtDate(assignment.updatedAt) }}</template>
-    </p>
     <!-- Просмотр -->
     <div>
       <h2>Задание</h2>
