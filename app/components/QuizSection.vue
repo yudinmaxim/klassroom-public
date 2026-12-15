@@ -52,9 +52,9 @@ const fmtDate = (iso: string) => new Date(iso).toLocaleString('ru-RU', { dateSty
 
 <template>
   <section v-if="quizzes.length || canEdit" class="mt-7 border-t border-t-line pt-5">
-    <div class="flex items-center justify-between gap-3">
+    <div class="flex items-center justify-between gap-3 max-md:flex-col max-md:items-start">
       <h2 class="m-0 text-2xl">Закрепление материала</h2>
-      <button v-if="canEdit && editable" class="primary" @click="openCreate">Создать проверку</button>
+      <button v-if="canEdit && editable" class="primary max-md:w-full" @click="openCreate">Создать проверку</button>
     </div>
 
     <p v-if="deleteError" class="error">{{ deleteError }}</p>

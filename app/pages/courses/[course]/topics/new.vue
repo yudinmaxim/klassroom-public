@@ -8,6 +8,7 @@ import { useEditorFileDrop, type MdEditorExpose } from '~/composables/useEditorF
 import { normalizeExternalUrl, isHttpUrl, urlDomain } from '#shared/url'
 import { extractExternalLinks } from '~/utils/file-ref'
 import { PUBLIC_GROUP } from '#shared/types'
+import { useMediaQuery } from '~/composables/useMediaQuery'
 
 const route = useRoute()
 const slug = computed(() => String(route.params.course))
@@ -45,6 +46,14 @@ function syncLinksFromContent() {
 // drag-and-drop: чипы ссылок и файлы ОС → markdown в редактор
 const topicEditor = ref<MdEditorExpose | null>(null)
 const topicDrop = useEditorFileDrop(topicEditor, () => [], { onOsFiles: uploadOsFiles })
+
+// Мобильный редактор: без live-сплита — явный режим «Текст»/«Просмотр»
+const isMobile = useMediaQuery('(max-width: 640px)')
+const editorMode = ref<'edit' | 'preview'>('edit')
+const editorPreview = computed(() => (isMobile.value ? editorMode.value : 'live'))
+const editorToolbars = computed(() =>
+  isMobile.value ? MD_TOOLBARS.filter(t => t !== 'preview') : MD_TOOLBARS,
+)
 
 /** Выделить место в редакторе (для подсветки ссылки при блокировке удаления). */
 function highlightInEditor(index: number, length: number) {
@@ -166,6 +175,18 @@ async function uploadOsFiles(files: File[]): Promise<string[]> {
         Название
         <input v-model="form.title">
       </label>
+      <div v-if="isMobile" class="editor-mode-tabs" role="tablist">
+        <button
+          type="button"
+          :class="{ active: editorMode === 'edit' }"
+          @click="editorMode = 'edit'"
+        >Текст</button>
+        <button
+          type="button"
+          :class="{ active: editorMode === 'preview' }"
+          @click="editorMode = 'preview'"
+        >Просмотр</button>
+      </div>
       <div
         class="md-editor-wrap mt-2-5"
         @dragover="topicDrop.onDragover"
@@ -177,20 +198,27 @@ async function uploadOsFiles(files: File[]): Promise<string[]> {
           ref="topicEditor"
           v-model="form.content"
           language="en-US"
-          :toolbars="MD_TOOLBARS"
+          :toolbars="editorToolbars"
+          :preview="editorPreview"
         />
       </div>
       <div class="mt-3-5">
         <h3 class="mb-1-5">Вложения</h3>
-        <p v-if="!canAttach" class="muted mb-1-5">
-          Для прикрепления файла назовите тему.
-        </p>
-        <p v-else class="muted mb-1-5 leading-[1.5]">
-          Файл можно перетащить прямо в текст — вставится markdown-ссылка.
-          В тексте: <code>![подпись](имя-файла.png)</code> — встроенная картинка,
-          <code>[имя-файла.pdf](имя-файла.pdf)</code> — ссылка на файл (клик открывает предпросмотр).
-          Тема создастся при загрузке.
-        </p>
+        <details v-if="!canAttach" class="hint">
+          <summary>Вложения</summary>
+          <p class="muted mb-1-5 mt-1-5">
+            Для прикрепления файла назовите тему.
+          </p>
+        </details>
+        <details v-else class="hint">
+          <summary>Как прикреплять файлы</summary>
+          <p class="muted mb-1-5 mt-1-5 leading-[1.5]">
+            Файл можно перетащить прямо в текст — вставится markdown-ссылка.
+            В тексте: <code>![подпись](имя-файла.png)</code> — встроенная картинка,
+            <code>[имя-файла.pdf](имя-файла.pdf)</code> — ссылка на файл (клик открывает предпросмотр).
+            Тема создастся при загрузке.
+          </p>
+        </details>
         <AttachmentField
           :items="[]"
           :busy="uploadBusy"

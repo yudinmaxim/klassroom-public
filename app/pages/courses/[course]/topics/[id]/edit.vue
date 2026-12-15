@@ -8,6 +8,7 @@ import 'md-editor-v3/lib/style.css'
 import type { MdEditorExpose } from '~/composables/useEditorFileDrop'
 import { normalizeExternalUrl, isHttpUrl, urlDomain } from '#shared/url'
 import { extractExternalLinks, attachmentRefMatches } from '~/utils/file-ref'
+import { useMediaQuery } from '~/composables/useMediaQuery'
 
 /**
  * Редактирование темы — отдельный роут /topics/<id>/edit.
@@ -79,6 +80,15 @@ const topicEditor = ref<MdEditorExpose | null>(null)
 const topicDrop = useEditorFileDrop(topicEditor, () => docPayload.value?.attachments ?? [], {
   onOsFiles: uploadOsFiles,
 })
+
+// Мобильный редактор: без live-сплита — явный режим «Текст»/«Просмотр».
+// На десктопе остаётся split-превью ('live').
+const isMobile = useMediaQuery('(max-width: 640px)')
+const editorMode = ref<'edit' | 'preview'>('edit')
+const editorPreview = computed(() => (isMobile.value ? editorMode.value : 'live'))
+const editorToolbars = computed(() =>
+  isMobile.value ? MD_TOOLBARS.filter(t => t !== 'preview') : MD_TOOLBARS,
+)
 
 const leaveConfirmOpen = ref(false)
 let leaveResolve: ((v: boolean) => void) | null = null
@@ -225,6 +235,18 @@ const attachmentUrl = (name: string) =>
         Название
         <input v-model="form.title">
       </label>
+      <div v-if="isMobile" class="editor-mode-tabs" role="tablist">
+        <button
+          type="button"
+          :class="{ active: editorMode === 'edit' }"
+          @click="editorMode = 'edit'"
+        >Текст</button>
+        <button
+          type="button"
+          :class="{ active: editorMode === 'preview' }"
+          @click="editorMode = 'preview'"
+        >Просмотр</button>
+      </div>
       <div
         class="md-editor-wrap mt-2-5"
         @dragover="topicDrop.onDragover"
@@ -236,17 +258,21 @@ const attachmentUrl = (name: string) =>
           ref="topicEditor"
           v-model="form.content"
           language="en-US"
-          :toolbars="MD_TOOLBARS"
+          :toolbars="editorToolbars"
+          :preview="editorPreview"
         />
       </div>
       <div class="mt-3-5">
         <h3 class="mb-1-5">Вложения</h3>
-        <p class="muted mb-1-5 leading-[1.5]">
-          Файл можно перетащить прямо в текст — вставится markdown-ссылка.
-          В тексте: <code>![подпись](имя-файла.png)</code> — встроенная картинка,
-          <code>[имя-файла.pdf](имя-файла.pdf)</code> — ссылка на файл (клик открывает предпросмотр).
-          Удалить файл, который упоминается в тексте, нельзя — сначала уберите ссылки на него.
-        </p>
+        <details class="hint">
+          <summary>Как прикреплять файлы</summary>
+          <p class="muted mb-1-5 mt-1-5 text-xs leading-[1.5]">
+            Файл можно перетащить прямо в текст — вставится markdown-ссылка.
+            В тексте: <code>![подпись](имя-файла.png)</code> — встроенная картинка,
+            <code>[имя-файла.pdf](имя-файла.pdf)</code> — ссылка на файл (клик открывает предпросмотр).
+            Удалить файл, который упоминается в тексте, нельзя — сначала уберите ссылки на него.
+          </p>
+        </details>
         <AttachmentField
           :items="docPayload?.attachments ?? []"
           :busy="uploadBusy"
