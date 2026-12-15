@@ -57,10 +57,11 @@ export default defineEventHandler(async (event) => {
       username,
       at: new Date().toISOString(),
     }
-    // автор-ученик → учителю курса; автор-учитель → ученику
-    const recipients = actor.username === username
+    // автор-ученик → учителю курса; автор-учитель → ученику;
+    // себе уведомление о своём же комментарии не шлём
+    const recipients = (actor.username === username
       ? (course?.teacher ? [course.teacher] : [])
-      : [username]
+      : [username]).filter(u => u !== actor.username)
     if (recipients.length) emitToUsernames(recipients, payload)
   } catch {
     // уведомление не должно ломать уже записанный комментарий

@@ -2,7 +2,7 @@
 import type { SubmissionComment } from '#shared/types'
 import { errText, retryAfterSecs } from '#shared/errors'
 import { onNotification } from '~/composables/useNotifications'
-import { useSubmissionChat } from '~/composables/useSubmissionChat'
+import { useSubmissionChat, markChatSeen } from '~/composables/useSubmissionChat'
 
 /**
  * Боковая панель-чата по треду сдачи. Монтируется в app.vue — живёт
@@ -94,6 +94,8 @@ async function send() {
     )
     text.value = ''
     await load()
+    // свой комментарий не должен зажигать индикатор непрочитанного
+    if (ctx.value) markChatSeen(ctx.value.slug, ctx.value.aid)
   } catch (e) {
     blockFor(retryAfterSecs(e))
     error.value = errText(e, 'Не удалось отправить')

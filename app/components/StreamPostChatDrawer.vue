@@ -2,7 +2,7 @@
 import type { StreamComment } from '#shared/types'
 import { errText, retryAfterSecs } from '#shared/errors'
 import { onNotification } from '~/composables/useNotifications'
-import { useStreamChat } from '~/composables/useStreamChat'
+import { useStreamChat, markStreamSeen } from '~/composables/useStreamChat'
 
 /**
  * Боковая панель-чата по треду поста ленты. Монтируется в app.vue — живёт
@@ -93,6 +93,8 @@ async function send() {
     )
     text.value = ''
     await load()
+    // свой комментарий не должен зажигать индикатор непрочитанного
+    if (ctx.value) markStreamSeen(ctx.value.slug, ctx.value.pid)
   } catch (e) {
     blockFor(retryAfterSecs(e))
     error.value = errText(e, 'Не удалось отправить')

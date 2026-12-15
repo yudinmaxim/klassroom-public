@@ -37,7 +37,9 @@ export function emitToUsernames(usernames: Iterable<string>, payload: NotifyPayl
 
 /**
  * Разослать событие участникам курса. audience — для частных сущностей
- * (только им + учитель курса + автор). Никогда не бросает — уведомление
+ * (только им + учитель курса). Автору события не шлём: уведомление
+ * о своём же действии только мешает; его другие устройства увидят
+ * изменения при следующей загрузке. Никогда не бросает — уведомление
  * не должно ломать уже выполненную мутацию.
  */
 export async function emitToCourse(
@@ -51,7 +53,7 @@ export async function emitToCourse(
     if (!course) return
     const targets = new Set(audience?.length ? audience : course.students)
     targets.add(course.teacher)
-    targets.add(actor.username)
+    targets.delete(actor.username)
     emitToUsernames(targets, payload)
   } catch {
     // уведомления — best effort
