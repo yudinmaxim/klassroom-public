@@ -261,7 +261,7 @@ async function confirmDelete() {
                   <span
                     class="att-status"
                     :class="`st-${markOf(column.key, row.username)?.status ?? 'none'}`"
-                  >{{ statusLabel(markOf(column.key, row.username)?.status) }}</span>
+                  >{{ markOf(column.key, row.username)?.status ? statusLabel(markOf(column.key, row.username)?.status) : 'Посещаемость' }}</span>
                   <Icon name="lucide:chevron-down" class="w-3-5 h-3-5 text-muted" />
                 </button>
                 <select
@@ -272,7 +272,7 @@ async function confirmDelete() {
                   :disabled="markBusy !== ''"
                   @change="setStatus(dayByKey.get(column.key)!, row.username, ($event.target as HTMLSelectElement).value)"
                 >
-                  <option value="">—</option>
+                  <option value="">Посещаемость</option>
                   <option v-for="st in STATUS_ORDER" :key="st" :value="st">{{ STATUS_LABEL[st] }}</option>
                 </select>
                 <span v-else class="att-status" :class="`st-${markOf(column.key, row.username)?.status ?? 'none'}`">
