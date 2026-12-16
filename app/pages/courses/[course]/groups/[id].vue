@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { CourseGroup } from '#shared/types'
+import type { TableColumn } from '~/utils/table'
 import { errText } from '#shared/errors'
 import { useCourseContext } from '~/composables/useCourseContext'
 
@@ -115,6 +116,16 @@ function removeMember(username: string) {
   void patchMembers(group.value.members.filter(u => u !== username))
 }
 
+// состав группы — через общую DataTable
+const memberRows = computed(() =>
+  (group.value?.members ?? []).map(u => ({ username: u, pseudonym: pseudo(u) })),
+)
+const memberColumns = computed<TableColumn[]>(() => [
+  { key: 'pseudonym', label: 'Псевдоним', primary: true },
+  { key: 'username', label: 'Логин', muted: true },
+  ...(canManage.value ? [{ key: 'actions', label: '', footer: true }] : []),
+])
+
 // --- удаление ---
 const deleteOpen = ref(false)
 const deleting = ref(false)
@@ -149,9 +160,11 @@ async function remove() {
         Участники ({{ group.members.length }})
         <template v-if="canManage" #actions>
           <span class="relative">
-            <button class="small" @click="addOpen = !addOpen; memberQuery = ''">
-              + Участник
-            </button>
+            <IconBtn
+              icon="lucide:plus"
+              label="Добавить участника"
+              @click="addOpen = !addOpen; memberQuery = ''"
+            />
             <div v-if="addOpen" class="absolute top-full right-0 z-20 w-[260px] bg-card border border-line rounded-field shadow-[0_8px_24px_rgba(0,0,0,0.12)] p-2">
               <input
                 v-model="memberQuery"
@@ -179,33 +192,23 @@ async function remove() {
         </template>
       </SectionHead>
 
-      <div v-if="group.members.length" class="table-scroll">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Псевдоним</th>
-            <th>Логин</th>
-            <th v-if="canManage" />
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="u in group.members" :key="u">
-            <td>{{ pseudo(u) }}</td>
-            <td class="muted">{{ u }}</td>
-            <td v-if="canManage" class="row-actions">
-              <IconBtn
-                icon="lucide:trash-2"
-                label="Убрать"
-                danger
-                :disabled="memberBusy"
-                @click="removeMember(u)"
-              />
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      </div>
-      <p v-else class="muted">В группе пока никого нет.</p>
+      <DataTable
+        :rows="memberRows"
+        :columns="memberColumns"
+        row-key="username"
+        responsive
+        empty-text="В группе пока никого нет."
+      >
+        <template #cell-actions="{ row }">
+          <IconBtn
+            icon="lucide:trash-2"
+            label="Убрать"
+            danger
+            :disabled="memberBusy"
+            @click.stop="removeMember(row.username)"
+          />
+        </template>
+      </DataTable>
     </div>
 
     <!-- модалка редактирования -->
