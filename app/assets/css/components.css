@@ -403,7 +403,8 @@ body.modal-open { overflow: hidden; }
     max-height: none;
     margin: 0;
     border-radius: 0;
-    padding: var(--space-4) var(--space-4)
+    /* top-инсет: на «чёлке» шапка с × не должна уходить под статус-бар */
+    padding: calc(var(--space-4) + env(safe-area-inset-top, 0px)) var(--space-4)
       calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
   }
   .modal-foot button { flex: 1 1 auto; }

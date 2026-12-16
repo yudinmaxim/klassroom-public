@@ -30,9 +30,18 @@ watch(chatRoute.routeValue, (v) => {
   }
 }, { immediate: true })
 
+/**
+ * Закрытие: сразу прячем панель, затем чистим query.
+ * Если навигация назад не удалась, модалка всё равно закрыта.
+ */
+function closeChat() {
+  closeThread()
+  void chatRoute.close()
+}
+
 // Esc закрывает модалку
 function onKeydown(e: KeyboardEvent) {
-  if (e.key === 'Escape' && open.value) void chatRoute.close()
+  if (e.key === 'Escape' && open.value) closeChat()
 }
 onMounted(() => document.addEventListener('keydown', onKeydown))
 onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
@@ -111,7 +120,7 @@ async function send() {
     :title="title"
     size="xl"
     fullscreen
-    @close="chatRoute.close"
+    @close="closeChat"
   >
     <div class="flex h-full min-h-0 flex-col">
       <div ref="listEl" class="chat-list">
