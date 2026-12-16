@@ -32,6 +32,11 @@ function groupsOf(username: string): string[] {
     .map(g => g.title)
 }
 
+// Модалки в query: ?enroll=new, ?student=new, ?groupNew=<username>
+const enrollModal = useRouteModal('enroll')
+const studentModal = useRouteModal('student')
+const newGroupModal = useRouteModal('groupNew')
+
 // --- добавление ученика в группу ---
 const groupBusy = ref(false)
 async function addToGroup(username: string, groupId: string) {
@@ -98,10 +103,6 @@ const columns = computed<TableColumn[]>(() => [
 
 const rosterError = ref('')
 const rosterBusy = ref(false)
-// Модалки в query: ?enroll=new, ?student=new, ?groupNew=<username>
-const enrollModal = useRouteModal('enroll')
-const studentModal = useRouteModal('student')
-const newGroupModal = useRouteModal('groupNew')
 const revealedSecret = ref('')
 
 async function removeStudent(username: string) {
