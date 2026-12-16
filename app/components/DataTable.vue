@@ -95,8 +95,8 @@ function onRowClick(row: T, e: MouseEvent) {
               :key="c.key"
               :class="[c.class, { 'whitespace-nowrap': c.nowrap, 'row-actions': c.footer }, c.muted ? 'muted' : '']"
             >
-              <slot :name="`cell-${c.key}`" :row="row" :column="c">
-                <slot name="cell" :row="row" :column="c">{{ cellText(row[c.key]) }}</slot>
+              <slot :name="`cell-${c.key}`" :row="row" :column="c" :mobile="false">
+                <slot name="cell" :row="row" :column="c" :mobile="false">{{ cellText(row[c.key]) }}</slot>
               </slot>
             </td>
           </tr>
@@ -119,8 +119,8 @@ function onRowClick(row: T, e: MouseEvent) {
         @click="onRowClick(row, $event)"
       >
         <div class="font-semibold min-w-0">
-          <slot :name="`cell-${primaryCol?.key}`" :row="row" :column="primaryCol">
-            <slot name="cell" :row="row" :column="primaryCol">{{ primaryCol ? cellText(row[primaryCol.key]) : '' }}</slot>
+          <slot :name="`cell-${primaryCol?.key}`" :row="row" :column="primaryCol" :mobile="true">
+            <slot name="cell" :row="row" :column="primaryCol" :mobile="true">{{ primaryCol ? cellText(row[primaryCol.key]) : '' }}</slot>
           </slot>
         </div>
         <!-- общий грид: подписи одной ширины, значения начинаются на одном уровне -->
@@ -132,14 +132,14 @@ function onRowClick(row: T, e: MouseEvent) {
               </slot>
             </dt>
             <dd class="m-0 min-w-0" :class="{ muted: c.muted }">
-              <slot :name="`cell-${c.key}`" :row="row" :column="c">
-                <slot name="cell" :row="row" :column="c">{{ cellText(row[c.key]) }}</slot>
+              <slot :name="`cell-${c.key}`" :row="row" :column="c" :mobile="true">
+                <slot name="cell" :row="row" :column="c" :mobile="true">{{ cellText(row[c.key]) }}</slot>
               </slot>
             </dd>
           </template>
         </dl>
         <div v-if="footerCol" class="row-actions mt-2 flex justify-end gap-1-5">
-          <slot :name="`cell-${footerCol.key}`" :row="row" :column="footerCol" />
+          <slot :name="`cell-${footerCol.key}`" :row="row" :column="footerCol" :mobile="true" />
         </div>
       </article>
     </div>

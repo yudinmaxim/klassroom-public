@@ -26,12 +26,14 @@ async function openJournal(page: import('playwright/test').Page) {
   await page.goto(`/courses/${seed.courseSlug}/attendance`)
   await expect(page.getByRole('heading', { name: /Журнал посещаемости/ })).toBeVisible()
 
-  // создать занятие (дата по умолчанию — сегодня)
-  await page.getByRole('button', { name: 'Новая запись' }).click()
-  const dialog = page.getByRole('dialog')
-  await expect(dialog).toBeVisible()
-  await dialog.getByRole('button', { name: 'Сохранить' }).click()
-  await expect(dialog).toBeHidden()
+  // создать занятие один раз на прогон (тесты идут подряд на одном сервере)
+  if (!(await page.locator('.att-matrix select').count())) {
+    await page.getByRole('button', { name: 'Новая запись' }).click()
+    const dialog = page.getByRole('dialog')
+    await expect(dialog).toBeVisible()
+    await dialog.getByRole('button', { name: 'Сохранить' }).click()
+    await expect(dialog).toBeHidden()
+  }
 }
 
 test('посещаемость: отметка сохраняется в таблице', async ({ page }) => {
@@ -63,12 +65,12 @@ test.describe('mobile', () => {
   test('посещаемость: отметка сохраняется в карточке', async ({ page }) => {
     await openJournal(page)
 
-    const sel = page.locator('article select').first()
-    await expect(sel).toBeVisible()
-    await sel.selectOption('late')
-    await expect(sel).toHaveValue('late')
+    const card = page.locator('article').first()
+    await card.getByRole('button', { name: 'Опоздал' }).click()
+    await expect(card.getByRole('button', { name: 'Опоздал' })).toHaveClass(/primary/)
 
     await page.reload()
-    await expect(page.locator('article select').first()).toHaveValue('late')
+    await expect(page.locator('article').first().getByRole('button', { name: 'Опоздал' }))
+      .toHaveClass(/primary/)
   })
 })
