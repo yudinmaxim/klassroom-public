@@ -9,7 +9,8 @@ import type { TableColumn } from '~/utils/table'
  * Колонки описываются один раз (TableColumn): первая/primary становится
  * заголовком карточки, остальные — подписями «label: значение», колонка
  * footer уходит в футер карточки (кнопки). Содержимое ячейки кастомизируется
- * слотом `cell-<key>`: <template #cell-title="{ row }">…</template>.
+ * слотом `cell-<key>` (или общим `cell`), шапки — `head-<key>` / `head`.
+ * `foot` рисует tfoot таблицы (итоги).
  */
 const props = withDefaults(defineProps<{
   rows: T[]
@@ -23,10 +24,13 @@ const props = withDefaults(defineProps<{
    * (одна строка = одна карточка). Без пропса всегда таблица со скроллом.
    */
   responsive?: boolean
+  /** Доп. класс на <table> (структурные правила конкретной таблицы). */
+  tableClass?: string
   emptyText?: string
 }>(), {
   clickable: false,
   responsive: false,
+  tableClass: undefined,
   emptyText: 'Список пуст.',
 })
 
@@ -67,10 +71,14 @@ function onRowClick(row: T, e: MouseEvent) {
   <template v-else>
     <!-- Десктоп: таблица; на мобильном скрыта при responsive -->
     <div class="table-scroll" :class="{ 'max-sm:hidden': responsive }">
-      <table class="data-table">
+      <table class="data-table" :class="tableClass">
         <thead>
           <tr>
-            <th v-for="c in desktopCols" :key="c.key">{{ c.label }}</th>
+            <th v-for="c in desktopCols" :key="c.key" :class="c.class">
+              <slot :name="`head-${c.key}`" :column="c" :mobile="false">
+                <slot name="head" :column="c" :mobile="false">{{ c.label }}</slot>
+              </slot>
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -85,12 +93,19 @@ function onRowClick(row: T, e: MouseEvent) {
             <td
               v-for="c in desktopCols"
               :key="c.key"
-              :class="[{ 'whitespace-nowrap': c.nowrap, 'row-actions': c.footer }, c.muted ? 'muted' : '']"
+              :class="[c.class, { 'whitespace-nowrap': c.nowrap, 'row-actions': c.footer }, c.muted ? 'muted' : '']"
             >
-              <slot :name="`cell-${c.key}`" :row="row">{{ cellText(row[c.key]) }}</slot>
+              <slot :name="`cell-${c.key}`" :row="row" :column="c">
+                <slot name="cell" :row="row" :column="c">{{ cellText(row[c.key]) }}</slot>
+              </slot>
             </td>
           </tr>
         </tbody>
+        <tfoot v-if="$slots.foot">
+          <tr>
+            <slot name="foot" :columns="desktopCols" />
+          </tr>
+        </tfoot>
       </table>
     </div>
 
@@ -104,19 +119,27 @@ function onRowClick(row: T, e: MouseEvent) {
         @click="onRowClick(row, $event)"
       >
         <div class="font-semibold min-w-0">
-          <slot :name="`cell-${primaryCol?.key}`" :row="row">{{ primaryCol ? cellText(row[primaryCol.key]) : '' }}</slot>
+          <slot :name="`cell-${primaryCol?.key}`" :row="row" :column="primaryCol">
+            <slot name="cell" :row="row" :column="primaryCol">{{ primaryCol ? cellText(row[primaryCol.key]) : '' }}</slot>
+          </slot>
         </div>
         <!-- общий грид: подписи одной ширины, значения начинаются на одном уровне -->
         <dl v-if="metaCols.length" class="m-0 mt-1-5 grid grid-cols-[max-content_1fr] gap-x-2 gap-y-1 text-sm">
           <template v-for="c in metaCols" :key="c.key">
-            <dt class="muted m-0 font-medium">{{ c.label }}:</dt>
+            <dt class="muted m-0 font-medium">
+              <slot :name="`head-${c.key}`" :column="c" :mobile="true">
+                <slot name="head" :column="c" :mobile="true">{{ c.label }}:</slot>
+              </slot>
+            </dt>
             <dd class="m-0 min-w-0" :class="{ muted: c.muted }">
-              <slot :name="`cell-${c.key}`" :row="row">{{ cellText(row[c.key]) }}</slot>
+              <slot :name="`cell-${c.key}`" :row="row" :column="c">
+                <slot name="cell" :row="row" :column="c">{{ cellText(row[c.key]) }}</slot>
+              </slot>
             </dd>
           </template>
         </dl>
         <div v-if="footerCol" class="row-actions mt-2 flex justify-end gap-1-5">
-          <slot :name="`cell-${footerCol.key}`" :row="row" />
+          <slot :name="`cell-${footerCol.key}`" :row="row" :column="footerCol" />
         </div>
       </article>
     </div>

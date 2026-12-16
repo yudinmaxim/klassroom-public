@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { AttendanceEntry, AttendanceStatus } from '#shared/types'
+import type { TableColumn } from '~/utils/table'
 import { errText } from '#shared/errors'
 import { useCourseContext } from '~/composables/useCourseContext'
 
@@ -45,6 +46,17 @@ const days = computed(() => [...entries.value].sort((a, b) => a.date.localeCompa
 function dayTitle(date: string): string {
   return formatDate(date, 'D MMM, dd')
 }
+
+/** День по ключу колонки `day-<id>` — для слотов DataTable. */
+const dayByKey = computed(() => new Map(days.value.map(d => [`day-${d.id}`, d])))
+function markOf(key: string, username: string) {
+  return dayByKey.value.get(key)?.marks[username]
+}
+
+const columns = computed<TableColumn[]>(() => [
+  { key: 'student', label: 'Ученик', primary: true, class: 'att-sticky' },
+  ...days.value.map(d => ({ key: `day-${d.id}`, label: dayTitle(d.date), class: 'min-w-[120px]' })),
+])
 
 // --- создание/редактирование записи (?entry=<id|new>) ---
 const entryModal = useRouteModal('entry')
@@ -183,80 +195,75 @@ async function confirmDelete() {
           Занятий пока нет — добавленные дни появятся колонками таблицы.
         </p>
 
-        <div v-if="!roster.length" class="muted">
-          В курсе пока нет учеников.
-        </div>
-
-        <div v-else class="table-scroll mt-3">
-          <table class="data-table att-matrix min-w-full">
-            <thead>
-              <tr>
-                <th class="att-sticky">Ученик</th>
-                <th v-if="!days.length" class="group min-w-[120px]">
-                  <span class="font-semibold whitespace-nowrap muted">День занятия</span>
-                </th>
-                <th v-for="d in days" :key="d.id" class="group min-w-[120px]">
-                  <div class="flex flex-col items-center gap-0-5">
-                    <span class="font-semibold whitespace-nowrap">{{ dayTitle(d.date) }}</span>
-                    <span v-if="d.title" class="text-2xs font-normal text-muted max-w-[140px] truncate">{{ d.title }}</span>
-                    <span v-if="canManage" class="flex gap-0-5 opacity-0 transition-opacity duration-150 group-hover:opacity-100">
-                      <IconBtn icon="lucide:pencil" label="Изменить занятие" @click="openEdit(d)" />
-                      <IconBtn icon="lucide:trash-2" label="Удалить занятие" danger @click="deleteTarget = d" />
-                    </span>
-                  </div>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="s in roster" :key="s.username">
-                <td class="att-sticky font-medium">
-                  {{ s.pseudonym }} <span class="muted">({{ s.username }})</span>
-                </td>
-                <td v-if="!days.length" class="min-w-[120px] muted">—</td>
-                <td v-for="d in days" :key="d.id" class="min-w-[120px]">
-                  <select
-                    v-if="canManage"
-                    class="w-full text-sm"
-                    :class="`st-${d.marks[s.username]?.status ?? 'none'}`"
-                    :value="d.marks[s.username]?.status ?? ''"
-                    :disabled="markBusy !== ''"
-                    @change="setStatus(d, s.username, ($event.target as HTMLSelectElement).value)"
-                  >
-                    <option value="">—</option>
-                    <option v-for="st in STATUS_ORDER" :key="st" :value="st">{{ STATUS_LABEL[st] }}</option>
-                  </select>
-                  <span
-                    v-else
-                    class="att-status"
-                    :class="`st-${d.marks[s.username]?.status ?? 'none'}`"
-                  >
-                    {{ statusLabel(d.marks[s.username]?.status) }}
+        <div class="mt-3">
+          <DataTable
+            :rows="roster"
+            :columns="columns"
+            row-key="username"
+            responsive
+            table-class="att-matrix min-w-full"
+            empty-text="В курсе пока нет учеников."
+          >
+            <template #head="{ column, mobile }">
+              <template v-if="dayByKey.has(column.key)">
+                <template v-if="mobile">
+                  <span class="font-semibold whitespace-nowrap">{{ dayTitle(dayByKey.get(column.key)!.date) }}</span>
+                  <span class="muted"> · {{ attendedCount(dayByKey.get(column.key)!) }}/{{ roster.length }}</span>
+                </template>
+                <div v-else class="flex flex-col items-center gap-0-5">
+                  <span class="font-semibold whitespace-nowrap">{{ dayTitle(dayByKey.get(column.key)!.date) }}</span>
+                  <span v-if="dayByKey.get(column.key)!.title" class="text-2xs font-normal text-muted max-w-[140px] truncate">{{ dayByKey.get(column.key)!.title }}</span>
+                  <span v-if="canManage" class="flex gap-0-5">
+                    <IconBtn icon="lucide:pencil" label="Изменить занятие" @click="openEdit(dayByKey.get(column.key)!)" />
+                    <IconBtn icon="lucide:trash-2" label="Удалить занятие" danger @click="deleteTarget = dayByKey.get(column.key)!" />
                   </span>
-                  <input
-                    v-if="canManage && d.marks[s.username]"
-                    class="w-full mt-1 text-2xs px-1-5 py-1"
-                    :value="d.marks[s.username]?.note ?? ''"
-                    :disabled="markBusy !== ''"
-                    placeholder="заметка"
-                    @change="setNote(d, s.username, ($event.target as HTMLInputElement).value)"
-                  >
-                  <span
-                    v-else-if="d.marks[s.username]?.note"
-                    class="block mt-1 text-2xs text-muted max-w-[140px] truncate"
-                    :title="d.marks[s.username]?.note"
-                  >{{ d.marks[s.username]?.note }}</span>
-                </td>
-              </tr>
-            </tbody>
-            <tfoot v-if="days.length">
-              <tr>
-                <td class="att-sticky font-medium muted">Был(а)</td>
-                <td v-for="d in days" :key="d.id" class="min-w-[120px] muted">
-                  {{ attendedCount(d) }}/{{ roster.length }}
-                </td>
-              </tr>
-            </tfoot>
-          </table>
+                </div>
+              </template>
+              <template v-else>{{ column.label }}<template v-if="mobile">:</template></template>
+            </template>
+
+            <template #cell="{ row, column }">
+              <template v-if="dayByKey.has(column.key)">
+                <select
+                  v-if="canManage"
+                  class="w-full text-sm"
+                  :class="`st-${markOf(column.key, row.username)?.status ?? 'none'}`"
+                  :value="markOf(column.key, row.username)?.status ?? ''"
+                  :disabled="markBusy !== ''"
+                  @change="setStatus(dayByKey.get(column.key)!, row.username, ($event.target as HTMLSelectElement).value)"
+                >
+                  <option value="">—</option>
+                  <option v-for="st in STATUS_ORDER" :key="st" :value="st">{{ STATUS_LABEL[st] }}</option>
+                </select>
+                <span v-else class="att-status" :class="`st-${markOf(column.key, row.username)?.status ?? 'none'}`">
+                  {{ statusLabel(markOf(column.key, row.username)?.status) }}
+                </span>
+                <input
+                  v-if="canManage && markOf(column.key, row.username)"
+                  class="w-full mt-1 text-2xs px-1-5 py-1"
+                  :value="markOf(column.key, row.username)?.note ?? ''"
+                  :disabled="markBusy !== ''"
+                  placeholder="заметка"
+                  @change="setNote(dayByKey.get(column.key)!, row.username, ($event.target as HTMLInputElement).value)"
+                >
+                <span
+                  v-else-if="markOf(column.key, row.username)?.note"
+                  class="block mt-1 text-2xs text-muted max-w-[140px] truncate"
+                  :title="markOf(column.key, row.username)?.note"
+                >{{ markOf(column.key, row.username)?.note }}</span>
+              </template>
+              <template v-else>
+                {{ row.pseudonym }} <span class="muted">({{ row.username }})</span>
+              </template>
+            </template>
+
+            <template #foot="{ columns: cols }">
+              <td v-for="(c, ci) in (days.length ? cols : [])" :key="c.key" :class="[c.class, 'muted']">
+                <template v-if="ci === 0">Был(а)</template>
+                <template v-else-if="dayByKey.has(c.key)">{{ attendedCount(dayByKey.get(c.key)!) }}/{{ roster.length }}</template>
+              </td>
+            </template>
+          </DataTable>
         </div>
 
         <p v-if="days.length" class="muted mt-3 text-sm">
