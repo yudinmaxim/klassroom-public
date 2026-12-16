@@ -7,6 +7,8 @@ import { onNotification } from '~/composables/useNotifications'
 const route = useRoute()
 const slug = computed(() => String(route.params.course))
 const aid = computed(() => String(route.params.id))
+// Вложенные страницы задания (редактор) рендерятся через <NuxtPage/>
+const isChildPage = computed(() => route.name !== 'courses-course-assignments-id')
 
 const { data, refresh, error: loadError } = await useFetch(
   `/api/courses/${slug.value}/assignments/${aid.value}`,
@@ -325,7 +327,8 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
 </script>
 
 <template>
-  <div v-if="assignment" class="course-page">
+  <NuxtPage v-if="isChildPage" />
+  <div v-else-if="assignment" class="course-page">
   <div class="course-content">
     <header class="topic-head mb-8">
       <div class="min-w-0 flex-1">
