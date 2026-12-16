@@ -64,7 +64,10 @@ function studentNote(a: AssignmentRow): string {
   return parts.join(' · ')
 }
 
-function openAssignment(a: AssignmentRow) {
+function openAssignment(a: AssignmentRow, e?: MouseEvent) {
+  // клик по кнопкам/ссылкам и по колонке действий не открывает строку:
+  // на тач-экране палец часто попадает рядом с иконкой
+  if (e?.target instanceof Element && e.target.closest('button, a, input, select, textarea, label, .row-actions')) return
   void navigateTo(`/courses/${course.value?.slug}/assignments/${a.id}`)
 }
 
@@ -148,7 +151,7 @@ async function unpublishAssignment(a: AssignmentRow) {
             :key="a.id"
             class="is-clickable"
             tabindex="0"
-            @click="openAssignment(a)"
+            @click="openAssignment(a, $event)"
             @keydown.enter.self="openAssignment(a)"
           >
             <td class="whitespace-nowrap">

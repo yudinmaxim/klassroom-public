@@ -40,7 +40,11 @@ onMounted(() => onNotification((n) => {
 }))
 
 const materialUrl = (m: MaterialRow) => `/courses/${course.value?.slug}/topics/${m.id}`
-function openMaterial(m: MaterialRow) { void navigateTo(materialUrl(m)) }
+function openMaterial(m: MaterialRow, e?: MouseEvent) {
+  // клик по кнопкам/ссылкам и по колонке действий не открывает строку
+  if (e?.target instanceof Element && e.target.closest('button, a, input, select, textarea, label, .row-actions')) return
+  void navigateTo(materialUrl(m))
+}
 function editMaterial(m: MaterialRow) { void navigateTo(`${materialUrl(m)}/edit`) }
 
 const deleteTarget = ref<MaterialRow | null>(null)
@@ -90,7 +94,7 @@ async function confirmDeleteMaterial() {
             :key="m.id"
             class="is-clickable"
             tabindex="0"
-            @click="openMaterial(m)"
+            @click="openMaterial(m, $event)"
             @keydown.enter.self="openMaterial(m)"
           >
             <td>
