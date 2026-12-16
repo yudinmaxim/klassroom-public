@@ -318,7 +318,7 @@ async function deleteSlot() {
   <div class="course-page">
     <div class="course-content">
       <div class="card">
-        <SectionHead>
+        <SectionHead stack>
           Расписание
           <template #actions>
             <div class="row gap-2 flex-wrap">

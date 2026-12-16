@@ -549,6 +549,10 @@ body.modal-open { overflow: hidden; }
   gap: var(--space-3);
   margin-bottom: var(--space-3-5);
 }
+/* Две строки: заголовок, под ним действия/фильтры слева */
+.section-head.is-stacked { flex-wrap: wrap; }
+.section-head.is-stacked .section-head-text { flex: 1 1 100%; }
+.section-head.is-stacked .section-actions { justify-content: flex-start; }
 .section-head-text { min-width: 0; }
 .section-title { margin: 0; min-width: 0; }
 .section-sub {
