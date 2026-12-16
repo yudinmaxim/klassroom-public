@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Assignment, Submission, SubmissionVersion } from '#shared/types'
 import { errText } from '#shared/errors'
+import BaseModal from '~/components/BaseModal.vue'
 import { useCourseContext } from '~/composables/useCourseContext'
 import { onNotification } from '~/composables/useNotifications'
 
@@ -501,7 +502,7 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
           </div>
           <!-- на мобильном тело сдачи и история открываются на весь экран -->
           <component
-            :is="isMobile ? 'BaseModal' : 'div'"
+            :is="isMobile ? BaseModal : 'div'"
             v-if="openSub === s.username"
             :class="isMobile ? '' : 'mt-2-5'"
             v-bind="isMobile
