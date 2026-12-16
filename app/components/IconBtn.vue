@@ -9,7 +9,8 @@ defineProps<{
   danger?: boolean
   disabled?: boolean
 }>()
-const emit = defineEmits<{ click: [] }>()
+// событие пробрасываем: модификаторы родителя (@click.stop) работают с ним
+const emit = defineEmits<{ click: [event: MouseEvent] }>()
 </script>
 
 <template>
@@ -19,7 +20,7 @@ const emit = defineEmits<{ click: [] }>()
       :class="{ danger }"
       :disabled="disabled"
       :aria-label="label"
-      @click="emit('click')"
+      @click="emit('click', $event)"
     >
       <Icon :name="icon" />
     </button>

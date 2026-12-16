@@ -56,12 +56,18 @@ onMounted(() => onNotification((n) => {
   }
 }))
 
-function assignmentStatusLabel(a: AssignmentRow): string {
+/** Статус в две строки: выдача, затем ответы/оценка. */
+function statusMain(a: AssignmentRow): string {
+  return a.status === 'published' ? 'Выдано' : 'Не выдано'
+}
+function statusSub(a: AssignmentRow): string {
   if (!canAssignments.value) {
-    if (a.myStatus === 'submitted' || a.myStatus === 'returned') return 'Есть ответ'
-    return a.status === 'published' ? 'Выдано' : 'Не выдано'
+    const parts: string[] = []
+    if (a.myStatus === 'submitted' || a.myStatus === 'returned') parts.push('Есть ответ')
+    if (a.myGrade != null) parts.push(`оценка: ${a.myGrade}`)
+    return parts.join(' · ')
   }
-  return `${a.status === 'published' ? 'Выдано' : 'Не выдано'} · ответов: ${a.submissionCount}`
+  return `ответов: ${a.submissionCount}`
 }
 
 function openAssignment(a: AssignmentRow) {
@@ -148,9 +154,9 @@ async function unpublishAssignment(a: AssignmentRow) {
             class="is-clickable"
             tabindex="0"
             @click="openAssignment(a)"
-            @keydown.enter="openAssignment(a)"
+            @keydown.enter.self="openAssignment(a)"
           >
-            <td>
+            <td class="whitespace-nowrap">
               <strong>{{ a.title }}</strong>
               <span
                 v-if="!canAssignments && chatHasUnread(course?.slug ?? '', a.id, a.myLastCommentAt)"
@@ -170,10 +176,10 @@ async function unpublishAssignment(a: AssignmentRow) {
               </template>
               <template v-else>все</template>
             </td>
-            <td class="muted">{{ formatDate(a.due) }}</td>
+            <td class="muted whitespace-nowrap">{{ formatDate(a.due) }}</td>
             <td>
-              {{ assignmentStatusLabel(a) }}
-              <template v-if="!canAssignments && a.myGrade != null"> · оценка: <strong>{{ a.myGrade }}</strong></template>
+              <div>{{ statusMain(a) }}</div>
+              <div v-if="statusSub(a)" class="muted text-xs">{{ statusSub(a) }}</div>
             </td>
             <td v-if="canAssignments" class="row-actions">
               <IconBtn

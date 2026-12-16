@@ -91,7 +91,7 @@ async function confirmDeleteMaterial() {
             class="is-clickable"
             tabindex="0"
             @click="openMaterial(m)"
-            @keydown.enter="openMaterial(m)"
+            @keydown.enter.self="openMaterial(m)"
           >
             <td>
               <strong>{{ m.title }}</strong>
