@@ -539,18 +539,21 @@ body.modal-open { overflow: hidden; }
 
 /* Заголовок секции внутри карточки: на узких экранах actions
    переносятся на следующую строку, а не выпирают за край */
+/* Заголовок и действия всегда на одной строке: заголовок сжимается
+   и переносит текст внутри себя, кнопки не переносятся под него. */
 .section-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: var(--space-3);
   margin-bottom: var(--space-3-5);
 }
-.section-title { margin: 0; }
+.section-title { margin: 0; min-width: 0; }
 .section-actions {
   display: flex;
   align-items: center;
+  flex: none;
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--space-1-5);
