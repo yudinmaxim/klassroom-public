@@ -34,9 +34,9 @@ export interface EditorDropOptions {
  * insert — работаем через CodeMirror view: changes обновляют модель
  * редактора (v-model), selection ставит курсор после вставленного текста.
  */
-export function insertMarkdown(editor: MdEditorExpose | null | undefined, md: string) {
+export function insertMarkdown(editor: MdEditorExpose | null | undefined, md: string): boolean {
   const view = editor?.getEditorView?.()
-  if (!view) return
+  if (!view) return false
   const { from, to } = view.state.selection.main
   view.dispatch({
     changes: { from, to, insert: md },
@@ -44,6 +44,7 @@ export function insertMarkdown(editor: MdEditorExpose | null | undefined, md: st
     scrollIntoView: true,
   })
   view.focus()
+  return true
 }
 
 /**

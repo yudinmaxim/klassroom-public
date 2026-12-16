@@ -3,6 +3,7 @@ import { errText } from '#shared/errors'
 import type { ExternalLink } from '#shared/types'
 import { useCourseContext } from '~/composables/useCourseContext'
 import { syncExternalLinks, validExternalLinks } from '~/utils/links'
+import { attachmentRefMatches } from '~/utils/file-ref'
 import { PUBLIC_GROUP } from '#shared/types'
 
 const route = useRoute()
@@ -45,31 +46,109 @@ function highlightInEditor(index: number, length: number) {
   descEditor.value?.highlight(index, length)
 }
 
+/** Тело запроса на создание/обновление задания из формы. */
+function formBody() {
+  return {
+    title: form.title,
+    due: form.due || null,
+    maxPoints: form.maxPoints,
+    description: form.description,
+    allowResubmit: form.allowResubmit,
+    links: validExternalLinks(form.links),
+    groups: form.groups,
+  }
+}
+
+const createdId = ref('')
+
+/** Ленивая материализация задания: создаём на диске при первом сохранении/вложении. */
+async function ensureCreated(): Promise<string> {
+  if (createdId.value) return createdId.value
+  const res = await $fetch<{ assignment: { id: string } }>(
+    `/api/courses/${slug.value}/assignments`,
+    { method: 'POST', body: formBody() },
+  )
+  createdId.value = res.assignment.id
+  return createdId.value
+}
+
 async function save() {
   saving.value = true
   saveError.value = ''
   try {
     syncExternalLinks(form.links, form.description)
-    const res = await $fetch<{ assignment: { slug: string } }>(
-      `/api/courses/${slug.value}/assignments`,
-      {
-        method: 'POST',
-        body: {
-          title: form.title,
-          due: form.due || null,
-          maxPoints: form.maxPoints,
-          description: form.description,
-          allowResubmit: form.allowResubmit,
-          links: validExternalLinks(form.links),
-          groups: form.groups,
-        },
-      },
-    )
-    await navigateTo(`/courses/${slug.value}/assignments/${res.assignment.id}`)
+    const existed = !!createdId.value
+    const target = await ensureCreated()
+    if (existed) {
+      // задание создано лениво при вложении файла — досохраняем правки
+      await $fetch(`/api/courses/${slug.value}/assignments/${target}`, {
+        method: 'PATCH',
+        body: formBody(),
+      })
+    }
+    await navigateTo(`/courses/${slug.value}/assignments/${target}`)
   } catch (e) {
     saveError.value = errText(e, 'Не удалось создать задание')
   } finally {
     saving.value = false
+  }
+}
+
+// --- вложения (ленивое создание задания) ---
+const attachments = ref<string[]>([])
+const uploadError = ref('')
+const uploadBusy = ref(false)
+function attachmentUrl(name: string) {
+  return `/api/courses/${slug.value}/assignments/${createdId.value}/attachments/${encodeURIComponent(name)}`
+}
+
+/** Файлы из ОС / буфера: грузим (задание создаётся лениво), вернём имена для вставки. */
+async function uploadOsFiles(files: File[]): Promise<string[]> {
+  uploadError.value = ''
+  if (form.title.trim().length < 3) {
+    uploadError.value = 'Укажите название задания, чтобы прикрепить файл'
+    return []
+  }
+  uploadBusy.value = true
+  const names: string[] = []
+  try {
+    const target = await ensureCreated()
+    for (const f of files) {
+      const fd = new FormData()
+      fd.append('file', f)
+      try {
+        await $fetch(`/api/courses/${slug.value}/assignments/${target}/attachments`, {
+          method: 'POST',
+          body: fd,
+        })
+        names.push(f.name)
+        if (!attachments.value.includes(f.name)) attachments.value.push(f.name)
+      } catch (e) {
+        uploadError.value = errText(e, 'Не удалось прикрепить файл')
+      }
+    }
+  } catch (e) {
+    uploadError.value = errText(e, 'Не удалось создать задание')
+  } finally {
+    uploadBusy.value = false
+  }
+  return names
+}
+
+async function removeAttachment(name: string) {
+  if (!createdId.value) return
+  uploadError.value = ''
+  const refs = attachmentRefMatches(form.description, name)
+  if (refs.length) {
+    uploadError.value = `Файл «${name}» используется в тексте (${refs.length} раз). Сначала уберите ссылки на него.`
+    highlightInEditor(refs[0]!.index, refs[0]!.length)
+    return
+  }
+  try {
+    await $fetch(attachmentUrl(name), { method: 'DELETE' })
+    attachments.value = attachments.value.filter(n => n !== name)
+  } catch (e) {
+    uploadError.value = errText(e, 'Не удалось удалить файл')
   }
 }
 </script>
@@ -107,7 +186,23 @@ async function save() {
         ref="descEditor"
         v-model="form.description"
         class="mt-2-5"
+        :attachments="attachments"
+        :on-os-files="uploadOsFiles"
       />
+      <div class="mt-3-5">
+        <h3 class="mb-1-5">Вложения</h3>
+        <p v-if="!createdId" class="muted text-xs mb-1-5">
+          Укажите название — задание создастся автоматически при первом файле.
+        </p>
+        <AttachmentField
+          :items="attachments"
+          :busy="uploadBusy"
+          :link-for="attachmentUrl"
+          @upload="uploadOsFiles([$event])"
+          @remove="removeAttachment"
+        />
+        <p v-if="uploadError" class="error">{{ uploadError }}</p>
+      </div>
       <div class="mt-3-5">
         <h3 class="mb-1-5">Ссылки</h3>
         <LinksField v-model="form.links" :content="form.description" :highlight="highlightInEditor" />
@@ -122,7 +217,7 @@ async function save() {
   <footer class="page-foot">
     <p v-if="saveError" class="error m-0">{{ saveError }}</p>
     <button class="primary" :disabled="saving || !canSave" @click="save">
-      {{ saving ? 'Создаю…' : 'Создать задание' }}
+      {{ saving ? 'Сохраняю…' : createdId ? 'Сохранить' : 'Создать задание' }}
     </button>
     <button @click="navigateTo(`/courses/${slug}`)">Отмена</button>
   </footer>

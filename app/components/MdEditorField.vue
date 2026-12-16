@@ -41,15 +41,34 @@ const drop = useEditorFileDrop(editor, () => props.attachments, { onOsFiles: pro
  * через onOsFiles и вставляем markdown-ссылку. callback (диалог библиотеки)
  * получает имена загруженных файлов для своей вставки.
  */
+const uploadError = ref('')
 async function onUploadImg(files: File[], callback?: (urls: string[]) => void) {
-  if (!props.onOsFiles || !files?.length) return
-  const names = await props.onOsFiles(files)
-  if (!names.length) return
-  if (callback) {
-    callback(names)
+  uploadError.value = ''
+  if (!files?.length) return
+  if (!props.onOsFiles) {
+    uploadError.value = 'Загрузка файлов здесь недоступна.'
     return
   }
-  for (const name of names) insertMarkdown(editor.value, attachmentMarkdown(name))
+  try {
+    const names = await props.onOsFiles(files)
+    if (!names.length) {
+      if (!uploadError.value) uploadError.value = 'Не удалось загрузить файл.'
+      return
+    }
+    if (callback) {
+      callback(names)
+      return
+    }
+    for (const name of names) {
+      const md = attachmentMarkdown(name)
+      // редактор мог быть в режиме предпросмотра без CodeMirror — дописываем в модель
+      if (!insertMarkdown(editor.value, md)) {
+        model.value += `${model.value ? '\n' : ''}${md}`
+      }
+    }
+  } catch {
+    uploadError.value = 'Не удалось загрузить файл.'
+  }
 }
 
 const isMobile = useMediaQuery('(max-width: 640px)')
@@ -87,5 +106,6 @@ defineExpose({ highlight })
       :preview="!isMobile"
       :on-upload-img="onUploadImg"
     />
+    <p v-if="uploadError" class="error mt-1">{{ uploadError }}</p>
   </div>
 </template>
