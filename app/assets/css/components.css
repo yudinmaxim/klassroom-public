@@ -543,13 +543,20 @@ body.modal-open { overflow: hidden; }
    и переносит текст внутри себя, кнопки не переносятся под него. */
 .section-head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   flex-wrap: nowrap;
   gap: var(--space-3);
   margin-bottom: var(--space-3-5);
 }
+.section-head-text { min-width: 0; }
 .section-title { margin: 0; min-width: 0; }
+.section-sub {
+  margin: var(--space-0-5) 0 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
 .section-actions {
   display: flex;
   align-items: center;

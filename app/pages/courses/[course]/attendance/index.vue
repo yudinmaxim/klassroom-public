@@ -47,6 +47,15 @@ function dayTitle(date: string): string {
   return formatDate(date, 'D MMM, dd')
 }
 
+/** «1 занятие», «2 занятия», «5 занятий» — подзаголовок журнала. */
+function lessonsLabel(n: number): string {
+  const m10 = n % 10
+  const m100 = n % 100
+  if (m10 === 1 && m100 !== 11) return `${n} занятие`
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return `${n} занятия`
+  return `${n} занятий`
+}
+
 /** День по ключу колонки `day-<id>` — для слотов DataTable. */
 const dayByKey = computed(() => new Map(days.value.map(d => [`day-${d.id}`, d])))
 function markOf(key: string, username: string) {
@@ -208,7 +217,8 @@ async function confirmDelete() {
     <div class="course-content">
       <div class="card">
         <SectionHead>
-          Журнал посещаемости ({{ days.length }}{{ days.length === 1 ? ' занятие' : ' занятий' }})
+          Журнал посещаемости
+          <template #sub>{{ lessonsLabel(days.length) }}</template>
           <template v-if="canManage" #actions>
             <IconBtn icon="lucide:plus" label="Новая запись" @click="openCreate" />
           </template>
