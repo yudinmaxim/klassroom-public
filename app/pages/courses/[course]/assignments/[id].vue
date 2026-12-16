@@ -216,6 +216,8 @@ onMounted(() => onNotification((n) => {
 }))
 
 const openSub = ref<string | null>(null)
+// на мобильном раскрытая сдача показывается модалкой на весь экран
+const isMobile = useMediaQuery('(max-width: 640px)')
 const gradeForms = reactive<Record<string, { grade: number | null, feedback: string }>>({})
 const gradeBusy = ref('')
 const gradeError = ref('')
@@ -472,15 +474,17 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
             :aria-expanded="openSub === s.username"
             @click="toggleSub(s.username)"
           >
-            <div class="min-w-0">
+            <div class="min-w-0 flex-1">
               <strong>{{ pseudo(s.username) }}</strong>
               <span class="muted"> · {{ s.username }}</span>
             </div>
-            <div class="flex flex-wrap items-center gap-x-2 gap-y-1 ml-auto">
+            <span class="chip" :class="s.status === 'submitted' ? 'chip-accent' : 'chip-muted'">
+              {{ subStatusLabel(s.status) }}
+            </span>
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
               <span v-if="openSub !== s.username && datesLabel(s.submittedAt, s.updatedAt)" class="muted">
                 {{ datesLabel(s.submittedAt, s.updatedAt) }}
               </span>
-              <span class="muted">{{ subStatusLabel(s.status) }}</span>
               <span v-if="s.grade !== null"><strong>{{ s.grade }}</strong></span>
               <button
                 class="small relative shrink-0 whitespace-nowrap"
@@ -495,7 +499,15 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
               />
             </div>
           </div>
-          <div v-if="openSub === s.username" class="mt-2-5">
+          <!-- на мобильном тело сдачи и история открываются на весь экран -->
+          <component
+            :is="isMobile ? 'BaseModal' : 'div'"
+            v-if="openSub === s.username"
+            :class="isMobile ? '' : 'mt-2-5'"
+            v-bind="isMobile
+              ? { title: `Сдача — ${pseudo(s.username)}`, fullscreen: true, onClose: () => { openSub = null } }
+              : {}"
+          >
             <!-- Текущая версия сдачи -->
             <div class="border border-line rounded-field px-3-5 py-3 bg-card">
               <div class="flex flex-wrap justify-between items-baseline gap-x-3 gap-y-1">
@@ -603,7 +615,7 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
                 {{ gradeBusy === s.username ? 'Сохраняю…' : 'Оценить' }}
               </button>
             </div>
-          </div>
+          </component>
         </div>
         <p v-if="gradeError" class="error">{{ gradeError }}</p>
       </div>

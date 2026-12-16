@@ -60,13 +60,15 @@ test('карточка сдачи раскрывается и не ломает 
   await expect(tp.getByText(/Сдачи \(1\)/)).toBeVisible()
   const head = tp.locator('.sub-head').first()
   await head.click()
-  await expect(tp.getByText('Ответ учащегося')).toBeVisible()
+  // на мобильном тело сдачи открывается модалкой на весь экран
+  const subDialog = tp.getByRole('dialog')
+  await expect(subDialog).toBeVisible()
+  await expect(subDialog.getByText('Ответ учащегося')).toBeVisible()
   // ничего не вылезает за экран
   const overflow = await tp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
   expect(overflow).toBeLessThanOrEqual(1)
-  // повторный тап сворачивает
-  await head.click()
-  await expect(tp.getByText('Ответ учащегося')).toBeHidden()
+  await subDialog.getByRole('button', { name: 'Закрыть' }).click()
+  await expect(subDialog).toBeHidden()
 
   // обсуждение сдачи: открывается и закрывается по ×
   const chat = tp.getByRole('dialog')
