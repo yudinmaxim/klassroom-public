@@ -42,4 +42,9 @@ test('группа: создание, добавление и удаление �
   // и убирает
   await page.getByRole('button', { name: 'Убрать' }).first().click()
   await expect(page.getByText('В группе пока никого нет.')).toBeVisible()
+
+  // действия группы спрятаны в меню рядом с заголовком
+  await page.getByRole('button', { name: 'Действия с группой' }).click()
+  await expect(page.getByRole('menu').getByRole('button', { name: 'Редактировать' })).toBeVisible()
+  await expect(page.getByRole('menu').getByRole('button', { name: 'Удалить группу' })).toBeVisible()
 })

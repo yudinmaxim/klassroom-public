@@ -147,10 +147,15 @@ async function remove() {
   <div v-if="group">
     <header class="page-head mb-6">
       <h1 class="page-title">{{ group.title }}</h1>
-      <div v-if="canManage" class="page-actions">
-        <IconBtn icon="lucide:pencil" label="Редактировать" @click="groupModal.open('edit')" />
-        <IconBtn icon="lucide:trash-2" label="Удалить группу" danger @click="deleteOpen = true" />
-      </div>
+      <AppDropdown v-if="canManage" class="topic-actions">
+        <template #trigger>
+          <IconBtn icon="lucide:ellipsis-vertical" label="Действия с группой" />
+        </template>
+        <template #menu="{ close }">
+          <button @click="groupModal.open('edit'); close()">Редактировать</button>
+          <button class="danger" @click="deleteOpen = true; close()">Удалить группу</button>
+        </template>
+      </AppDropdown>
     </header>
 
     <p v-if="error" class="error">{{ error }}</p>
