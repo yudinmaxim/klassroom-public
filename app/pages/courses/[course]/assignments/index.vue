@@ -78,7 +78,7 @@ const columns = computed<TableColumn[]>(() => [
   ...(canAssignments.value
     ? [
         { key: 'submissions', label: 'Ответов', muted: true },
-        { key: 'actions', label: '', actions: true },
+        { key: 'actions', label: '', footer: true },
       ]
     : []),
 ])
@@ -149,6 +149,7 @@ async function unpublishAssignment(a: AssignmentRow) {
         :columns="columns"
         row-key="id"
         clickable
+        responsive
         empty-text="Заданий пока нет."
         @row-click="openAssignment"
       >

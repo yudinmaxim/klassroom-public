@@ -93,7 +93,7 @@ const columns = computed<TableColumn[]>(() => [
   { key: 'pseudonym', label: 'Псевдоним', primary: true },
   { key: 'username', label: 'Логин', muted: true },
   { key: 'groups', label: 'Группы' },
-  ...(canManage.value ? [{ key: 'actions', label: '', actions: true }] : []),
+  ...(canManage.value ? [{ key: 'actions', label: '', footer: true }] : []),
 ])
 
 const rosterError = ref('')
@@ -147,6 +147,7 @@ async function removeStudent(username: string) {
         :rows="roster"
         :columns="columns"
         row-key="username"
+        responsive
         empty-text="Учеников пока нет."
       >
         <template #cell-groups="{ row }">

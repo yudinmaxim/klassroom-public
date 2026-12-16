@@ -2,12 +2,13 @@
 import type { TableColumn } from '~/utils/table'
 
 /**
- * Единая таблица списков: на десктопе — <table class="data-table">,
- * на мобильном (≤640px) — стопка карточек вместо горизонтального скролла.
+ * Единая таблица списков: всегда <table class="data-table"> на десктопе,
+ * а с пропом responsive на мобильном (≤640px) — стопка карточек вместо
+ * горизонтального скролла.
  *
  * Колонки описываются один раз (TableColumn): первая/primary становится
  * заголовком карточки, остальные — подписями «label: значение», колонка
- * actions уходит в футер карточки. Содержимое ячейки кастомизируется
+ * footer уходит в футер карточки (кнопки). Содержимое ячейки кастомизируется
  * слотом `cell-<key>`: <template #cell-title="{ row }">…</template>.
  */
 const props = withDefaults(defineProps<{
@@ -17,9 +18,15 @@ const props = withDefaults(defineProps<{
   rowKey: (keyof T & string) | ((row: T) => string)
   /** Строка целиком кликабельна (кроме кнопок/ссылок/колонки действий). */
   clickable?: boolean
+  /**
+   * Автоматически перестраивать под мобильный: таблица → карточки
+   * (одна строка = одна карточка). Без пропса всегда таблица со скроллом.
+   */
+  responsive?: boolean
   emptyText?: string
 }>(), {
   clickable: false,
+  responsive: false,
   emptyText: 'Список пуст.',
 })
 
@@ -30,15 +37,15 @@ function keyOf(row: T): string {
 }
 
 const primaryCol = computed(() =>
-  props.columns.find(c => c.primary) ?? props.columns.find(c => !c.actions) ?? props.columns[0],
+  props.columns.find(c => c.primary) ?? props.columns.find(c => !c.footer) ?? props.columns[0],
 )
 const metaCols = computed(() =>
   props.columns.filter(c =>
-    c !== primaryCol.value && !c.actions && !c.mobileOnly && !c.desktopOnly,
+    c !== primaryCol.value && !c.footer && !c.mobileOnly && !c.desktopOnly,
   ),
 )
 const desktopCols = computed(() => props.columns.filter(c => !c.mobileOnly))
-const actionsCol = computed(() => props.columns.find(c => c.actions))
+const footerCol = computed(() => props.columns.find(c => c.footer))
 
 /** Клик по кнопкам/ссылкам/колонке действий не открывает строку. */
 function onRowClick(row: T, e: MouseEvent) {
@@ -53,8 +60,8 @@ function onRowClick(row: T, e: MouseEvent) {
     <slot name="empty">{{ emptyText }}</slot>
   </p>
   <template v-else>
-    <!-- Десктоп: таблица -->
-    <div class="table-scroll max-sm:hidden">
+    <!-- Десктоп: таблица; на мобильном скрыта при responsive -->
+    <div class="table-scroll" :class="{ 'max-sm:hidden': responsive }">
       <table class="data-table">
         <thead>
           <tr>
@@ -73,7 +80,7 @@ function onRowClick(row: T, e: MouseEvent) {
             <td
               v-for="c in desktopCols"
               :key="c.key"
-              :class="[{ 'whitespace-nowrap': c.nowrap, 'row-actions': c.actions }, c.muted ? 'muted' : '']"
+              :class="[{ 'whitespace-nowrap': c.nowrap, 'row-actions': c.footer }, c.muted ? 'muted' : '']"
             >
               <slot :name="`cell-${c.key}`" :row="row">{{ row[c.key] }}</slot>
             </td>
@@ -83,7 +90,7 @@ function onRowClick(row: T, e: MouseEvent) {
     </div>
 
     <!-- Мобильный: карточки, без горизонтального скролла -->
-    <div class="flex flex-col gap-2 sm:hidden">
+    <div v-if="responsive" class="flex flex-col gap-2 sm:hidden">
       <article
         v-for="row in rows"
         :key="keyOf(row)"
@@ -102,8 +109,8 @@ function onRowClick(row: T, e: MouseEvent) {
             </dd>
           </div>
         </dl>
-        <div v-if="actionsCol" class="row-actions mt-2 flex justify-end gap-1-5">
-          <slot :name="`cell-${actionsCol.key}`" :row="row" />
+        <div v-if="footerCol" class="row-actions mt-2 flex justify-end gap-1-5">
+          <slot :name="`cell-${footerCol.key}`" :row="row" />
         </div>
       </article>
     </div>

@@ -12,8 +12,8 @@ export interface TableColumn {
   muted?: boolean
   /** Заголовок мобильной карточки (по умолчанию — первая колонка). */
   primary?: boolean
-  /** Колонка действий: справа в таблице, футером в карточке. */
-  actions?: boolean
+  /** Колонка-футер: справа в таблице, кнопки внизу карточки. */
+  footer?: boolean
   /** Только на мобильном / только на десктопе. */
   mobileOnly?: boolean
   desktopOnly?: boolean

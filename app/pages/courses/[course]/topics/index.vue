@@ -46,7 +46,7 @@ function openMaterial(m: MaterialRow) { void navigateTo(materialUrl(m)) }
 const columns = computed<TableColumn[]>(() => [
   { key: 'title', label: 'Тема', primary: true },
   { key: 'type', label: 'Тип', muted: true },
-  ...(canMaterials.value ? [{ key: 'actions', label: '', actions: true }] : []),
+  ...(canMaterials.value ? [{ key: 'actions', label: '', footer: true }] : []),
 ])
 function editMaterial(m: MaterialRow) { void navigateTo(`${materialUrl(m)}/edit`) }
 
@@ -87,6 +87,7 @@ async function confirmDeleteMaterial() {
         :columns="columns"
         row-key="id"
         clickable
+        responsive
         empty-text="Нет тем для отображения."
         @row-click="openMaterial"
       >

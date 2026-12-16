@@ -100,6 +100,7 @@ const columns: TableColumn[] = [
         :columns="columns"
         row-key="id"
         clickable
+        responsive
         empty-text="Групп пока нет."
         @row-click="openGroup"
       >
