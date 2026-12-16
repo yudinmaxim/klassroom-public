@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { MdEditor } from 'md-editor-v3'
 import 'md-editor-v3/lib/style.css'
-import { useEditorFileDrop, type MdEditorExpose } from '~/composables/useEditorFileDrop'
+import { insertMarkdown, useEditorFileDrop, type MdEditorExpose } from '~/composables/useEditorFileDrop'
+import { attachmentMarkdown } from '~/utils/file-ref'
 import { useMediaQuery } from '~/composables/useMediaQuery'
 
 /**
@@ -34,6 +35,22 @@ const editorId = props.id ?? `md-editor-${useId()}`
 
 const editor = ref<MdEditorExpose | null>(null)
 const drop = useEditorFileDrop(editor, () => props.attachments, { onOsFiles: props.onOsFiles })
+
+/**
+ * Картинки из буфера обмена или диалога загрузки изображения: грузим их
+ * через onOsFiles и вставляем markdown-ссылку. callback (диалог библиотеки)
+ * получает имена загруженных файлов для своей вставки.
+ */
+async function onUploadImg(files: File[], callback?: (urls: string[]) => void) {
+  if (!props.onOsFiles || !files?.length) return
+  const names = await props.onOsFiles(files)
+  if (!names.length) return
+  if (callback) {
+    callback(names)
+    return
+  }
+  for (const name of names) insertMarkdown(editor.value, attachmentMarkdown(name))
+}
 
 const isMobile = useMediaQuery('(max-width: 640px)')
 const toolbars = computed(() =>
@@ -68,6 +85,7 @@ defineExpose({ highlight })
       language="en-US"
       :toolbars="toolbars"
       :preview="!isMobile"
+      :on-upload-img="onUploadImg"
     />
   </div>
 </template>

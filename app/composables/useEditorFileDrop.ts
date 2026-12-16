@@ -30,6 +30,23 @@ export interface EditorDropOptions {
 }
 
 /**
+ * Вставка markdown в позицию курсора MdEditor. md-editor-v3 не экспонирует
+ * insert — работаем через CodeMirror view: changes обновляют модель
+ * редактора (v-model), selection ставит курсор после вставленного текста.
+ */
+export function insertMarkdown(editor: MdEditorExpose | null | undefined, md: string) {
+  const view = editor?.getEditorView?.()
+  if (!view) return
+  const { from, to } = view.state.selection.main
+  view.dispatch({
+    changes: { from, to, insert: md },
+    selection: { anchor: from + md.length },
+    scrollIntoView: true,
+  })
+  view.focus()
+}
+
+/**
  * Дроп на MdEditor:
  * - чип вложения (FILE_DRAG_MIME) → `![имя](имя)` / `[имя](имя)`;
  * - чип ссылки (LINK_DRAG_MIME) → `[title](url)`;
@@ -47,21 +64,6 @@ export function useEditorFileDrop(
     types.includes(FILE_DRAG_MIME)
     || types.includes(LINK_DRAG_MIME)
     || (!!opts?.onOsFiles && types.includes('Files'))
-
-  // md-editor-v3 не экспонирует insert — вставляем через CodeMirror view:
-  // changes обновляют модель редактора (v-model), selection ставит курсор
-  // после вставленного текста.
-  function insertMarkdown(md: string) {
-    const view = editor.value?.getEditorView?.()
-    if (!view) return
-    const { from, to } = view.state.selection.main
-    view.dispatch({
-      changes: { from, to, insert: md },
-      selection: { anchor: from + md.length },
-      scrollIntoView: true,
-    })
-    view.focus()
-  }
 
   function onDragOver(e: DragEvent) {
     if (!e.dataTransfer || !accepts(e.dataTransfer.types)) return
