@@ -30,13 +30,6 @@ const STATUS_LABEL: Record<AttendanceStatus, string> = {
   excused: 'Уваж. причина',
 }
 const STATUS_ORDER: AttendanceStatus[] = ['present', 'late', 'absent', 'excused']
-/** Короткие подписи для кнопок в мобильной карточке. */
-const STATUS_SHORT: Record<AttendanceStatus, string> = {
-  present: 'Был',
-  late: 'Опоздал',
-  absent: 'Не был',
-  excused: 'Уваж.',
-}
 
 function statusLabel(s?: AttendanceStatus): string {
   return s ? STATUS_LABEL[s] : '—'
@@ -243,26 +236,35 @@ async function confirmDelete() {
 
             <template #cell="{ row, column, mobile }">
               <template v-if="dayByKey.has(column.key)">
-                <!-- на мобильном вместо нативного селекта (пикер уезжает в низ экрана) — кнопки -->
-                <div v-if="canManage && mobile" class="flex flex-wrap gap-1">
-                  <button
-                    v-for="st in STATUS_ORDER"
-                    :key="st"
-                    type="button"
-                    class="small"
-                    :class="{ primary: markOf(column.key, row.username)?.status === st }"
-                    :disabled="markBusy !== ''"
-                    @click="setStatus(dayByKey.get(column.key)!, row.username, st)"
-                  >{{ STATUS_SHORT[st] }}</button>
-                  <button
-                    v-if="markOf(column.key, row.username)"
-                    type="button"
-                    class="small"
-                    aria-label="Сбросить отметку"
-                    :disabled="markBusy !== ''"
-                    @click="setStatus(dayByKey.get(column.key)!, row.username, '')"
-                  >×</button>
-                </div>
+                <!-- на мобильном нативный пикер уезжает в низ экрана — свой дропдаун у ячейки -->
+                <AppDropdown v-if="canManage && mobile">
+                  <template #trigger>
+                    <button
+                      type="button"
+                      class="small flex items-center gap-1"
+                      aria-label="Отметка посещаемости"
+                      :disabled="markBusy !== ''"
+                    >
+                      <span
+                        class="att-status"
+                        :class="`st-${markOf(column.key, row.username)?.status ?? 'none'}`"
+                      >{{ statusLabel(markOf(column.key, row.username)?.status) }}</span>
+                      <Icon name="lucide:chevron-down" class="w-3-5 h-3-5 text-muted" />
+                    </button>
+                  </template>
+                  <template #menu="{ close }">
+                    <button
+                      type="button"
+                      @click="setStatus(dayByKey.get(column.key)!, row.username, ''); close()"
+                    >—</button>
+                    <button
+                      v-for="st in STATUS_ORDER"
+                      :key="st"
+                      type="button"
+                      @click="setStatus(dayByKey.get(column.key)!, row.username, st); close()"
+                    >{{ STATUS_LABEL[st] }}</button>
+                  </template>
+                </AppDropdown>
                 <select
                   v-else-if="canManage"
                   class="w-full text-sm"

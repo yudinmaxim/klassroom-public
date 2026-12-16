@@ -66,11 +66,12 @@ test.describe('mobile', () => {
     await openJournal(page)
 
     const card = page.locator('article').first()
-    await card.getByRole('button', { name: 'Опоздал' }).click()
-    await expect(card.getByRole('button', { name: 'Опоздал' })).toHaveClass(/primary/)
+    await card.getByRole('button', { name: 'Отметка посещаемости' }).click()
+    await page.getByRole('menu').getByRole('button', { name: 'Опоздал' }).click()
+    await expect(card.getByRole('button', { name: 'Отметка посещаемости' })).toContainText('Опоздал')
 
     await page.reload()
-    await expect(page.locator('article').first().getByRole('button', { name: 'Опоздал' }))
-      .toHaveClass(/primary/)
+    await expect(page.locator('article').first().getByRole('button', { name: 'Отметка посещаемости' }))
+      .toContainText('Опоздал')
   })
 })
