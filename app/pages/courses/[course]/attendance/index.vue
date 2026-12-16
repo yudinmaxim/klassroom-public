@@ -134,11 +134,23 @@ async function saveMarks(entry: AttendanceEntry, marks: AttendanceEntry['marks']
   }
 }
 
+/**
+ * Отметки только по текущему ростеру: если ученик удалён из курса, его старая
+ * отметка осталась бы в записи, и сервер отклонял бы КАЖДЫЙ PATCH (400),
+ * из-за чего селекты визуально «отскакивали».
+ */
+function pruneMarks(marks: AttendanceEntry['marks']): AttendanceEntry['marks'] {
+  const known = new Set(roster.value.map(s => s.username))
+  return Object.fromEntries(
+    Object.entries(marks).filter(([u]) => known.has(u)),
+  ) as AttendanceEntry['marks']
+}
+
 function setStatus(entry: AttendanceEntry, username: string, status: string) {
   const cur = entry.marks[username]
-  const marks = Object.fromEntries(
+  const marks = pruneMarks(Object.fromEntries(
     Object.entries(entry.marks).filter(([u]) => u !== username),
-  ) as AttendanceEntry['marks']
+  ) as AttendanceEntry['marks'])
   if (status) {
     marks[username] = { status: status as AttendanceStatus, ...(cur?.note ? { note: cur.note } : {}) }
   }
@@ -146,7 +158,7 @@ function setStatus(entry: AttendanceEntry, username: string, status: string) {
 }
 
 function setNote(entry: AttendanceEntry, username: string, note: string) {
-  const marks = { ...entry.marks }
+  const marks = pruneMarks({ ...entry.marks })
   const cur = marks[username]
   if (!cur) return // заметка без отметки не имеет смысла
   const trimmed = note.trim()
