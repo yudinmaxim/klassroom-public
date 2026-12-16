@@ -69,8 +69,56 @@ async function ensureCreated(): Promise<string> {
     { method: 'POST', body: formBody() },
   )
   createdId.value = res.assignment.id
+  // запомним черновик: если страницу перезагрузят без сохранения, её подчистят при следующем заходе
+  sessionStorage.setItem(draftKey.value, createdId.value)
   return createdId.value
 }
+
+// --- защита от потери черновика, созданного при загрузке файла ---
+const saved = ref(false)
+const draftKey = computed(() => `klassroom:assignment-draft:${slug.value}`)
+const draftDirty = computed(() => !!createdId.value && !saved.value)
+const formTouched = computed(() =>
+  !!form.title.trim() || !!form.description.trim() || !!form.due
+  || form.maxPoints !== null || form.links.length > 0,
+)
+const dirty = computed(() => !saved.value && (draftDirty.value || formTouched.value))
+const { leaveConfirmOpen, answerLeave, leaveMessage } = useUnsavedGuard(dirty, 'Задание не сохранено')
+
+/** Удалить лениво созданный черновик и его файлы. */
+async function dropDraft() {
+  const id = createdId.value
+  if (import.meta.client) sessionStorage.removeItem(draftKey.value)
+  if (!id) return
+  try {
+    await $fetch(`/api/courses/${slug.value}/assignments/${id}`, { method: 'DELETE' })
+  } catch { /* уже удалён */ }
+}
+
+function confirmLeave() {
+  void dropDraft().finally(() => answerLeave(true))
+}
+
+onMounted(() => {
+  // остаток от прошлого визита (перезагрузка/закрытие вкладки) подчищаем
+  const leftover = sessionStorage.getItem(draftKey.value)
+  if (!leftover) return
+  sessionStorage.removeItem(draftKey.value)
+  void $fetch(`/api/courses/${slug.value}/assignments/${leftover}`, { method: 'DELETE' }).catch(() => {})
+})
+
+// полная выгрузка страницы (перезагрузка/закрытие): keepalive-запрос доживёт
+function onPageHide(e: PageTransitionEvent) {
+  if (e.persisted || !draftDirty.value) return
+  const id = createdId.value
+  sessionStorage.removeItem(draftKey.value)
+  void fetch(`/api/courses/${slug.value}/assignments/${id}`, {
+    method: 'DELETE',
+    keepalive: true,
+  }).catch(() => {})
+}
+onMounted(() => window.addEventListener('pagehide', onPageHide))
+onBeforeUnmount(() => window.removeEventListener('pagehide', onPageHide))
 
 async function save() {
   saving.value = true
@@ -86,6 +134,8 @@ async function save() {
         body: formBody(),
       })
     }
+    saved.value = true
+    sessionStorage.removeItem(draftKey.value)
     await navigateTo(`/courses/${slug.value}/assignments/${target}`)
   } catch (e) {
     saveError.value = errText(e, 'Не удалось создать задание')
@@ -194,6 +244,7 @@ async function removeAttachment(name: string) {
         <h3 class="mb-1-5">Вложения</h3>
         <p v-if="!createdId" class="muted text-xs mb-1-5">
           Укажите название — задание создастся автоматически при первом файле.
+          Если уйти без сохранения, черновик и файлы удалятся.
         </p>
         <AttachmentField
           :items="attachments"
@@ -222,5 +273,15 @@ async function removeAttachment(name: string) {
     </button>
     <button @click="navigateTo(`/courses/${slug}`)">Отмена</button>
   </footer>
+
+  <ConfirmModal
+    v-if="leaveConfirmOpen"
+    title="Несохранённые изменения"
+    :message="leaveMessage"
+    confirm-label="Уйти без сохранения"
+    danger
+    @confirm="confirmLeave"
+    @cancel="answerLeave(false)"
+  />
   </div>
 </template>
