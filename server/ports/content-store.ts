@@ -192,6 +192,30 @@ export interface ContentStore {
   /** Удалить задание вместе со сдачами. */
   deleteAssignment(actor: UserPublic, courseSlug: string, assignmentSlug: string): Promise<void>
 
+  /** Приложить файл к заданию (assignments.edit). Возвращает имя файла. */
+  addAssignmentAttachment(
+    actor: UserPublic,
+    courseSlug: string,
+    assignmentSlug: string,
+    file: { name: string, data: Buffer },
+  ): Promise<string>
+
+  /** Удалить вложение задания (assignments.edit). */
+  removeAssignmentAttachment(
+    actor: UserPublic,
+    courseSlug: string,
+    assignmentSlug: string,
+    name: string,
+  ): Promise<void>
+
+  /** Выдать вложение задания (assignments.view): данные + mime. */
+  getAssignmentAttachment(
+    actor: UserPublic,
+    courseSlug: string,
+    assignmentSlug: string,
+    name: string,
+  ): Promise<{ data: Buffer, mime: string } | null>
+
   /** Ученик сдаёт/пересдаёт работу (только по выданному заданию). */
   submitAssignment(
     actor: UserPublic,

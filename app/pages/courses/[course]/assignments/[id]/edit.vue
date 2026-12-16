@@ -3,6 +3,7 @@ import type { Assignment, ExternalLink } from '#shared/types'
 import { errText } from '#shared/errors'
 import { useCourseContext } from '~/composables/useCourseContext'
 import { syncExternalLinks, validExternalLinks } from '~/utils/links'
+import { attachmentRefMatches } from '~/utils/file-ref'
 
 /**
  * Редактирование задания — отдельный роут /assignments/<id>/edit.
@@ -94,6 +95,56 @@ function highlightDescRef(index: number, length: number) {
   descEditor.value?.highlight(index, length)
 }
 
+// --- вложения задания ---
+const attachments = computed(() => assignment.value?.attachments ?? [])
+function attachmentUrl(name: string) {
+  return `/api/courses/${slug.value}/assignments/${aid.value}/attachments/${encodeURIComponent(name)}`
+}
+const uploadBusy = ref(false)
+const uploadError = ref('')
+async function uploadAttachment(file: File): Promise<boolean> {
+  uploadError.value = ''
+  uploadBusy.value = true
+  try {
+    const fd = new FormData()
+    fd.append('file', file)
+    await $fetch(`/api/courses/${slug.value}/assignments/${aid.value}/attachments`, {
+      method: 'POST',
+      body: fd,
+    })
+    await refresh()
+    return true
+  } catch (e) {
+    uploadError.value = errText(e, 'Не удалось загрузить файл')
+    return false
+  } finally {
+    uploadBusy.value = false
+  }
+}
+/** Файлы из ОС / буфера обмена: грузим, вернём имена для вставки в текст. */
+async function uploadOsFiles(files: File[]): Promise<string[]> {
+  const names: string[] = []
+  for (const f of files) {
+    if (await uploadAttachment(f)) names.push(f.name)
+  }
+  return names
+}
+async function removeAttachment(name: string) {
+  uploadError.value = ''
+  const refs = attachmentRefMatches(form.description, name)
+  if (refs.length) {
+    uploadError.value = `Файл «${name}» используется в тексте (${refs.length} раз). Сначала уберите ссылки на него.`
+    highlightDescRef(refs[0]!.index, refs[0]!.length)
+    return
+  }
+  try {
+    await $fetch(attachmentUrl(name), { method: 'DELETE' })
+    await refresh()
+  } catch (e) {
+    uploadError.value = errText(e, 'Не удалось удалить файл')
+  }
+}
+
 const saveError = ref('')
 const saving = ref(false)
 
@@ -161,7 +212,20 @@ async function save() {
         id="klassroom-assignment-edit-editor"
         ref="descEditor"
         v-model="form.description"
+        :attachments="attachments"
+        :on-os-files="uploadOsFiles"
       />
+      <div class="mt-3-5">
+        <h3 class="mb-1-5">Вложения</h3>
+        <AttachmentField
+          :items="attachments"
+          :busy="uploadBusy"
+          :link-for="attachmentUrl"
+          @upload="uploadAttachment"
+          @remove="removeAttachment"
+        />
+        <p v-if="uploadError" class="error">{{ uploadError }}</p>
+      </div>
       <div class="mt-3-5">
         <h3 class="mb-1-5">Ссылки</h3>
         <LinksField v-model="form.links" :content="form.description" :highlight="highlightDescRef" />

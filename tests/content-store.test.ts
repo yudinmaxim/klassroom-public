@@ -325,6 +325,30 @@ test('assignments: удаление каскадно сносит сдачи и 
   await assert.rejects(store.deleteAssignment(outsider, SLUG, b.id))
 })
 
+test('assignments: вложения — add/get/remove с проверкой прав', async () => {
+  const a = await makeAssignment({ title: 'Задание с файлом' })
+  const data = Buffer.from('assignment-binary')
+
+  const name = await store.addAssignmentAttachment(teacher, SLUG, a.id, { name: 'pic.png', data })
+  assert.equal(name, 'pic.png')
+  // дубликат имени → 409
+  await assert.rejects(store.addAssignmentAttachment(teacher, SLUG, a.id, { name: 'pic.png', data }))
+
+  // ученик видит вложение только после выдачи; скачать может, менять — нет
+  await store.updateAssignment(teacher, SLUG, a.id, { status: 'published' })
+  const got = await store.getAssignmentAttachment(s1, SLUG, a.id, 'pic.png')
+  assert.equal(got?.mime, 'image/png')
+  assert.deepEqual(got?.data, data)
+  assert.deepEqual((await store.getAssignment(teacher, SLUG, a.id))?.attachments, ['pic.png'])
+  await assert.rejects(store.addAssignmentAttachment(s1, SLUG, a.id, { name: 'x.png', data }))
+  await assert.rejects(store.removeAssignmentAttachment(s1, SLUG, a.id, 'pic.png'))
+
+  await store.removeAssignmentAttachment(teacher, SLUG, a.id, 'pic.png')
+  assert.equal(await store.getAssignmentAttachment(teacher, SLUG, a.id, 'pic.png'), null)
+  // убираем за собой: тесты дальше считают выданные задания
+  await store.deleteAssignment(teacher, SLUG, a.id)
+})
+
 // ---------- лента ----------
 
 test('stream: посты и комментарии, права и видимость', async () => {

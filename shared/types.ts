@@ -279,6 +279,8 @@ export interface Assignment {
   links: ExternalLink[]
   /** Группы видимости; пусто = «без группы» (ученикам скрыто). */
   groups: string[]
+  /** Имена вложений задания (файлы в assignments/<id>/attachments). */
+  attachments?: string[]
 }
 
 /** Сдача ученика. */

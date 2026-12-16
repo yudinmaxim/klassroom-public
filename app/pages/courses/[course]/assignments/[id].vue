@@ -23,6 +23,13 @@ const canEdit = computed(() => coursePageData.value?.canAssignments ?? false)
 const assignment = computed<Assignment | null>(() => data.value?.assignment ?? null)
 const editUrl = computed(() => `/courses/${slug.value}/assignments/${aid.value}/edit`)
 
+// вложения задания: ссылки в тексте открываются предпросмотром
+const assignmentAttachmentUrl = (name: string) =>
+  `/api/courses/${slug.value}/assignments/${aid.value}/attachments/${encodeURIComponent(name)}`
+const assignmentFiles = computed(() =>
+  (assignment.value?.attachments ?? []).map(n => ({ name: n, url: assignmentAttachmentUrl(n) })),
+)
+
 const crumbs = useBreadcrumbs()
 watchEffect(() => {
   const courseTitle = coursePageData.value?.course?.title ?? slug.value
@@ -363,7 +370,12 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
     <!-- Просмотр -->
     <div>
       <h2>Задание</h2>
-      <MdBody :html="assignment.html" />
+      <MdBody :html="assignment.html" :files="assignmentFiles" />
+      <FileChips
+        v-if="assignment.attachments?.length"
+        :files="assignment.attachments"
+        :href-for="assignmentAttachmentUrl"
+      />
       <LinkList
         v-if="assignment.links.length"
         :links="assignment.links"

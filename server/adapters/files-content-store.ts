@@ -804,6 +804,9 @@ export function createFilesContentStore(baseDir: string, journal: GitJournal, ro
   function assignmentDir(courseSlug: string, aid: string): string {
     return resolveDataPath(assignmentsRoot(courseSlug), aid)
   }
+  function assignmentAttachmentsDir(courseSlug: string, aid: string): string {
+    return resolveDataPath(assignmentDir(courseSlug, aid), ATTACHMENTS_DIR)
+  }
   function assignmentYmlPath(courseSlug: string, aid: string): string {
     return resolveDataPath(assignmentDir(courseSlug, aid), 'assignment.yml')
   }
@@ -2060,6 +2063,7 @@ export function createFilesContentStore(baseDir: string, journal: GitJournal, ro
         trackEntity: `assign:${f.id}`,
       })
       const canManage = canManageAssignment(actor, role, course)
+      const attachments = await listAttachments(assignmentDir(norm, f.id)).catch(() => [])
       return {
         id: f.id,
         slug: f.slug, title: f.title, type: f.type, audience: f.audience,
@@ -2071,6 +2075,7 @@ export function createFilesContentStore(baseDir: string, journal: GitJournal, ro
         canResubmit: resubmitAllowedFor(f, actor.username),
         links: f.links ?? [],
         groups: normalizeGroups(f.groups),
+        attachments,
       }
     },
 
@@ -2195,6 +2200,37 @@ export function createFilesContentStore(baseDir: string, journal: GitJournal, ro
       await rm(assignmentDir(norm, f.id), { recursive: true, force: true })
       await refreshIndex(norm)
       journal.record(actor.pseudonym, `удалил задание ${f.slug} из ${norm}`)
+    },
+
+    // --- вложения задания ---
+
+    async addAssignmentAttachment(actor, courseSlug, assignmentSlug, file) {
+      const norm = normalizeSlug(courseSlug)
+      const f = await loadAssignmentForManage(actor, norm, assignmentSlug)
+      const name = validateAttachmentName(file.name)
+      const dir = assignmentAttachmentsDir(norm, f.id)
+      const existing = await listAttachments(assignmentDir(norm, f.id)).catch(() => [])
+      if (existing.includes(name)) httpError(409, `Файл «${name}» уже приложен — сначала удалите его`)
+      await ensureDir(dir)
+      await atomicWriteBytes(resolveDataPath(dir, name), file.data)
+      journal.record(actor.pseudonym, `приложил файл ${name} к заданию ${f.slug} в ${norm}`)
+      return name
+    },
+
+    async removeAssignmentAttachment(actor, courseSlug, assignmentSlug, name) {
+      const norm = normalizeSlug(courseSlug)
+      const f = await loadAssignmentForManage(actor, norm, assignmentSlug)
+      const clean = validateAttachmentName(name)
+      await atomicDelete(resolveDataPath(assignmentAttachmentsDir(norm, f.id), clean))
+      journal.record(actor.pseudonym, `удалил файл ${clean} из задания ${f.slug} в ${norm}`)
+    },
+
+    async getAssignmentAttachment(actor, courseSlug, assignmentSlug, name) {
+      const norm = normalizeSlug(courseSlug)
+      const { f } = await loadAssignmentForActor(actor, norm, assignmentSlug, 'view')
+      const clean = validateAttachmentName(name)
+      const data = await readBytes(resolveDataPath(assignmentAttachmentsDir(norm, f.id), clean))
+      return data ? { data, mime: mimeFor(clean) } : null
     },
 
     async submitAssignment(actor, courseSlug, assignmentSlug, answer) {
