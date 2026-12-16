@@ -333,7 +333,7 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
         <p class="muted mt-1">
           <template v-if="assignment.status === 'published'">{{ typeLabel(assignment.type) }} · </template>{{ statusLabel(assignment.status) }}
           <GroupChips :slug="slug" :groups="assignment.groups" />
-          <template v-if="assignment.due"> · до {{ assignment.due }}</template>
+          <template v-if="assignment.due"> · до {{ formatDate(assignment.due) }}</template>
           <template v-if="assignment.maxPoints"> · {{ assignment.maxPoints }} балл.</template>
           <template v-if="fmtDate(assignment.updatedAt)"> · обновлено {{ fmtDate(assignment.updatedAt) }}</template>
         </p>

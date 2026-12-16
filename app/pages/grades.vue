@@ -46,7 +46,7 @@ onMounted(() => onNotification((n) => {
 
 function cellTitle(c: GradebookSection['book']['rows'][number]['cells'][number], a: GradebookSection['book']['assignments'][number]) {
   const parts = [a.title]
-  if (a.due) parts.push(`до ${new Date(a.due).toLocaleString('ru')}`)
+  if (a.due) parts.push(`до ${formatDate(a.due)}`)
   if (c.submittedAt) parts.push(`сдано ${new Date(c.submittedAt).toLocaleString('ru')}`)
   if (c.updatedAt && c.status === 'returned') parts.push(`проверено ${new Date(c.updatedAt).toLocaleString('ru')}`)
   return parts.join(' · ')
@@ -104,10 +104,10 @@ function avgClass(avg: number | null) {
           <thead>
             <tr>
               <th v-if="s.book.canSeeAll" class="gb-student">Ученик</th>
-              <th v-for="a in s.book.assignments" :key="a.id" class="gb-asg" :title="a.due ? `до ${new Date(a.due).toLocaleDateString('ru')}` : ''">
+              <th v-for="a in s.book.assignments" :key="a.id" class="gb-asg" :title="a.due ? `до ${formatDate(a.due)}` : ''">
                 <NuxtLink :to="`/courses/${s.course.slug}/assignments/${a.id}`" class="gb-asg-link">
                   <span class="gb-asg-title">{{ a.title }}</span>
-                  <span v-if="a.due" class="gb-asg-due">до {{ new Date(a.due).toLocaleDateString('ru') }}</span>
+                  <span v-if="a.due" class="gb-asg-due">до {{ formatDate(a.due) }}</span>
                 </NuxtLink>
               </th>
               <th v-if="s.book.canSeeAll">Средний</th>

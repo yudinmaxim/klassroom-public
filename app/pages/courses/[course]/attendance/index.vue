@@ -39,19 +39,11 @@ function attendedCount(e: AttendanceEntry): number {
   return Object.values(e.marks).filter(m => m.status === 'present' || m.status === 'late').length
 }
 
-function formatDate(date: string): string {
-  return new Date(`${date}T00:00:00`).toLocaleDateString('ru-RU', {
-    day: 'numeric', month: 'long', year: 'numeric', weekday: 'long',
-  })
-}
-
 /** Дни занятий по возрастанию даты — колонки матрицы. */
 const days = computed(() => [...entries.value].sort((a, b) => a.date.localeCompare(b.date)))
 
 function dayTitle(date: string): string {
-  return new Date(`${date}T00:00:00`).toLocaleDateString('ru-RU', {
-    day: 'numeric', month: 'short', weekday: 'short',
-  })
+  return formatDate(date, 'D MMM, dd')
 }
 
 // --- создание/редактирование записи (?entry=<id|new>) ---
@@ -306,7 +298,7 @@ async function confirmDelete() {
       <ConfirmModal
         v-if="deleteTarget"
         title="Удалить запись?"
-        :message="`Запись от ${formatDate(deleteTarget.date)} будет удалена вместе со всеми отметками.`"
+        :message="`Запись от ${formatDate(deleteTarget.date, 'dddd, D MMMM YYYY')} будет удалена вместе со всеми отметками.`"
         confirm-label="Удалить"
         danger
         @confirm="confirmDelete"

@@ -170,7 +170,7 @@ async function unpublishAssignment(a: AssignmentRow) {
               </template>
               <template v-else>все</template>
             </td>
-            <td class="muted">{{ a.due ?? '—' }}</td>
+            <td class="muted">{{ formatDate(a.due) }}</td>
             <td>
               {{ assignmentStatusLabel(a) }}
               <template v-if="!canAssignments && a.myGrade != null"> · оценка: <strong>{{ a.myGrade }}</strong></template>
