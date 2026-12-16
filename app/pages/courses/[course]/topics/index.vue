@@ -45,6 +45,7 @@ function openMaterial(m: MaterialRow) { void navigateTo(materialUrl(m)) }
 
 const columns = computed<TableColumn[]>(() => [
   { key: 'title', label: 'Тема', primary: true },
+  { key: 'groups', label: 'Группы' },
   { key: 'type', label: 'Тип', muted: true },
   ...(canMaterials.value ? [{ key: 'actions', label: '', footer: true }] : []),
 ])
@@ -93,6 +94,8 @@ async function confirmDeleteMaterial() {
       >
         <template #cell-title="{ row }">
           <strong>{{ row.title }}</strong>
+        </template>
+        <template #cell-groups="{ row }">
           <GroupChips :slug="course?.slug ?? ''" :groups="row.groups" />
         </template>
         <template #cell-type="{ row }">

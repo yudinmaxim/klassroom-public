@@ -103,7 +103,7 @@ function onRowClick(row: T, e: MouseEvent) {
         </div>
         <dl v-if="metaCols.length" class="m-0 mt-1-5 grid gap-1">
           <div v-for="c in metaCols" :key="c.key" class="flex gap-2 text-sm min-w-0">
-            <dt class="muted flex-none m-0">{{ c.label }}</dt>
+            <dt class="muted flex-none m-0 font-medium">{{ c.label }}:</dt>
             <dd class="m-0 min-w-0" :class="{ muted: c.muted }">
               <slot :name="`cell-${c.key}`" :row="row">{{ row[c.key] }}</slot>
             </dd>

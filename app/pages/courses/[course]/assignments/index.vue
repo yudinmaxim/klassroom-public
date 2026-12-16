@@ -166,12 +166,12 @@ async function unpublishAssignment(a: AssignmentRow) {
         </template>
         <template #cell-audience="{ row }">
           <template v-if="row.type === 'private'">
-            <template v-if="canAssignments && row.audienceNames?.length">
-              {{ row.audienceNames.join(', ') }}
-            </template>
-            <template v-else>частное</template>
+            <span v-if="canAssignments && row.audienceNames?.length" class="inline-flex flex-wrap gap-1">
+              <span v-for="n in row.audienceNames" :key="n" class="chip chip-accent">{{ n }}</span>
+            </span>
+            <span v-else class="chip chip-muted">частное</span>
           </template>
-          <template v-else>все</template>
+          <span v-else class="chip chip-muted">все</span>
         </template>
         <template #cell-due="{ row }">{{ formatDate(row.due) }}</template>
         <template #cell-status="{ row }">
