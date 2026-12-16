@@ -157,6 +157,19 @@ function setStatus(entry: AttendanceEntry, username: string, status: string) {
   void saveMarks(entry, marks)
 }
 
+// Выбор отметки на мобильном — в модалке-шите со списком (дропдаун в карточке
+// мог упираться в край экрана).
+interface MarkTarget { entry: AttendanceEntry, username: string, pseudonym: string }
+const markTarget = ref<MarkTarget | null>(null)
+function openMark(entry: AttendanceEntry, username: string, pseudonym: string) {
+  markTarget.value = { entry, username, pseudonym }
+}
+function chooseMark(status: string) {
+  const t = markTarget.value
+  markTarget.value = null
+  if (t) setStatus(t.entry, t.username, status)
+}
+
 function setNote(entry: AttendanceEntry, username: string, note: string) {
   const marks = pruneMarks({ ...entry.marks })
   const cur = marks[username]
@@ -236,35 +249,21 @@ async function confirmDelete() {
 
             <template #cell="{ row, column, mobile }">
               <template v-if="dayByKey.has(column.key)">
-                <!-- на мобильном нативный пикер уезжает в низ экрана — свой дропдаун у ячейки -->
-                <AppDropdown v-if="canManage && mobile">
-                  <template #trigger>
-                    <button
-                      type="button"
-                      class="small flex items-center gap-1"
-                      aria-label="Отметка посещаемости"
-                      :disabled="markBusy !== ''"
-                    >
-                      <span
-                        class="att-status"
-                        :class="`st-${markOf(column.key, row.username)?.status ?? 'none'}`"
-                      >{{ statusLabel(markOf(column.key, row.username)?.status) }}</span>
-                      <Icon name="lucide:chevron-down" class="w-3-5 h-3-5 text-muted" />
-                    </button>
-                  </template>
-                  <template #menu="{ close }">
-                    <button
-                      type="button"
-                      @click="setStatus(dayByKey.get(column.key)!, row.username, ''); close()"
-                    >—</button>
-                    <button
-                      v-for="st in STATUS_ORDER"
-                      :key="st"
-                      type="button"
-                      @click="setStatus(dayByKey.get(column.key)!, row.username, st); close()"
-                    >{{ STATUS_LABEL[st] }}</button>
-                  </template>
-                </AppDropdown>
+                <!-- на мобильном нативный пикер уезжает в низ экрана — выбор в модалке -->
+                <button
+                  v-if="canManage && mobile"
+                  type="button"
+                  class="small flex items-center gap-1"
+                  aria-label="Отметка посещаемости"
+                  :disabled="markBusy !== ''"
+                  @click="openMark(dayByKey.get(column.key)!, row.username, row.pseudonym)"
+                >
+                  <span
+                    class="att-status"
+                    :class="`st-${markOf(column.key, row.username)?.status ?? 'none'}`"
+                  >{{ statusLabel(markOf(column.key, row.username)?.status) }}</span>
+                  <Icon name="lucide:chevron-down" class="w-3-5 h-3-5 text-muted" />
+                </button>
                 <select
                   v-else-if="canManage"
                   class="w-full text-sm"
@@ -352,6 +351,30 @@ async function confirmDelete() {
         @confirm="confirmDelete"
         @cancel="deleteTarget = null"
       />
+
+      <BaseModal
+        v-if="markTarget"
+        title="Отметка посещаемости"
+        size="sm"
+        sheet
+        @close="markTarget = null"
+      >
+        <p class="muted mb-2-5">
+          {{ markTarget.pseudonym }} · {{ dayTitle(markTarget.entry.date) }}
+        </p>
+        <div class="flex flex-col gap-1-5">
+          <button
+            v-for="st in STATUS_ORDER"
+            :key="st"
+            :class="{ primary: markTarget.entry.marks[markTarget.username]?.status === st }"
+            @click="chooseMark(st)"
+          >{{ STATUS_LABEL[st] }}</button>
+          <button
+            v-if="markTarget.entry.marks[markTarget.username]"
+            @click="chooseMark('')"
+          >Сбросить отметку</button>
+        </div>
+      </BaseModal>
     </div>
   </div>
 </template>

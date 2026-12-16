@@ -67,7 +67,10 @@ test.describe('mobile', () => {
 
     const card = page.locator('article').first()
     await card.getByRole('button', { name: 'Отметка посещаемости' }).click()
-    await page.getByRole('menu').getByRole('button', { name: 'Опоздал' }).click()
+    const dialog = page.getByRole('dialog')
+    await expect(dialog).toBeVisible()
+    await dialog.getByRole('button', { name: 'Опоздал' }).click()
+    await expect(dialog).toBeHidden()
     await expect(card.getByRole('button', { name: 'Отметка посещаемости' })).toContainText('Опоздал')
 
     await page.reload()
