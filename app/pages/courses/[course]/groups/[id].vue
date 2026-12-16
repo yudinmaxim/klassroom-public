@@ -145,7 +145,9 @@ async function remove() {
 
 <template>
   <div v-if="group">
-    <header class="page-head mb-6">
+    <!-- topic-head, а не page-head: строка «заголовок + меню» не складывается
+         в колонку на мобильном, как на страницах темы и задания -->
+    <header class="topic-head mb-6">
       <h1 class="page-title">{{ group.title }}</h1>
       <AppDropdown v-if="canManage" class="topic-actions">
         <template #trigger>
