@@ -68,6 +68,21 @@ test('карточка сдачи раскрывается и не ломает 
   await head.click()
   await expect(tp.getByText('Ответ учащегося')).toBeHidden()
 
+  // обсуждение сдачи: открывается и закрывается по ×
+  const chat = tp.getByRole('dialog')
+  await tp.getByRole('button', { name: /Обсуждение/ }).first().click()
+  await expect(chat).toBeVisible()
+  await expect(tp).toHaveURL(/chat=/)
+  await chat.getByRole('button', { name: 'Закрыть' }).click()
+  await expect(chat).toBeHidden()
+  await expect(tp).not.toHaveURL(/chat=/)
+
+  // и закрывается кнопкой «Назад» браузера
+  await tp.getByRole('button', { name: /Обсуждение/ }).first().click()
+  await expect(chat).toBeVisible()
+  await tp.goBack()
+  await expect(chat).toBeHidden()
+
   await tctx.close()
   await sctx.close()
 })
