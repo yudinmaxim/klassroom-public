@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { errText } from '#shared/errors'
 
+const route = useRoute()
+// Вложенная страница /login/qr (вход по QR) рендерится через <NuxtPage/>
+const isChildPage = computed(() => route.name !== 'login')
+
 const { data: setupInfo } = await useFetch('/api/setup')
 const setupAvailable = computed(() => setupInfo.value?.available ?? false)
 const isDemo = useRuntimeConfig().public.demo === true
@@ -27,7 +31,8 @@ async function submit() {
 </script>
 
 <template>
-  <div class="auth-block">
+  <NuxtPage v-if="isChildPage" />
+  <div v-else class="auth-block">
     <img src="/login-logo.jpeg" alt="Классная комната" class="auth-logo">
     <div class="card">
       <h1 class="text-center">Вход</h1>
