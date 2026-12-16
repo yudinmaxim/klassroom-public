@@ -96,7 +96,7 @@ async function confirmDeleteMaterial() {
           <strong>{{ row.title }}</strong>
         </template>
         <template #cell-groups="{ row }">
-          <GroupChips :slug="course?.slug ?? ''" :groups="row.groups" />
+          <GroupChips :slug="course?.slug ?? ''" :groups="row.groups" fallback="—" />
         </template>
         <template #cell-type="{ row }">
           {{ row.type === 'doc' ? 'конспект' : row.type }}

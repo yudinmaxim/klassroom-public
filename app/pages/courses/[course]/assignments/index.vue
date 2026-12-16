@@ -162,7 +162,7 @@ async function unpublishAssignment(a: AssignmentRow) {
           />
         </template>
         <template #cell-groups="{ row }">
-          <GroupChips :slug="course?.slug ?? ''" :groups="row.groups ?? []" />
+          <GroupChips :slug="course?.slug ?? ''" :groups="row.groups ?? []" fallback="—" />
         </template>
         <template #cell-audience="{ row }">
           <template v-if="row.type === 'private'">

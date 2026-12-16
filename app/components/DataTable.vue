@@ -47,6 +47,11 @@ const metaCols = computed(() =>
 const desktopCols = computed(() => props.columns.filter(c => !c.mobileOnly))
 const footerCol = computed(() => props.columns.find(c => c.footer))
 
+/** Пустое значение показываем прочерком, а не пустой ячейкой. */
+function cellText(v: unknown): unknown {
+  return v === null || v === undefined || v === '' ? '—' : v
+}
+
 /** Клик по кнопкам/ссылкам/колонке действий не открывает строку. */
 function onRowClick(row: T, e: MouseEvent) {
   if (!props.clickable) return
@@ -82,7 +87,7 @@ function onRowClick(row: T, e: MouseEvent) {
               :key="c.key"
               :class="[{ 'whitespace-nowrap': c.nowrap, 'row-actions': c.footer }, c.muted ? 'muted' : '']"
             >
-              <slot :name="`cell-${c.key}`" :row="row">{{ row[c.key] }}</slot>
+              <slot :name="`cell-${c.key}`" :row="row">{{ cellText(row[c.key]) }}</slot>
             </td>
           </tr>
         </tbody>
@@ -99,14 +104,14 @@ function onRowClick(row: T, e: MouseEvent) {
         @click="onRowClick(row, $event)"
       >
         <div class="font-semibold min-w-0">
-          <slot :name="`cell-${primaryCol?.key}`" :row="row">{{ primaryCol ? row[primaryCol.key] : '' }}</slot>
+          <slot :name="`cell-${primaryCol?.key}`" :row="row">{{ primaryCol ? cellText(row[primaryCol.key]) : '' }}</slot>
         </div>
         <!-- общий грид: подписи одной ширины, значения начинаются на одном уровне -->
         <dl v-if="metaCols.length" class="m-0 mt-1-5 grid grid-cols-[max-content_1fr] gap-x-2 gap-y-1 text-sm">
           <template v-for="c in metaCols" :key="c.key">
             <dt class="muted m-0 font-medium">{{ c.label }}:</dt>
             <dd class="m-0 min-w-0" :class="{ muted: c.muted }">
-              <slot :name="`cell-${c.key}`" :row="row">{{ row[c.key] }}</slot>
+              <slot :name="`cell-${c.key}`" :row="row">{{ cellText(row[c.key]) }}</slot>
             </dd>
           </template>
         </dl>

@@ -7,7 +7,12 @@ import { useCourseGroups } from '~/composables/useCourseGroups'
  * «Без группы» — когда нет 'public' и ни один id не указывает
  * на существующую группу (пустой список или все группы удалены).
  */
-const props = defineProps<{ slug: string, groups: string[] | undefined }>()
+const props = withDefaults(defineProps<{
+  slug: string
+  groups: string[] | undefined
+  /** Что показать, если отображать нечего (например, «—» в таблице). */
+  fallback?: string
+}>(), { fallback: undefined })
 const { groups: allGroups, groupTitle } = useCourseGroups(computed(() => props.slug))
 
 const known = computed(() => new Set((allGroups.value ?? []).map(g => g.id)))
@@ -32,4 +37,5 @@ const groupless = computed(() => {
     :key="id"
     class="chip chip-accent mr-1"
   >{{ groupTitle(id) }}</span>
+  <span v-if="fallback && !groupless && !realChips.length" class="muted">{{ fallback }}</span>
 </template>
