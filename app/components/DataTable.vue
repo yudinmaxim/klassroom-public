@@ -101,13 +101,14 @@ function onRowClick(row: T, e: MouseEvent) {
         <div class="font-semibold min-w-0">
           <slot :name="`cell-${primaryCol?.key}`" :row="row">{{ primaryCol ? row[primaryCol.key] : '' }}</slot>
         </div>
-        <dl v-if="metaCols.length" class="m-0 mt-1-5 grid gap-1">
-          <div v-for="c in metaCols" :key="c.key" class="flex gap-2 text-sm min-w-0">
-            <dt class="muted flex-none m-0 font-medium">{{ c.label }}:</dt>
+        <!-- общий грид: подписи одной ширины, значения начинаются на одном уровне -->
+        <dl v-if="metaCols.length" class="m-0 mt-1-5 grid grid-cols-[max-content_1fr] gap-x-2 gap-y-1 text-sm">
+          <template v-for="c in metaCols" :key="c.key">
+            <dt class="muted m-0 font-medium">{{ c.label }}:</dt>
             <dd class="m-0 min-w-0" :class="{ muted: c.muted }">
               <slot :name="`cell-${c.key}`" :row="row">{{ row[c.key] }}</slot>
             </dd>
-          </div>
+          </template>
         </dl>
         <div v-if="footerCol" class="row-actions mt-2 flex justify-end gap-1-5">
           <slot :name="`cell-${footerCol.key}`" :row="row" />
