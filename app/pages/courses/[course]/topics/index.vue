@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { errText } from '#shared/errors'
+import type { TableColumn } from '~/utils/table'
 import { useCourseContext } from '~/composables/useCourseContext'
 import { onNotification } from '~/composables/useNotifications'
 
@@ -40,11 +41,13 @@ onMounted(() => onNotification((n) => {
 }))
 
 const materialUrl = (m: MaterialRow) => `/courses/${course.value?.slug}/topics/${m.id}`
-function openMaterial(m: MaterialRow, e?: MouseEvent) {
-  // клик по кнопкам/ссылкам и по колонке действий не открывает строку
-  if (e?.target instanceof Element && e.target.closest('button, a, input, select, textarea, label, .row-actions')) return
-  void navigateTo(materialUrl(m))
-}
+function openMaterial(m: MaterialRow) { void navigateTo(materialUrl(m)) }
+
+const columns = computed<TableColumn[]>(() => [
+  { key: 'title', label: 'Тема', primary: true },
+  { key: 'type', label: 'Тип', muted: true },
+  ...(canMaterials.value ? [{ key: 'actions', label: '', actions: true }] : []),
+])
 function editMaterial(m: MaterialRow) { void navigateTo(`${materialUrl(m)}/edit`) }
 
 const deleteTarget = ref<MaterialRow | null>(null)
@@ -79,38 +82,26 @@ async function confirmDeleteMaterial() {
       </SectionHead>
 
       <p v-if="materialsError" class="error">{{ materialsError }}</p>
-      <div v-if="materials.length" class="table-scroll">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Тема</th>
-            <th>Тип</th>
-            <th v-if="canMaterials" />
-          </tr>
-        </thead>
-        <tbody>
-          <tr
-            v-for="m in materials"
-            :key="m.id"
-            class="is-clickable"
-            tabindex="0"
-            @click="openMaterial(m, $event)"
-            @keydown.enter.self="openMaterial(m)"
-          >
-            <td>
-              <strong>{{ m.title }}</strong>
-              <GroupChips :slug="course?.slug ?? ''" :groups="m.groups" />
-            </td>
-            <td class="muted">{{ m.type === 'doc' ? 'конспект' : m.type }}</td>
-            <td v-if="canMaterials" class="row-actions">
-              <IconBtn icon="lucide:pencil" label="Редактировать" @click.stop="editMaterial(m)" />
-              <IconBtn icon="lucide:trash-2" label="Удалить" danger @click.stop="deleteTarget = m" />
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      </div>
-      <p v-else class="muted">Нет тем для отображения.</p>
+      <DataTable
+        :rows="materials"
+        :columns="columns"
+        row-key="id"
+        clickable
+        empty-text="Нет тем для отображения."
+        @row-click="openMaterial"
+      >
+        <template #cell-title="{ row }">
+          <strong>{{ row.title }}</strong>
+          <GroupChips :slug="course?.slug ?? ''" :groups="row.groups" />
+        </template>
+        <template #cell-type="{ row }">
+          {{ row.type === 'doc' ? 'конспект' : row.type }}
+        </template>
+        <template #cell-actions="{ row }">
+          <IconBtn icon="lucide:pencil" label="Редактировать" @click.stop="editMaterial(row)" />
+          <IconBtn icon="lucide:trash-2" label="Удалить" danger @click.stop="deleteTarget = row" />
+        </template>
+      </DataTable>
     </div>
 
     <ConfirmModal

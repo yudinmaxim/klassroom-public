@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { errText } from '#shared/errors'
+import type { TableColumn } from '~/utils/table'
 import { useCourseContext } from '~/composables/useCourseContext'
 import { useCourseGroups } from '~/composables/useCourseGroups'
 import { onNotification } from '~/composables/useNotifications'
@@ -88,6 +89,13 @@ onMounted(() => onNotification((n) => {
   }
 }))
 
+const columns = computed<TableColumn[]>(() => [
+  { key: 'pseudonym', label: 'Псевдоним', primary: true },
+  { key: 'username', label: 'Логин', muted: true },
+  { key: 'groups', label: 'Группы' },
+  ...(canManage.value ? [{ key: 'actions', label: '', actions: true }] : []),
+])
+
 const rosterError = ref('')
 const rosterBusy = ref(false)
 // Модалки в query: ?enroll=new, ?student=new, ?groupNew=<username>
@@ -135,63 +143,51 @@ async function removeStudent(username: string) {
       <SecretReveal v-if="revealedSecret" :secret="revealedSecret" @hide="revealedSecret = ''" />
 
       <p v-if="rosterError" class="error mb-3">{{ rosterError }}</p>
-      <div v-if="roster.length" class="table-scroll">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Псевдоним</th>
-            <th>Логин</th>
-            <th>Группы</th>
-            <th v-if="canManage" />
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="s in roster" :key="s.username">
-            <td>{{ s.pseudonym }}</td>
-            <td class="muted">{{ s.username }}</td>
-            <td>
-              <template v-if="groupsOf(s.username).length">
-                <span
-                  v-for="t in groupsOf(s.username)"
-                  :key="t"
-                  class="chip chip-accent mr-1 mb-0-5"
-                >{{ t }}</span>
-              </template>
-              <span v-else class="muted">—</span>
-            </td>
-            <td v-if="canManage" class="row-actions">
-              <AppDropdown>
-                <template #trigger>
-                  <IconBtn icon="lucide:user-plus" label="В группу" :disabled="groupBusy" />
-                </template>
-                <template #menu="{ close }">
-                  <button
-                    v-for="g in courseGroups ?? []"
-                    :key="g.id"
-                    :disabled="g.members.includes(s.username)"
-                    @click="addToGroup(s.username, g.id); close()"
-                  >
-                    {{ g.title }}
-                    <span v-if="g.members.includes(s.username)" class="muted">· уже в группе</span>
-                  </button>
-                  <button @click="openNewGroup(s.username); close()">
-                    + Новая группа…
-                  </button>
-                </template>
-              </AppDropdown>
-              <IconBtn
-                icon="lucide:trash-2"
-                label="Исключить"
-                danger
-                :disabled="rosterBusy"
-                @click="removeStudent(s.username)"
-              />
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      </div>
-      <p v-else class="muted">Учеников пока нет.</p>
+      <DataTable
+        :rows="roster"
+        :columns="columns"
+        row-key="username"
+        empty-text="Учеников пока нет."
+      >
+        <template #cell-groups="{ row }">
+          <template v-if="groupsOf(row.username).length">
+            <span
+              v-for="t in groupsOf(row.username)"
+              :key="t"
+              class="chip chip-accent mr-1 mb-0-5"
+            >{{ t }}</span>
+          </template>
+          <span v-else class="muted">—</span>
+        </template>
+        <template #cell-actions="{ row }">
+          <AppDropdown>
+            <template #trigger>
+              <IconBtn icon="lucide:user-plus" label="В группу" :disabled="groupBusy" />
+            </template>
+            <template #menu="{ close }">
+              <button
+                v-for="g in courseGroups ?? []"
+                :key="g.id"
+                :disabled="g.members.includes(row.username)"
+                @click="addToGroup(row.username, g.id); close()"
+              >
+                {{ g.title }}
+                <span v-if="g.members.includes(row.username)" class="muted">· уже в группе</span>
+              </button>
+              <button @click="openNewGroup(row.username); close()">
+                + Новая группа…
+              </button>
+            </template>
+          </AppDropdown>
+          <IconBtn
+            icon="lucide:trash-2"
+            label="Исключить"
+            danger
+            :disabled="rosterBusy"
+            @click="removeStudent(row.username)"
+          />
+        </template>
+      </DataTable>
     </div>
 
     <EnrollModal

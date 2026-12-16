@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { errText } from '#shared/errors'
+import type { TableColumn } from '~/utils/table'
 import { useCourseContext } from '~/composables/useCourseContext'
 import { onNotification } from '~/composables/useNotifications'
 import { chatHasUnread } from '~/composables/useSubmissionChat'
@@ -64,12 +65,23 @@ function studentNote(a: AssignmentRow): string {
   return parts.join(' · ')
 }
 
-function openAssignment(a: AssignmentRow, e?: MouseEvent) {
-  // клик по кнопкам/ссылкам и по колонке действий не открывает строку:
-  // на тач-экране палец часто попадает рядом с иконкой
-  if (e?.target instanceof Element && e.target.closest('button, a, input, select, textarea, label, .row-actions')) return
+function openAssignment(a: AssignmentRow) {
   void navigateTo(`/courses/${course.value?.slug}/assignments/${a.id}`)
 }
+
+const columns = computed<TableColumn[]>(() => [
+  { key: 'title', label: 'Задание', primary: true, nowrap: true },
+  { key: 'groups', label: 'Группы' },
+  { key: 'audience', label: 'Для кого', muted: true },
+  { key: 'due', label: 'Дедлайн', nowrap: true, muted: true },
+  { key: 'status', label: 'Статус' },
+  ...(canAssignments.value
+    ? [
+        { key: 'submissions', label: 'Ответов', muted: true },
+        { key: 'actions', label: '', actions: true },
+      ]
+    : []),
+])
 
 const deleteTarget = ref<AssignmentRow | null>(null)
 
@@ -132,85 +144,67 @@ async function unpublishAssignment(a: AssignmentRow) {
       </SectionHead>
 
       <p v-if="assignmentsError" class="error">{{ assignmentsError }}</p>
-      <div v-if="assignments.length" class="table-scroll">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Задание</th>
-            <th>Группы</th>
-            <th>Для кого</th>
-            <th>Дедлайн</th>
-            <th>Статус</th>
-            <th v-if="canAssignments">Ответов</th>
-            <th v-if="canAssignments" />
-          </tr>
-        </thead>
-        <tbody>
-          <tr
-            v-for="a in assignments"
-            :key="a.id"
-            class="is-clickable"
-            tabindex="0"
-            @click="openAssignment(a, $event)"
-            @keydown.enter.self="openAssignment(a)"
-          >
-            <td class="whitespace-nowrap">
-              <strong>{{ a.title }}</strong>
-              <span
-                v-if="!canAssignments && chatHasUnread(course?.slug ?? '', a.id, a.myLastCommentAt)"
-                class="unread-dot"
-                title="Есть новые комментарии к сдаче"
-              />
-            </td>
-            <td>
-              <GroupChips :slug="course?.slug ?? ''" :groups="a.groups ?? []" />
-            </td>
-            <td class="muted">
-              <template v-if="a.type === 'private'">
-                <template v-if="canAssignments && a.audienceNames?.length">
-                  {{ a.audienceNames.join(', ') }}
-                </template>
-                <template v-else>частное</template>
-              </template>
-              <template v-else>все</template>
-            </td>
-            <td class="muted whitespace-nowrap">{{ formatDate(a.due) }}</td>
-            <td>
-              <span class="chip" :class="a.status === 'published' ? 'chip-accent' : 'chip-muted'">
-                {{ a.status === 'published' ? 'Выдано' : 'Не выдано' }}
-              </span>
-              <div v-if="!canAssignments && studentNote(a)" class="muted text-xs mt-1">
-                {{ studentNote(a) }}
-              </div>
-            </td>
-            <td v-if="canAssignments" class="muted">{{ a.submissionCount }}</td>
-            <td v-if="canAssignments" class="row-actions">
-              <IconBtn
-                v-if="a.status === 'draft'"
-                icon="lucide:send"
-                label="Выдать"
-                :disabled="publishBusy === a.id"
-                @click.stop="openPublish(a)"
-              />
-              <IconBtn
-                v-else
-                icon="lucide:eye-off"
-                label="Снять с выдачи"
-                :disabled="publishBusy === a.id"
-                @click.stop="unpublishAssignment(a)"
-              />
-              <IconBtn
-                icon="lucide:pencil"
-                label="Редактировать"
-                @click.stop="navigateTo(`/courses/${course?.slug}/assignments/${a.id}/edit`)"
-              />
-              <IconBtn icon="lucide:trash-2" label="Удалить" danger @click.stop="deleteTarget = a" />
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      </div>
-      <p v-else class="muted">Заданий пока нет.</p>
+      <DataTable
+        :rows="assignments"
+        :columns="columns"
+        row-key="id"
+        clickable
+        empty-text="Заданий пока нет."
+        @row-click="openAssignment"
+      >
+        <template #cell-title="{ row }">
+          <strong>{{ row.title }}</strong>
+          <span
+            v-if="!canAssignments && chatHasUnread(course?.slug ?? '', row.id, row.myLastCommentAt)"
+            class="unread-dot"
+            title="Есть новые комментарии к сдаче"
+          />
+        </template>
+        <template #cell-groups="{ row }">
+          <GroupChips :slug="course?.slug ?? ''" :groups="row.groups ?? []" />
+        </template>
+        <template #cell-audience="{ row }">
+          <template v-if="row.type === 'private'">
+            <template v-if="canAssignments && row.audienceNames?.length">
+              {{ row.audienceNames.join(', ') }}
+            </template>
+            <template v-else>частное</template>
+          </template>
+          <template v-else>все</template>
+        </template>
+        <template #cell-due="{ row }">{{ formatDate(row.due) }}</template>
+        <template #cell-status="{ row }">
+          <span class="chip" :class="row.status === 'published' ? 'chip-accent' : 'chip-muted'">
+            {{ row.status === 'published' ? 'Выдано' : 'Не выдано' }}
+          </span>
+          <div v-if="!canAssignments && studentNote(row)" class="muted text-xs mt-1">
+            {{ studentNote(row) }}
+          </div>
+        </template>
+        <template #cell-submissions="{ row }">{{ row.submissionCount }}</template>
+        <template #cell-actions="{ row }">
+          <IconBtn
+            v-if="row.status === 'draft'"
+            icon="lucide:send"
+            label="Выдать"
+            :disabled="publishBusy === row.id"
+            @click.stop="openPublish(row)"
+          />
+          <IconBtn
+            v-else
+            icon="lucide:eye-off"
+            label="Снять с выдачи"
+            :disabled="publishBusy === row.id"
+            @click.stop="unpublishAssignment(row)"
+          />
+          <IconBtn
+            icon="lucide:pencil"
+            label="Редактировать"
+            @click.stop="navigateTo(`/courses/${course?.slug}/assignments/${row.id}/edit`)"
+          />
+          <IconBtn icon="lucide:trash-2" label="Удалить" danger @click.stop="deleteTarget = row" />
+        </template>
+      </DataTable>
     </div>
 
     <PublishAssignmentModal

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { CourseGroup } from '#shared/types'
+import type { TableColumn } from '~/utils/table'
 import { errText } from '#shared/errors'
 import { useCourseContext } from '~/composables/useCourseContext'
 
@@ -72,6 +73,11 @@ async function create() {
 function openGroup(g: CourseGroup) {
   void navigateTo(`/courses/${slug.value}/groups/${g.id}`)
 }
+
+const columns: TableColumn[] = [
+  { key: 'title', label: 'Группа', primary: true },
+  { key: 'members', label: 'Участников', muted: true },
+]
 </script>
 
 <template>
@@ -89,30 +95,17 @@ function openGroup(g: CourseGroup) {
       </p>
 
       <p v-if="error" class="error">{{ error }}</p>
-      <div v-if="groups.length" class="table-scroll">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Группа</th>
-            <th>Участников</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr
-            v-for="g in groups"
-            :key="g.id"
-            class="is-clickable"
-            tabindex="0"
-            @click="openGroup(g)"
-            @keydown.enter="openGroup(g)"
-          >
-            <td><strong>{{ g.title }}</strong></td>
-            <td class="muted">{{ g.members.length }}</td>
-          </tr>
-        </tbody>
-      </table>
-      </div>
-      <p v-else class="muted">Групп пока нет.</p>
+      <DataTable
+        :rows="groups"
+        :columns="columns"
+        row-key="id"
+        clickable
+        empty-text="Групп пока нет."
+        @row-click="openGroup"
+      >
+        <template #cell-title="{ row }"><strong>{{ row.title }}</strong></template>
+        <template #cell-members="{ row }">{{ row.members.length }}</template>
+      </DataTable>
     </div>
 
     <BaseModal
