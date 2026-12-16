@@ -494,7 +494,12 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
                 Обсуждение
                 <span v-if="chatUnread({ slug, aid, username: s.username })" class="unread-dot-corner" />
               </button>
-              <Icon name="lucide:eye" class="self-end text-muted shrink-0" />
+              <IconBtn
+                icon="lucide:eye"
+                :label="openSub === s.username ? 'Скрыть сдачу' : 'Открыть сдачу'"
+                class="self-end tip-end"
+                @click.stop="toggleSub(s.username)"
+              />
             </div>
           </div>
           <!-- на мобильном тело сдачи и история открываются на весь экран -->
