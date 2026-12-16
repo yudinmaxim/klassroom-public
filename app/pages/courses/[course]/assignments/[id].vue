@@ -241,7 +241,9 @@ async function toggleHistory(username: string) {
 function toggleSub(username: string) {
   openSub.value = openSub.value === username ? null : username
   if (!gradeForms[username]) {
-    gradeForms[username] = { grade: null, feedback: '' }
+    // предзаполняем уже выставленную оценку и комментарий, а не пустую форму
+    const s = submissions.value.find(x => x.username === username)
+    gradeForms[username] = { grade: s?.grade ?? null, feedback: s?.feedback ?? '' }
   }
 }
 
@@ -450,12 +452,17 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
         <p v-if="subsLoading" class="muted">Загрузка…</p>
         <p v-else-if="!submissions.length" class="muted">Сдач пока нет.</p>
         <div v-for="s in submissions" :key="s.username" class="card mb-2-5">
-          <div class="row cursor-pointer rounded-control px-1 py-0-5 -mx-1 -my-0-5 justify-between" @click="toggleSub(s.username)">
-            <div>
+          <!-- шапка карточки: на узком экране мета-блок переносится под имя -->
+          <div
+            class="sub-head flex flex-wrap items-center gap-x-2 gap-y-1 cursor-pointer rounded-control px-1 py-0-5 -mx-1 -my-0-5"
+            :aria-expanded="openSub === s.username"
+            @click="toggleSub(s.username)"
+          >
+            <div class="min-w-0">
               <strong>{{ pseudo(s.username) }}</strong>
               <span class="muted"> · {{ s.username }}</span>
             </div>
-            <div class="row">
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-1 ml-auto">
               <span v-if="openSub !== s.username && datesLabel(s.submittedAt, s.updatedAt)" class="muted">
                 {{ datesLabel(s.submittedAt, s.updatedAt) }}
               </span>
@@ -477,7 +484,7 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
           <div v-if="openSub === s.username" class="mt-2-5">
             <!-- Текущая версия сдачи -->
             <div class="border border-line rounded-field px-3-5 py-3 bg-card">
-              <div class="row justify-between items-baseline gap-3">
+              <div class="flex flex-wrap justify-between items-baseline gap-x-3 gap-y-1">
                 <strong>Ответ учащегося</strong>
                 <span class="muted">
                   <template v-if="datesLabel(s.submittedAt, s.updatedAt)">{{ datesLabel(s.submittedAt, s.updatedAt) }} · </template>{{ subStatusLabel(s.status) }}<template v-if="s.grade !== null"> · оценка: <strong>{{ s.grade }}</strong></template>
@@ -515,7 +522,7 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
                   :key="v.submittedAt"
                   class="px-3 py-2-5 bg-bg-soft border border-line border-l-[3px] border-l-[color-mix(in_srgb,var(--accent)_55%,var(--line))] rounded-control [&_.card-nested]:bg-card"
                 >
-                  <div class="row justify-between items-baseline gap-3">
+                  <div class="flex flex-wrap justify-between items-baseline gap-x-3 gap-y-1">
                     <strong>Версия {{ i + 1 }}</strong>
                     <span class="muted">
                       <template v-if="fmtDate(v.submittedAt)">{{ fmtDate(v.submittedAt) }} · </template><template v-if="v.grade !== null">оценка: <strong>{{ v.grade }}</strong></template>
@@ -541,7 +548,7 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
 
             <div class="form mt-7">
               <h3 class="m-0 text-lg">Оценивание</h3>
-              <div class="row">
+              <div class="flex flex-wrap items-center gap-2">
                 <label class="flex items-center gap-2">
                   Оценка
                   <input

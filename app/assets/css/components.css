@@ -1001,7 +1001,8 @@ body.modal-open { overflow: hidden; }
    триггера, иначе absolute-подсказка вылезает за viewport */
 .row-actions .tip-body,
 .page-actions .tip-body,
-.section-actions .tip-body {
+.section-actions .tip-body,
+.topic-actions .tip-body {
   left: auto;
   right: 0;
 }
