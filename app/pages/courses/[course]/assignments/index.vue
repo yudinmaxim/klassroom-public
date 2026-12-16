@@ -56,18 +56,12 @@ onMounted(() => onNotification((n) => {
   }
 }))
 
-/** Статус в две строки: выдача, затем ответы/оценка. */
-function statusMain(a: AssignmentRow): string {
-  return a.status === 'published' ? 'Выдано' : 'Не выдано'
-}
-function statusSub(a: AssignmentRow): string {
-  if (!canAssignments.value) {
-    const parts: string[] = []
-    if (a.myStatus === 'submitted' || a.myStatus === 'returned') parts.push('Есть ответ')
-    if (a.myGrade != null) parts.push(`оценка: ${a.myGrade}`)
-    return parts.join(' · ')
-  }
-  return `ответов: ${a.submissionCount}`
+/** Подпись ученику под чипом статуса: своя сдача и оценка. */
+function studentNote(a: AssignmentRow): string {
+  const parts: string[] = []
+  if (a.myStatus === 'submitted' || a.myStatus === 'returned') parts.push('Есть ответ')
+  if (a.myGrade != null) parts.push(`оценка: ${a.myGrade}`)
+  return parts.join(' · ')
 }
 
 function openAssignment(a: AssignmentRow) {
@@ -144,6 +138,7 @@ async function unpublishAssignment(a: AssignmentRow) {
             <th>Для кого</th>
             <th>Дедлайн</th>
             <th>Статус</th>
+            <th v-if="canAssignments">Ответов</th>
             <th v-if="canAssignments" />
           </tr>
         </thead>
@@ -178,9 +173,14 @@ async function unpublishAssignment(a: AssignmentRow) {
             </td>
             <td class="muted whitespace-nowrap">{{ formatDate(a.due) }}</td>
             <td>
-              <div>{{ statusMain(a) }}</div>
-              <div v-if="statusSub(a)" class="muted text-xs">{{ statusSub(a) }}</div>
+              <span class="chip" :class="a.status === 'published' ? 'chip-accent' : 'chip-muted'">
+                {{ a.status === 'published' ? 'Выдано' : 'Не выдано' }}
+              </span>
+              <div v-if="!canAssignments && studentNote(a)" class="muted text-xs mt-1">
+                {{ studentNote(a) }}
+              </div>
             </td>
+            <td v-if="canAssignments" class="muted">{{ a.submissionCount }}</td>
             <td v-if="canAssignments" class="row-actions">
               <IconBtn
                 v-if="a.status === 'draft'"
