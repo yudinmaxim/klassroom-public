@@ -487,6 +487,9 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
                 {{ datesLabel(s.submittedAt, s.updatedAt) }}
               </span>
               <span v-if="s.grade !== null"><strong>{{ s.grade }}</strong></span>
+            </div>
+            <!-- кнопки держим вместе: глаз не переносится отдельно от «Обсуждения» -->
+            <div class="ml-auto flex items-center gap-1-5">
               <button
                 class="small relative shrink-0 whitespace-nowrap"
                 @click.stop="openChat({ slug, aid, username: s.username, label: pseudo(s.username) })"
@@ -494,13 +497,13 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
                 Обсуждение
                 <span v-if="chatUnread({ slug, aid, username: s.username })" class="unread-dot-corner" />
               </button>
+              <IconBtn
+                icon="lucide:eye"
+                :label="openSub === s.username ? 'Скрыть сдачу' : 'Открыть сдачу'"
+                class="tip-end"
+                @click.stop="toggleSub(s.username)"
+              />
             </div>
-            <IconBtn
-              icon="lucide:eye"
-              :label="openSub === s.username ? 'Скрыть сдачу' : 'Открыть сдачу'"
-              class="self-end tip-end ml-auto"
-              @click.stop="toggleSub(s.username)"
-            />
           </div>
           <!-- на мобильном тело сдачи и история открываются на весь экран -->
           <component
