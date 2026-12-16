@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import type MarkdownIt from 'markdown-it'
 import { MdEditor } from 'md-editor-v3'
 import 'md-editor-v3/lib/style.css'
 import { insertMarkdown, useEditorFileDrop, type MdEditorExpose } from '~/composables/useEditorFileDrop'
@@ -83,22 +82,23 @@ async function onUploadImg(files: File[], callback?: (urls: string[]) => void) {
 function transformImgUrl(url: string): string {
   if (!props.attachmentUrl) return url
   if (/^([a-z][a-z0-9+.-]*:|\/\/|\/)/i.test(url)) return url
-  return props.attachmentUrl(url)
+  // markdown-it кодирует пробелы и т.п. в src — возвращаем исходное имя файла
+  let name = url
+  try { name = decodeURIComponent(url) } catch { /* оставляем как есть */ }
+  return props.attachmentUrl(name)
 }
 
 /**
- * Предпросмотр рендерит markdown на клиенте: переписываем src у картинок
- * на URL вложения (transformImgUrl у библиотеки к предпросмотру не применяется).
+ * Пост-обработка HTML предпросмотра (sanitize-хук md-editor-v3): картинки
+ * вложений (`![](имя.png)`) получают реальный URL API. Правило рендера
+ * переопределять нельзя — плагины библиотеки перетирают его после конфига.
  */
-function markdownItConfig(md: MarkdownIt) {
-  const defaultImage = md.renderer.rules.image
-    ?? ((tokens, idx, options, _env, self) => self.renderToken(tokens, idx, options))
-  md.renderer.rules.image = (tokens, idx, options, env, self) => {
-    const token = tokens[idx]
-    const src = token?.attrGet('src')
-    if (token && src) token.attrSet('src', transformImgUrl(src))
-    return defaultImage(tokens, idx, options, env, self)
-  }
+function sanitizePreview(html: string): string {
+  if (!props.attachmentUrl) return html
+  return html.replace(
+    /(<img\b[^>]*?\bsrc=["'])([^"']+)(["'])/gi,
+    (_m, pre: string, src: string, post: string) => `${pre}${transformImgUrl(src)}${post}`,
+  )
 }
 
 const isMobile = useMediaQuery('(max-width: 640px)')
@@ -136,7 +136,7 @@ defineExpose({ highlight })
       :preview="!isMobile"
       :on-upload-img="onUploadImg"
       :transform-img-url="transformImgUrl"
-      :markdown-it-config="markdownItConfig"
+      :sanitize="sanitizePreview"
     />
     <p v-if="uploadError" class="error mt-1">{{ uploadError }}</p>
   </div>
