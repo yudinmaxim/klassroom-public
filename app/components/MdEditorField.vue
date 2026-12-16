@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type MarkdownIt from 'markdown-it'
 import { MdEditor } from 'md-editor-v3'
 import 'md-editor-v3/lib/style.css'
 import { insertMarkdown, useEditorFileDrop, type MdEditorExpose } from '~/composables/useEditorFileDrop'
@@ -85,6 +86,21 @@ function transformImgUrl(url: string): string {
   return props.attachmentUrl(url)
 }
 
+/**
+ * Предпросмотр рендерит markdown на клиенте: переписываем src у картинок
+ * на URL вложения (transformImgUrl у библиотеки к предпросмотру не применяется).
+ */
+function markdownItConfig(md: MarkdownIt) {
+  const defaultImage = md.renderer.rules.image
+    ?? ((tokens, idx, options, _env, self) => self.renderToken(tokens, idx, options))
+  md.renderer.rules.image = (tokens, idx, options, env, self) => {
+    const token = tokens[idx]
+    const src = token?.attrGet('src')
+    if (token && src) token.attrSet('src', transformImgUrl(src))
+    return defaultImage(tokens, idx, options, env, self)
+  }
+}
+
 const isMobile = useMediaQuery('(max-width: 640px)')
 const toolbars = computed(() =>
   isMobile.value
@@ -120,6 +136,7 @@ defineExpose({ highlight })
       :preview="!isMobile"
       :on-upload-img="onUploadImg"
       :transform-img-url="transformImgUrl"
+      :markdown-it-config="markdownItConfig"
     />
     <p v-if="uploadError" class="error mt-1">{{ uploadError }}</p>
   </div>
