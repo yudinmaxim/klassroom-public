@@ -36,6 +36,12 @@ const saveError = ref('')
 const saving = ref(false)
 const createdId = ref('')
 
+/** URL вложения для предпросмотра: пока тема не создана, имя остаётся как есть. */
+const attachmentUrl = (name: string) =>
+  createdId.value
+    ? `/api/courses/${slug.value}/topics/${createdId.value}/attachments/${encodeURIComponent(name)}`
+    : name
+
 /** Ленивая материализация темы: создаём на диске при первом сохранении/вложении. */
 async function ensureCreated(): Promise<string> {
   if (createdId.value) return createdId.value
@@ -149,6 +155,7 @@ async function uploadOsFiles(files: File[]): Promise<string[]> {
         ref="topicEditor"
         v-model="form.content"
         :on-os-files="uploadOsFiles"
+        :attachment-url="attachmentUrl"
         class="mt-2-5"
       />
       <div class="mt-3-5">

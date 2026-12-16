@@ -214,6 +214,7 @@ async function save() {
         v-model="form.description"
         :attachments="attachments"
         :on-os-files="uploadOsFiles"
+        :attachment-url="attachmentUrl"
       />
       <div class="mt-3-5">
         <h3 class="mb-1-5">Вложения</h3>

@@ -410,6 +410,7 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
               v-model="answer"
               :attachments="mySubmission?.attachments ?? []"
               :on-os-files="uploadOsAnswerFiles"
+              :attachment-url="(n: string) => attachmentUrl(myUsername, n)"
               compact
               class="mt-2-5"
             />
@@ -440,6 +441,7 @@ const pseudo = (u: string) => subsNames.value[u] ?? u
             v-model="answer"
             :attachments="mySubmission?.attachments ?? []"
             :on-os-files="uploadOsAnswerFiles"
+            :attachment-url="(n: string) => attachmentUrl(myUsername, n)"
             compact
             class="mt-2-5"
           />

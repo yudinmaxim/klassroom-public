@@ -21,12 +21,15 @@ const props = withDefaults(defineProps<{
   attachments?: string[]
   /** Загрузка файлов, брошенных из ОС; возвращает имена для вставки в текст. */
   onOsFiles?: (files: File[]) => Promise<string[]>
+  /** URL вложения по имени — чтобы картинки из вложений открывались в предпросмотре. */
+  attachmentUrl?: (name: string) => string
   /** Компактная обёртка (md-editor-wrap.sm) — для ответов/комментариев. */
   compact?: boolean
 }>(), {
   id: undefined,
   attachments: () => [],
   onOsFiles: undefined,
+  attachmentUrl: undefined,
   compact: false,
 })
 
@@ -71,6 +74,17 @@ async function onUploadImg(files: File[], callback?: (urls: string[]) => void) {
   }
 }
 
+/**
+ * Предпросмотр рисует markdown на клиенте, поэтому относительное имя
+ * вложения (`![](файл.png)`) надо превратить в URL API: внешние ссылки,
+ * абсолютные пути и data-URL не трогаем.
+ */
+function transformImgUrl(url: string): string {
+  if (!props.attachmentUrl) return url
+  if (/^([a-z][a-z0-9+.-]*:|\/\/|\/)/i.test(url)) return url
+  return props.attachmentUrl(url)
+}
+
 const isMobile = useMediaQuery('(max-width: 640px)')
 const toolbars = computed(() =>
   isMobile.value
@@ -105,6 +119,7 @@ defineExpose({ highlight })
       :toolbars="toolbars"
       :preview="!isMobile"
       :on-upload-img="onUploadImg"
+      :transform-img-url="transformImgUrl"
     />
     <p v-if="uploadError" class="error mt-1">{{ uploadError }}</p>
   </div>

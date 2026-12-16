@@ -188,6 +188,7 @@ async function removeAttachment(name: string) {
         class="mt-2-5"
         :attachments="attachments"
         :on-os-files="uploadOsFiles"
+        :attachment-url="attachmentUrl"
       />
       <div class="mt-3-5">
         <h3 class="mb-1-5">Вложения</h3>

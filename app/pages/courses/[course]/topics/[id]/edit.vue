@@ -182,6 +182,7 @@ const attachmentUrl = (name: string) =>
         v-model="form.content"
         :attachments="docPayload?.attachments ?? []"
         :on-os-files="uploadOsFiles"
+        :attachment-url="attachmentUrl"
         class="mt-2-5"
       />
       <div class="mt-3-5">
