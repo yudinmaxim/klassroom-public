@@ -126,12 +126,12 @@ function onRowClick(row: T, e: MouseEvent) {
         <!-- общий грид: подписи одной ширины, значения начинаются на одном уровне -->
         <dl v-if="metaCols.length" class="m-0 mt-1-5 grid grid-cols-[max-content_1fr] gap-x-2 gap-y-1 text-sm">
           <template v-for="c in metaCols" :key="c.key">
-            <dt class="muted m-0 font-medium">
+            <dt class="muted m-0 font-medium" :class="{ 'col-span-2': c.stack }">
               <slot :name="`head-${c.key}`" :column="c" :mobile="true">
                 <slot name="head" :column="c" :mobile="true">{{ c.label }}:</slot>
               </slot>
             </dt>
-            <dd class="m-0 min-w-0" :class="{ muted: c.muted }">
+            <dd class="m-0 min-w-0" :class="{ 'col-span-2': c.stack, muted: c.muted }">
               <slot :name="`cell-${c.key}`" :row="row" :column="c" :mobile="true">
                 <slot name="cell" :row="row" :column="c" :mobile="true">{{ cellText(row[c.key]) }}</slot>
               </slot>

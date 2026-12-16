@@ -55,7 +55,7 @@ function markOf(key: string, username: string) {
 
 const columns = computed<TableColumn[]>(() => [
   { key: 'student', label: 'Ученик', primary: true, class: 'att-sticky' },
-  ...days.value.map(d => ({ key: `day-${d.id}`, label: dayTitle(d.date), class: 'min-w-[120px]' })),
+  ...days.value.map(d => ({ key: `day-${d.id}`, label: dayTitle(d.date), class: 'min-w-[120px]', stack: true })),
 ])
 
 // --- создание/редактирование записи (?entry=<id|new>) ---
@@ -253,7 +253,7 @@ async function confirmDelete() {
                 <button
                   v-if="canManage && mobile"
                   type="button"
-                  class="small flex items-center gap-1"
+                  class="small w-full flex items-center justify-between gap-1"
                   aria-label="Отметка посещаемости"
                   :disabled="markBusy !== ''"
                   @click="openMark(dayByKey.get(column.key)!, row.username, row.pseudonym)"
