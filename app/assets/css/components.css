@@ -173,6 +173,8 @@ button {
   background: var(--bg-soft);
   color: var(--ink);
   cursor: pointer;
+  /* единая высота кита: поля ввода, селекты и кнопки одного роста */
+  height: 40px;
 }
 
 button.primary {
@@ -196,7 +198,8 @@ button.danger-btn {
 }
 button.danger-btn:hover:not(:disabled) { filter: brightness(1.08); }
 
-button.small { padding: var(--space-1) var(--space-2-5); font-size: var(--text-sm); }
+/* компактные кнопки-ссылки в строках и шапках — не 40px */
+button.small { padding: var(--space-1) var(--space-2-5); font-size: var(--text-sm); height: auto; }
 
 button:disabled { opacity: .55; cursor: default; }
 
@@ -1142,6 +1145,7 @@ body.modal-open { overflow: hidden; }
   color: var(--accent);
   cursor: pointer;
   font: inherit;
+  height: auto;
   padding: var(--space-0-5) 0;
   text-align: left;
 }
@@ -1160,6 +1164,7 @@ body.modal-open { overflow: hidden; }
   align-items: flex-start;
   gap: 0;
   width: 100%;
+  height: auto;
   padding: var(--space-1) var(--space-1-5);
   border: 1px solid var(--line);
   border-radius: var(--radius-control);
@@ -1223,6 +1228,7 @@ body.modal-open { overflow: hidden; }
 
 .sch-more {
   font-size: var(--text-2xs);
+  height: auto;
   padding: var(--space-px) var(--space-1-5);
   border: 1px solid transparent;
   border-radius: var(--radius-control);
@@ -1515,6 +1521,7 @@ body.modal-open { overflow: hidden; }
   display: flex;
   align-items: center;
   gap: var(--space-2-5);
+  height: auto;
   padding: var(--space-2-5) var(--space-3-5);
   background: var(--card);
   border: 1px solid var(--line);

@@ -55,7 +55,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
 <template>
   <div ref="rootEl">
     <span class="muted">Группы</span>
-    <div class="mt-1 flex flex-wrap items-center gap-1-5 px-2 py-1-5 border border-line rounded-field bg-card">
+    <div class="mt-1 min-h-10 flex flex-wrap items-center gap-1-5 px-2 py-1-5 border border-line rounded-field bg-card">
       <span
         v-for="id in selected"
         :key="id"

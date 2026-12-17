@@ -29,7 +29,7 @@ function choose(v: string) {
   <template v-else>
     <button
       type="button"
-      class="flex items-center gap-2"
+      class="h-10 flex items-center gap-2"
       :class="buttonClass"
       :aria-label="label"
       @click="open = true"
