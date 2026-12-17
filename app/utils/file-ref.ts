@@ -12,6 +12,38 @@ export const LINK_DRAG_MIME = 'application/x-klassroom-link'
 
 const IMAGE_EXT = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'svg', 'avif'])
 
+/**
+ * Уникальное имя среди existing: `image.png` → `image-2.png`, `image-3.png`…
+ * Нужно для вставки из буфера: ОС всегда отдаёт одно и то же имя (image.png),
+ * и повторная вставка падала на «файл уже приложен».
+ */
+export function uniqueFileName(name: string, existing: Iterable<string>): string {
+  const taken = new Set(existing)
+  if (!taken.has(name)) return name
+  const dot = name.lastIndexOf('.')
+  const base = dot > 0 ? name.slice(0, dot) : name
+  const ext = dot > 0 ? name.slice(dot) : ''
+  for (let i = 2; ; i++) {
+    const candidate = `${base}-${i}${ext}`
+    if (!taken.has(candidate)) return candidate
+  }
+}
+
+/** Копия File с другим именем (вставка/дроп с одинаковыми именами). */
+export function renameFile(file: File, name: string): File {
+  return new File([file], name, { type: file.type, lastModified: file.lastModified })
+}
+
+/** Пронумеровать файлы, чтобы имена не пересекались с existing и между собой. */
+export function uniqueFiles(files: File[], existing: Iterable<string>): File[] {
+  const taken = new Set(existing)
+  return files.map((f) => {
+    const name = uniqueFileName(f.name, taken)
+    taken.add(name)
+    return name === f.name ? f : renameFile(f, name)
+  })
+}
+
 export function isImageFileName(name: string): boolean {
   const ext = name.split('.').pop()?.toLowerCase() ?? ''
   return IMAGE_EXT.has(ext)

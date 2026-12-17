@@ -4,6 +4,7 @@ import {
   LINK_DRAG_MIME,
   attachmentMarkdown,
   linkMarkdown,
+  uniqueFiles,
 } from '~/utils/file-ref'
 
 export interface MdEditorView {
@@ -107,7 +108,7 @@ export function useEditorFileDrop(
 
     if (opts?.onOsFiles && dt.files?.length) {
       e.preventDefault()
-      const names = await opts.onOsFiles([...dt.files])
+      const names = await opts.onOsFiles(uniqueFiles([...dt.files], files()))
       for (const name of names) {
         insertMarkdown(attachmentMarkdown(name))
       }

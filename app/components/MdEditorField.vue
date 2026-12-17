@@ -2,7 +2,7 @@
 import { MdEditor } from 'md-editor-v3'
 import 'md-editor-v3/lib/style.css'
 import { insertMarkdown, useEditorFileDrop, type MdEditorExpose } from '~/composables/useEditorFileDrop'
-import { attachmentMarkdown } from '~/utils/file-ref'
+import { attachmentMarkdown, uniqueFiles } from '~/utils/file-ref'
 import { useMediaQuery } from '~/composables/useMediaQuery'
 
 /**
@@ -53,7 +53,9 @@ async function onUploadImg(files: File[], callback?: (urls: string[]) => void) {
     return
   }
   try {
-    const names = await props.onOsFiles(files)
+    // повторная вставка из буфера приходит с тем же именем (image.png) —
+    // нумеруем, иначе сервер отвечает «файл уже приложен»
+    const names = await props.onOsFiles(uniqueFiles(files, props.attachments))
     if (!names.length) {
       if (!uploadError.value) uploadError.value = 'Не удалось загрузить файл.'
       return
