@@ -265,7 +265,7 @@ let qrToken = ''
 async function renderQr() {
   if (!qrToken || !qrBase.value) return
   qrUrl.value = `${qrBase.value}/login/qr?t=${qrToken}`
-  qrImage.value = await QRCode.toDataURL(qrUrl.value, { width: 240, margin: 1 })
+  qrImage.value = await QRCode.toDataURL(qrUrl.value, { width: 360, margin: 1 })
 }
 
 watch(qrBase, () => { void renderQr() })
@@ -310,7 +310,10 @@ async function generateQr() {
   }
 }
 
-
+// открыли модалку QR — сразу показываем код, чтобы можно было сканировать
+watch(qrUser, (u) => {
+  if (u && !qrImage.value && !qrBusy.value) void generateQr()
+})
 </script>
 
 <template>
@@ -332,7 +335,8 @@ async function generateQr() {
       v-if="qrUser"
       :title="`QR-вход для ${qrUser.pseudonym}`"
       size="md"
-      sheet
+      :fullscreen="isMobile"
+      :sheet="!isMobile"
       @close="closeQr"
     >
       <p class="muted">
@@ -364,7 +368,11 @@ async function generateQr() {
       </label>
       <p v-if="qrError" class="error mt-2-5">{{ qrError }}</p>
       <div v-if="qrImage" class="mt-3-5">
-        <img :src="qrImage" alt="QR-код входа" class="border border-line rounded-control">
+        <img
+          :src="qrImage"
+          alt="QR-код входа"
+          class="block mx-auto w-full max-w-[320px] border border-line rounded-control"
+        >
         <p class="muted mt-2">Действует до {{ qrExpires }} · одноразовый</p>
         <p class="muted break-all mt-1">{{ qrUrl }}</p>
         <button class="small" @click="copyQrUrl">
