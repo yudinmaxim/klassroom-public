@@ -341,8 +341,8 @@ watch(qrUser, (u) => {
         Одноразовая ссылка для входа без пароля. Ученик сканирует QR камерой телефона —
         и сразу попадает в свой аккаунт. Новая генерация отменяет прежнюю ссылку.
       </p>
-      <div class="row gap-3 flex-wrap items-end">
-        <label class="min-w-[220px]">
+      <div class="flex gap-2 items-end">
+        <label class="min-w-0 flex-1">
           Срок действия
           <SelectMenu
             :model-value="qrTtl"
@@ -354,7 +354,7 @@ watch(qrUser, (u) => {
             @update:model-value="v => { qrTtl = v; qrImage = '' }"
           />
         </label>
-        <button class="primary" :disabled="qrBusy" @click="generateQr">Создать QR</button>
+        <button class="primary shrink-0" :disabled="qrBusy" @click="generateQr">Создать QR</button>
       </div>
       <label v-if="qrImage && qrBases.length > 1" class="mt-3 max-w-[340px]">
         Адрес для телефона
