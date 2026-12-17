@@ -334,9 +334,7 @@ watch(qrUser, (u) => {
     <BaseModal
       v-if="qrUser"
       :title="`QR-вход для ${qrUser.pseudonym}`"
-      size="md"
-      :fullscreen="isMobile"
-      :sheet="!isMobile"
+      fullscreen
       @close="closeQr"
     >
       <p class="muted">
