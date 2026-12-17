@@ -253,6 +253,7 @@ test('свободный ответ: сравнение без регистра 
     questions: [{
       id: 't1', type: 'text', prompt: 'Что такое фотосинтез?', points: 3,
       accepted: ['фотосинтез', 'Photosynthesis'],
+      revealOnWrong: true,
     }],
   })
 
@@ -267,4 +268,6 @@ test('свободный ответ: сравнение без регистра 
   r = await store.submitQuizAttempt(student, SLUG, materialRef, q.id, { t1: 'дыхание' })
   assert.equal(r.results.t1!.correct, false)
   assert.equal(r.results.t1!.score, 0)
+  // revealOnWrong: при ошибке в результате есть принимаемый ответ
+  assert.equal(r.results.t1!.answer, 'фотосинтез / Photosynthesis')
 })

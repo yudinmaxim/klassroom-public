@@ -373,6 +373,10 @@ onMounted(async () => {
               >
             </label>
             <p class="muted m-0 text-xs">Сравнение без учёта регистра и лишних пробелов.</p>
+            <label class="check flex items-center gap-1-5 text-sm">
+              <input v-model="qu.revealOnWrong" type="checkbox">
+              Показывать ответ при неправильном ответе
+            </label>
             <p v-if="uploadError" class="error m-0">{{ uploadError }}</p>
           </div>
 

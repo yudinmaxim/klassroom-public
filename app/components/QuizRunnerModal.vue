@@ -194,12 +194,12 @@ const fmtDate = (iso: string) => new Date(iso).toLocaleString('ru-RU', { dateSty
         <!-- Результат последней попытки -->
         <div v-if="lastResult" class="border border-line rounded-card p-5">
           <h2>Результат: {{ lastResult.attempt.score }}/{{ lastResult.attempt.total }}</h2>
-          <div v-if="canSeeAnswers">
+          <div>
             <div
               v-for="(qu, qi) in quiz.questions"
               :key="qu.id"
               class="quiz-review-q py-2-5 border-b border-b-line"
-              :class="{ ok: lastResult.results[qu.id]?.correct, bad: !lastResult.results[qu.id]?.correct }"
+              :class="canSeeAnswers ? { ok: lastResult.results[qu.id]?.correct, bad: !lastResult.results[qu.id]?.correct } : {}"
             >
               <p class="m-0 mb-1">
                 <b>{{ qi + 1 }}.</b>
@@ -209,8 +209,11 @@ const fmtDate = (iso: string) => new Date(iso).toLocaleString('ru-RU', { dateSty
               </p>
               <p class="m-0 text-md">
                 Ваш ответ: <b>{{ formatGiven(qu, lastResult.attempt.answers[qu.id]) }}</b>
-                · Правильно: <b>{{ formatCorrect(qu) }}</b>
-                <span class="muted"> · {{ lastResult.results[qu.id]?.score ?? 0 }} б.</span>
+                <template v-if="canSeeAnswers"> · Правильно: <b>{{ formatCorrect(qu) }}</b></template>
+                <template v-else-if="lastResult.results[qu.id]?.answer">
+                  · Правильно: <b>{{ lastResult.results[qu.id]?.answer }}</b>
+                </template>
+                <span v-if="canSeeAnswers" class="muted"> · {{ lastResult.results[qu.id]?.score ?? 0 }} б.</span>
               </p>
             </div>
           </div>
@@ -351,6 +354,9 @@ const fmtDate = (iso: string) => new Date(iso).toLocaleString('ru-RU', { dateSty
           <p class="m-0 text-md">
             Ваш ответ: <b>{{ formatGiven(qu, reviewedAttempt.answers[qu.id]) }}</b>
             <template v-if="canSeeAnswers"> · Правильно: <b>{{ formatCorrect(qu) }}</b></template>
+            <template v-else-if="reviewedAttempt.results?.[qu.id]?.answer">
+              · Правильно: <b>{{ reviewedAttempt.results?.[qu.id]?.answer }}</b>
+            </template>
           </p>
         </div>
       </div>

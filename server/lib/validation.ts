@@ -162,6 +162,7 @@ export const quizQuestionSchema = z.object({
   items: z.array(quizOptionSchema).max(30).optional(),
   correctOrder: z.array(z.string().max(64)).max(30).optional(),
   accepted: z.array(z.string().trim().min(1).max(2000)).max(20).optional(),
+  revealOnWrong: z.boolean().optional(),
 })
 
 export const quizBodySchema = z.object({

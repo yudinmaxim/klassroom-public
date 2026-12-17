@@ -673,7 +673,14 @@ export function createFilesContentStore(baseDir: string, journal: GitJournal, ro
         }
       }
       score += qScore
-      results[qu.id] = { correct, score: qScore }
+      results[qu.id] = {
+        correct,
+        score: qScore,
+        // свободный ответ: при ошибке показать принимаемый вариант, если учитель разрешил
+        ...(!correct && qu.type === 'text' && qu.revealOnWrong
+          ? { answer: (qu.accepted ?? []).join(' / ') }
+          : {}),
+      }
     }
     return {
       attempt: {

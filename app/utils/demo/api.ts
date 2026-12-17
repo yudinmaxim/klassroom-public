@@ -260,7 +260,13 @@ function gradeQuiz(q: Quiz, answers: Record<string, unknown>) {
       }
     }
     score += qScore
-    results[qu.id] = { correct, score: qScore }
+    results[qu.id] = {
+      correct,
+      score: qScore,
+      ...(!correct && qu.type === 'text' && qu.revealOnWrong
+        ? { answer: (qu.accepted ?? []).join(' / ') }
+        : {}),
+    }
   }
   return {
     attempt: {

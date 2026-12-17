@@ -162,6 +162,8 @@ export interface QuizQuestion {
   correctOrder?: string[]
   /** text: принимаемые ответы (сравнение без регистра и лишних пробелов). */
   accepted?: string[]
+  /** text: показать принимаемый ответ, если ученик ответил неправильно. */
+  revealOnWrong?: boolean
   /** Отрендеренный html prompt — заполняется сервером в getQuiz, в yaml не хранится. */
   promptHtml?: string
 }
@@ -197,7 +199,7 @@ export interface QuizAttempt {
   score: number
   total: number
   /** По-вопросный результат (верно/нет, баллы) — для разбора после сабмита. */
-  results?: Record<string, { correct: boolean, score: number }>
+  results?: Record<string, { correct: boolean, score: number, answer?: string }>
 }
 
 /** Полная запись попыток ученика по квизу. */
