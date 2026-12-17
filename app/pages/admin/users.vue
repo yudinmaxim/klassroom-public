@@ -342,7 +342,8 @@ watch(qrUser, (u) => {
         и сразу попадает в свой аккаунт. Новая генерация отменяет прежнюю ссылку.
       </p>
       <div class="flex gap-2 items-end">
-        <label class="min-w-0 flex-1">
+        <!-- фиксированная основа: ширина не зависит от текста выбранной опции -->
+        <label class="min-w-0 basis-[280px]">
           Срок действия
           <SelectMenu
             :model-value="qrTtl"
