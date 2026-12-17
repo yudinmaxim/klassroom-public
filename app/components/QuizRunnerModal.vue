@@ -109,7 +109,7 @@ function formatGiven(qu: QuizQuestion, given: unknown): string {
  * остальным типам хватает общего флага проверки. Учителю видно всё.
  */
 function correctToShow(qu: QuizQuestion, res?: { correct: boolean, answer?: string }): string {
-  if (qu.type === 'text' && !canEdit.value) {
+  if (qu.type === 'text') {
     return !res?.correct && qu.revealOnWrong ? (res?.answer ?? '') : ''
   }
   return canSeeAnswers.value ? formatCorrect(qu) : (res?.answer ?? '')
