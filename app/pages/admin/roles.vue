@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { RoleDef, RoleScope } from '#shared/types'
+import type { TableColumn } from '~/utils/table'
 import { errText } from '#shared/errors'
 
 const { data, refresh } = await useFetch('/api/roles')
@@ -22,6 +23,14 @@ const panelRole = computed<RoleDef | null | undefined>(() => {
   if (v === 'new') return null
   return roles.value.find(r => r.name === v) ?? undefined
 })
+const columns: TableColumn[] = [
+  { key: 'title', label: 'Название', primary: true },
+  { key: 'name', label: 'Код', muted: true },
+  { key: 'scope', label: 'Область', muted: true },
+  { key: 'permissions', label: 'Прав' },
+  { key: 'actions', label: '', footer: true },
+]
+
 const error = ref('')
 const busy = ref(false)
 
@@ -48,9 +57,7 @@ async function resetRole(role: RoleDef) {
   <PageShell>
     <template #title>Роли</template>
     <template #actions>
-      <button class="icon-btn" aria-label="Создать роль" @click="roleModal.open('new')">
-        <Icon name="lucide:plus" />
-      </button>
+      <IconBtn icon="lucide:plus" label="Создать роль" @click="roleModal.open('new')" />
     </template>
 
     <p class="muted">
@@ -59,37 +66,34 @@ async function resetRole(role: RoleDef) {
     </p>
 
     <div class="card">
-      <div class="table-scroll">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Название</th>
-            <th>Код</th>
-            <th>Область</th>
-            <th>Прав</th>
-            <th />
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="r in roles" :key="r.name">
-            <td><strong>{{ r.title }}</strong> <span v-if="r.builtin" class="muted">· системная</span></td>
-            <td class="muted">{{ r.name }}</td>
-            <td class="muted">{{ SCOPE_TITLES[r.scope] }}</td>
-            <td>{{ r.name === 'admin' ? 'все' : r.permissions.length }}</td>
-            <td v-if="r.name !== 'admin'" class="row-actions">
-              <IconBtn icon="lucide:pencil" label="Редактировать" @click="roleModal.open(r.name)" />
-              <IconBtn
-                icon="lucide:trash-2"
-                :label="r.builtin ? 'Сбросить к системной' : 'Удалить'"
-                danger
-                :disabled="busy"
-                @click="resetRole(r)"
-              />
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      </div>
+      <DataTable
+        :rows="roles"
+        :columns="columns"
+        row-key="name"
+        responsive
+        empty-text="Ролей нет."
+      >
+        <template #cell-title="{ row }">
+          <strong>{{ row.title }}</strong>
+          <span v-if="row.builtin" class="muted">· системная</span>
+        </template>
+        <template #cell-scope="{ row }">{{ SCOPE_TITLES[row.scope] }}</template>
+        <template #cell-permissions="{ row }">
+          {{ row.name === 'admin' ? 'все' : row.permissions.length }}
+        </template>
+        <template #cell-actions="{ row }">
+          <template v-if="row.name !== 'admin'">
+            <IconBtn icon="lucide:pencil" label="Редактировать" @click="roleModal.open(row.name)" />
+            <IconBtn
+              icon="lucide:trash-2"
+              :label="row.builtin ? 'Сбросить к системной' : 'Удалить'"
+              danger
+              :disabled="busy"
+              @click="resetRole(row)"
+            />
+          </template>
+        </template>
+      </DataTable>
     </div>
 
     <RolePanel

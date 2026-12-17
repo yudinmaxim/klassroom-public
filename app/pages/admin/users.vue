@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { UserActivity, UserPublic } from '#shared/types'
+import type { TableColumn } from '~/utils/table'
 import { errText } from '#shared/errors'
 import { copyText } from '~/utils/clipboard'
 import QRCode from 'qrcode'
@@ -137,6 +138,17 @@ function groupTitles(username: string): string[] {
   const titles = (memberships.value[username] ?? []).flatMap(m => m.groups)
   return [...new Set(titles)]
 }
+
+const columns = computed<TableColumn[]>(() => [
+  { key: 'username', label: 'Логин', primary: true },
+  { key: 'pseudonym', label: 'Псевдоним' },
+  { key: 'role', label: 'Роль', muted: true },
+  { key: 'courses', label: 'Курсы' },
+  { key: 'groups', label: 'Группы' },
+  { key: 'createdAt', label: 'Создан', muted: true, nowrap: true },
+  ...(showActivity.value ? [{ key: 'activity', label: 'Активность', muted: true }] : []),
+  { key: 'actions', label: '', footer: true },
+])
 
 const error = ref('')
 
@@ -343,71 +355,58 @@ async function generateQr() {
       </div>
       <p v-if="listLoading" class="muted">Загрузка…</p>
       <p v-else-if="listError" class="error">{{ listError }}</p>
-      <div class="table-scroll">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Логин</th>
-            <th>Псевдоним</th>
-            <th>Роль</th>
-            <th>Курсы</th>
-            <th>Группы</th>
-            <th>Создан</th>
-            <th v-if="showActivity">Активность</th>
-            <th />
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="u in users" :key="u.username">
-            <td>{{ u.username }}</td>
-            <td><strong>{{ u.pseudonym }}</strong></td>
-            <td>{{ roleTitle(u.role) }}</td>
-            <td>
-              <template v-if="memberships[u.username]?.length">
-                <NuxtLink
-                  v-for="m in memberships[u.username]"
-                  :key="m.slug"
-                  :to="`/courses/${m.slug}`"
-                  class="chip chip-accent mr-1 mb-0-5 no-underline hover:underline"
-                >{{ m.title }}</NuxtLink>
-              </template>
-              <span v-else class="muted">—</span>
-            </td>
-            <td>
-              <template v-if="groupTitles(u.username).length">
-                <span
-                  v-for="t in groupTitles(u.username)"
-                  :key="t"
-                  class="chip chip-accent mr-1 mb-0-5"
-                >{{ t }}</span>
-              </template>
-              <span v-else class="muted">—</span>
-            </td>
-            <td class="muted">{{ new Date(u.createdAt).toLocaleDateString('ru-RU') }}</td>
-            <td v-if="showActivity" class="muted" :title="activity[u.username]?.days.slice(-14).join('\n') ?? ''">
-              {{ seenText(u.username) }}
-            </td>
-            <td class="row-actions">
-              <IconBtn icon="lucide:pencil" label="Редактировать" @click="userModal.open(u.username)" />
-              <IconBtn
-                icon="lucide:key-round"
-                label="Сбросить пароль"
-                :disabled="resetting === u.username"
-                @click="resetTarget = u; qrUser = null"
-              />
-              <IconBtn
-                icon="lucide:qr-code"
-                label="QR-вход"
-                @click="qrUser = u; resetTarget = null; qrImage = ''; qrUrl = ''; qrToken = ''; qrBases = []; qrBase = ''"
-              />
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      </div>
-      <p v-if="!listLoading && !users.length" class="muted">
-        {{ hasFilters ? 'Никого не найдено по фильтрам.' : 'Аккаунтов пока нет.' }}
-      </p>
+      <DataTable
+        v-else
+        :rows="users"
+        :columns="columns"
+        row-key="username"
+        responsive
+        :empty-text="hasFilters ? 'Никого не найдено по фильтрам.' : 'Аккаунтов пока нет.'"
+      >
+        <template #cell-pseudonym="{ row }"><strong>{{ row.pseudonym }}</strong></template>
+        <template #cell-role="{ row }">{{ roleTitle(row.role) }}</template>
+        <template #cell-courses="{ row }">
+          <template v-if="memberships[row.username]?.length">
+            <NuxtLink
+              v-for="m in memberships[row.username]"
+              :key="m.slug"
+              :to="`/courses/${m.slug}`"
+              class="chip chip-accent mr-1 mb-0-5 no-underline hover:underline"
+            >{{ m.title }}</NuxtLink>
+          </template>
+          <span v-else class="muted">—</span>
+        </template>
+        <template #cell-groups="{ row }">
+          <template v-if="groupTitles(row.username).length">
+            <span
+              v-for="t in groupTitles(row.username)"
+              :key="t"
+              class="chip chip-accent mr-1 mb-0-5"
+            >{{ t }}</span>
+          </template>
+          <span v-else class="muted">—</span>
+        </template>
+        <template #cell-createdAt="{ row }">{{ formatDate(row.createdAt, 'D MMMM YYYY') }}</template>
+        <template #cell-activity="{ row }">
+          <span :title="activity[row.username]?.days.slice(-14).join('\n') ?? ''">
+            {{ seenText(row.username) }}
+          </span>
+        </template>
+        <template #cell-actions="{ row }">
+          <IconBtn icon="lucide:pencil" label="Редактировать" @click="userModal.open(row.username)" />
+          <IconBtn
+            icon="lucide:key-round"
+            label="Сбросить пароль"
+            :disabled="resetting === row.username"
+            @click="resetTarget = row; qrUser = null"
+          />
+          <IconBtn
+            icon="lucide:qr-code"
+            label="QR-вход"
+            @click="qrUser = row; resetTarget = null; qrImage = ''; qrUrl = ''; qrToken = ''; qrBases = []; qrBase = ''"
+          />
+        </template>
+      </DataTable>
 
       <div v-if="total > 0" class="row gap-2-5 items-center mt-3 flex-wrap">
         <span class="muted text-xs">
