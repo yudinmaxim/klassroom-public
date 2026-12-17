@@ -328,12 +328,13 @@ async function generateQr() {
 
     <SecretReveal v-if="revealedSecret" :secret="revealedSecret" @hide="revealedSecret = ''" />
 
-    <div v-if="qrUser" class="card">
-      <div class="row">
-        <h2 class="m-0">QR-вход для {{ qrUser.pseudonym }}</h2>
-        <div class="spacer" />
-        <button class="small" @click="closeQr">Закрыть</button>
-      </div>
+    <BaseModal
+      v-if="qrUser"
+      :title="`QR-вход для ${qrUser.pseudonym}`"
+      size="md"
+      sheet
+      @close="closeQr"
+    >
       <p class="muted">
         Одноразовая ссылка для входа без пароля. Ученик сканирует QR камерой телефона —
         и сразу попадает в свой аккаунт. Новая генерация отменяет прежнюю ссылку.
@@ -370,7 +371,7 @@ async function generateQr() {
           {{ copiedQr ? 'Скопировано ✓' : 'Скопировать ссылку' }}
         </button>
       </div>
-    </div>
+    </BaseModal>
 
     <p v-if="error" class="error">{{ error }}</p>
 
