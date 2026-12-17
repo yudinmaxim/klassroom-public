@@ -343,7 +343,7 @@ watch(qrUser, (u) => {
       </p>
       <div class="flex gap-2 items-end">
         <!-- фиксированная основа под короткую опцию: ширина не зависит от выбранного текста -->
-        <label class="min-w-0 basis-[220px]">
+        <label class="min-w-0 basis-[220px] grid-cols-[minmax(0,1fr)]">
           Срок действия
           <SelectMenu
             :model-value="qrTtl"

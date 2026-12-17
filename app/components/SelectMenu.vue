@@ -31,11 +31,11 @@ function choose(v: V) {
     <template #trigger>
       <button
         type="button"
-        class="w-full flex items-center justify-between gap-2 text-left"
+        class="w-full min-w-0 flex items-center justify-between gap-2 text-left overflow-hidden"
         :aria-label="label"
         :disabled="disabled"
       >
-        <span class="truncate">{{ current }}</span>
+        <span class="truncate min-w-0">{{ current }}</span>
         <Icon name="lucide:chevron-down" class="w-3-5 h-3-5 text-muted shrink-0" />
       </button>
     </template>
