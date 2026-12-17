@@ -19,6 +19,12 @@ const visibleSections = computed(() =>
   filterCourse.value ? sections.value.filter(s => s.course.slug === filterCourse.value) : sections.value,
 )
 
+// на мобильном фильтр открывается bottom sheet'ом (SelectSheet)
+const courseOptions = computed(() => [
+  { value: '', label: 'Все курсы' },
+  ...courses.value.map(c => ({ value: c.slug, label: c.title })),
+])
+
 const exportAvailable = computed(() => visibleSections.value.some(s => s.book.canSeeAll))
 
 function exportUrl(format: 'csv' | 'md') {
@@ -76,10 +82,13 @@ function avgClass(avg: number | null) {
   <PageShell>
     <template #title>Оценки</template>
     <template #actions>
-      <select v-model="filterCourse" aria-label="Фильтр по курсу">
-        <option value="">Все курсы</option>
-        <option v-for="c in courses" :key="c.slug" :value="c.slug">{{ c.title }}</option>
-      </select>
+      <SelectSheet
+        v-model="filterCourse"
+        :options="courseOptions"
+        label="Фильтр по курсу"
+        title="Курс"
+        button-class="w-full"
+      />
       <div v-if="exportAvailable" class="flex items-center gap-2 max-sm:w-full">
         <span class="muted">Экспорт:</span>
         <a class="small" :href="exportUrl('csv')">CSV</a>

@@ -25,6 +25,12 @@ const visiblePosts = computed(() =>
   filterCourse.value ? posts.value.filter(p => p.course === filterCourse.value) : posts.value,
 )
 
+// на мобильном фильтр открывается bottom sheet'ом (SelectSheet)
+const courseOptions = computed(() => [
+  { value: '', label: 'Все курсы' },
+  ...courses.value.map(c => ({ value: c.slug, label: c.title })),
+])
+
 async function load() {
   try {
     posts.value = await $fetch<StreamFeedPost[]>('/api/stream')
@@ -80,10 +86,13 @@ function openPostChat(p: StreamFeedPost) {
   <PageShell>
     <template #title>Лента</template>
     <template #actions>
-      <select v-model="filterCourse" aria-label="Фильтр по курсу">
-        <option value="">Все курсы</option>
-        <option v-for="c in courses" :key="c.slug" :value="c.slug">{{ c.title }}</option>
-      </select>
+      <SelectSheet
+        v-model="filterCourse"
+        :options="courseOptions"
+        label="Фильтр по курсу"
+        title="Курс"
+        button-class="w-full"
+      />
     </template>
 
     <div v-if="courses.length" class="card mb-3-5">
