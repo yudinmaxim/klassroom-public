@@ -8,7 +8,11 @@
  *                рендерится, только если передан showFoot или слот есть;
  *                showFoot позволяет скрывать футер по условию (вкладка/режим).
  */
-const props = withDefaults(defineProps<{ showFoot?: boolean }>(), { showFoot: undefined })
+const props = withDefaults(defineProps<{
+  showFoot?: boolean
+  /** Держать заголовок и действия на одной строке и на мобильном. */
+  headInline?: boolean
+}>(), { showFoot: undefined, headInline: false })
 const slots = useSlots()
 const fullWidth = usePageFullWidth()
 
@@ -17,7 +21,7 @@ const footVisible = computed(() => props.showFoot ?? Boolean(slots.foot))
 
 <template>
   <div class="page" :class="{ 'is-full': fullWidth }">
-    <header v-if="slots.title || slots.actions" class="page-head">
+    <header v-if="slots.title || slots.actions" class="page-head" :class="{ 'page-head-inline': headInline }">
       <h1 class="page-title"><slot name="title" /></h1>
       <div v-if="slots.actions" class="page-actions"><slot name="actions" /></div>
     </header>

@@ -150,6 +150,29 @@ const columns = computed<TableColumn[]>(() => [
   { key: 'actions', label: '', footer: true },
 ])
 
+// --- мобильный вид фильтров: компактная сводка + bottom sheet ---
+const isMobile = useMediaQuery('(max-width: 640px)')
+const filtersOpen = ref(false)
+const activeFilters = computed(() => {
+  const out: Array<{ key: string, label: string }> = []
+  if (filterQuery.value.trim()) out.push({ key: 'q', label: filterQuery.value.trim() })
+  if (filterRole.value) out.push({ key: 'role', label: roleTitle(filterRole.value) })
+  if (filterCourse.value) {
+    out.push({
+      key: 'course',
+      label: options.value.courses.find(c => c.slug === filterCourse.value)?.title ?? filterCourse.value,
+    })
+  }
+  if (filterGroup.value) out.push({ key: 'group', label: filterGroup.value })
+  return out
+})
+function clearFilters() {
+  filterQuery.value = ''
+  filterRole.value = ''
+  filterCourse.value = ''
+  filterGroup.value = ''
+}
+
 const error = ref('')
 
 // пароль показывается один раз, сразу после создания/сброса
@@ -278,7 +301,7 @@ async function generateQr() {
 </script>
 
 <template>
-  <PageShell>
+  <PageShell head-inline>
     <template #title>Пользователи</template>
     <template #actions>
       <IconBtn icon="lucide:plus" label="Создать аккаунт" @click="userModal.open('new')" />
@@ -327,7 +350,8 @@ async function generateQr() {
 
     <div class="card">
       <h2>Все аккаунты</h2>
-      <div class="row gap-2 flex-wrap mb-3">
+      <!-- десктоп: полный ряд фильтров -->
+      <div v-if="!isMobile" class="row gap-2 flex-wrap mb-3">
         <input
           v-model="filterQuery"
           placeholder="Логин или имя…"
@@ -345,13 +369,15 @@ async function generateQr() {
           <option value="">Все группы</option>
           <option v-for="g in options.groups" :key="g" :value="g">{{ g }}</option>
         </select>
-        <button
-          v-if="hasFilters"
-          class="small"
-          @click="filterQuery = ''; filterRole = ''; filterCourse = ''; filterGroup = ''"
-        >
+        <button v-if="hasFilters" class="small" @click="clearFilters">
           Сбросить
         </button>
+      </div>
+      <!-- мобильный: компактная сводка выбранного + фильтры в bottom sheet -->
+      <div v-else class="flex flex-wrap items-center gap-2 mb-3">
+        <button class="small" @click="filtersOpen = true">Фильтры</button>
+        <span v-for="f in activeFilters" :key="f.key" class="chip chip-accent">{{ f.label }}</span>
+        <button v-if="hasFilters" class="small" @click="clearFilters">Сбросить</button>
       </div>
       <p v-if="listLoading" class="muted">Загрузка…</p>
       <p v-else-if="listError" class="error">{{ listError }}</p>
@@ -447,6 +473,46 @@ async function generateQr() {
       @close="userModal.close"
       @saved="onSaved"
     />
+
+    <BaseModal
+      v-if="filtersOpen"
+      title="Фильтры"
+      size="sm"
+      sheet
+      @close="filtersOpen = false"
+    >
+      <div class="flex flex-col gap-3">
+        <label>
+          Поиск
+          <input v-model="filterQuery" placeholder="Логин или имя…">
+        </label>
+        <label>
+          Роль
+          <select v-model="filterRole">
+            <option value="">Все роли</option>
+            <option v-for="r in roles" :key="r.name" :value="r.name">{{ r.title }}</option>
+          </select>
+        </label>
+        <label>
+          Курс
+          <select v-model="filterCourse">
+            <option value="">Все курсы</option>
+            <option v-for="c in options.courses" :key="c.slug" :value="c.slug">{{ c.title }}</option>
+          </select>
+        </label>
+        <label>
+          Группа
+          <select v-model="filterGroup">
+            <option value="">Все группы</option>
+            <option v-for="g in options.groups" :key="g" :value="g">{{ g }}</option>
+          </select>
+        </label>
+      </div>
+      <template #foot>
+        <button v-if="hasFilters" @click="clearFilters">Сбросить</button>
+        <button class="primary" @click="filtersOpen = false">Готово</button>
+      </template>
+    </BaseModal>
 
     <ConfirmModal
       v-if="resetTarget"
