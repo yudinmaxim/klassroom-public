@@ -64,7 +64,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
         <span class="truncate">{{ groupTitle(id) }}</span>
         <button
           type="button"
-          class="flex-none p-0 border-0 bg-transparent text-inherit cursor-pointer leading-none"
+          class="flex-none w-4 h-4 grid place-items-center p-0 border-0 bg-transparent text-inherit cursor-pointer leading-none"
           :aria-label="`Убрать группу ${groupTitle(id)}`"
           @click="toggle(id)"
         >×</button>
