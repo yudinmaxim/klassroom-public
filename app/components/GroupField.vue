@@ -56,19 +56,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
   <div ref="rootEl">
     <span class="muted">Группы</span>
     <div class="mt-1 min-h-10 flex flex-wrap items-center gap-1-5 px-2 py-1-5 border border-line rounded-field bg-card">
-      <span
-        v-for="id in selected"
-        :key="id"
-        class="chip chip-accent rounded-control inline-flex items-center gap-1 max-w-full"
-      >
-        <span class="truncate">{{ groupTitle(id) }}</span>
-        <button
-          type="button"
-          class="flex-none w-4 h-4 grid place-items-center p-0 border-0 bg-transparent text-inherit cursor-pointer leading-none"
-          :aria-label="`Убрать группу ${groupTitle(id)}`"
-          @click="toggle(id)"
-        >×</button>
-      </span>
+      <!-- добавление — первым, выбранные группы идут ниже/после -->
       <details v-if="available.length" class="relative">
         <summary class="inline-flex items-center px-2-5 py-1 text-xs border border-dashed border-line rounded-pill list-none cursor-pointer select-none text-muted hover:border-accent hover:text-accent [&::-webkit-details-marker]:hidden">
           + группа
@@ -84,6 +72,19 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
           >{{ g.title }}</button>
         </div>
       </details>
+      <span
+        v-for="id in selected"
+        :key="id"
+        class="chip chip-accent rounded-control inline-flex items-center gap-1 max-w-full"
+      >
+        <span class="truncate">{{ groupTitle(id) }}</span>
+        <button
+          type="button"
+          class="flex-none w-4 h-4 grid place-items-center p-0 border-0 bg-transparent text-inherit cursor-pointer leading-none"
+          :aria-label="`Убрать группу ${groupTitle(id)}`"
+          @click="toggle(id)"
+        >×</button>
+      </span>
       <span v-if="!selected.length" class="muted text-xs">
         без группы — ученикам не видно
       </span>
