@@ -47,7 +47,7 @@ async function save() {
     @close="emit('close')"
   >
 
-      <form class="form" @submit.prevent="save">
+      <form id="role-form" class="form" @submit.prevent="save">
         <label>
           Код роли
           <input v-model="name" :disabled="isEdit" placeholder="например assistant" required>
@@ -92,12 +92,18 @@ async function save() {
 
         <p v-if="immutable" class="muted">Роль admin неизменяемая.</p>
         <p v-if="error" class="error">{{ error }}</p>
-        <div class="row">
-          <button class="primary" :disabled="busy || immutable || !title.trim() || (!isEdit && !name.trim())">
-            {{ busy ? 'Сохранение…' : isEdit ? 'Сохранить' : 'Создать' }}
-          </button>
-          <button type="button" @click="emit('close')">Отмена</button>
-        </div>
       </form>
+
+      <template #foot>
+        <button type="button" @click="emit('close')">Отмена</button>
+        <button
+          type="submit"
+          form="role-form"
+          class="primary"
+          :disabled="busy || immutable || !title.trim() || (!isEdit && !name.trim())"
+        >
+          {{ busy ? 'Сохранение…' : isEdit ? 'Сохранить' : 'Создать' }}
+        </button>
+      </template>
   </SidePanel>
 </template>

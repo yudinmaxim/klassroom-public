@@ -48,7 +48,7 @@ async function save() {
     @close="emit('close')"
   >
 
-      <form class="form" @submit.prevent="save">
+      <form id="user-form" class="form" @submit.prevent="save">
         <label>
           Логин
           <input
@@ -75,12 +75,18 @@ async function save() {
           Пароль сгенерируется автоматически (вид «lisa-luna-42») и будет показан один раз.
         </p>
         <p v-if="error" class="error">{{ error }}</p>
-        <div class="row">
-          <button class="primary" :disabled="busy || !pseudonym.trim() || (!isEdit && !username.trim())">
-            {{ busy ? 'Сохранение…' : isEdit ? 'Сохранить' : 'Создать' }}
-          </button>
-          <button type="button" @click="emit('close')">Отмена</button>
-        </div>
       </form>
+
+      <template #foot>
+        <button type="button" @click="emit('close')">Отмена</button>
+        <button
+          type="submit"
+          form="user-form"
+          class="primary"
+          :disabled="busy || !pseudonym.trim() || (!isEdit && !username.trim())"
+        >
+          {{ busy ? 'Сохранение…' : isEdit ? 'Сохранить' : 'Создать' }}
+        </button>
+      </template>
   </SidePanel>
 </template>

@@ -2,6 +2,7 @@
 /**
  * Боковая панель справа: затемнение, выезд, заголовок с крестиком.
  * Закрывается по клику на фон и Esc (обработчик на странице).
+ * #foot — кнопки действий, прижаты к низу панели (тело скроллится отдельно).
  */
 defineProps<{ title: string; label?: string }>()
 const emit = defineEmits<{ close: [] }>()
@@ -21,7 +22,12 @@ const emit = defineEmits<{ close: [] }>()
           <Icon name="lucide:x" />
         </button>
       </div>
-      <slot />
+      <div class="side-body">
+        <slot />
+      </div>
+      <div v-if="$slots.foot" class="modal-foot">
+        <slot name="foot" />
+      </div>
     </aside>
   </div>
 </template>

@@ -42,7 +42,7 @@ async function submit() {
         передайте его лично.
       </p>
 
-      <form class="form" @submit.prevent="submit">
+      <form id="student-form" class="form" @submit.prevent="submit">
         <label>
           Логин
           <input v-model="username" autocomplete="off" placeholder="например ezhik-7" required>
@@ -52,9 +52,12 @@ async function submit() {
           <input v-model="pseudonym" placeholder="например Ёжик-7" required>
         </label>
         <p v-if="error" class="error">{{ error }}</p>
-        <button class="primary" :disabled="busy || !username || !pseudonym">
+      </form>
+
+      <template #foot>
+        <button type="submit" form="student-form" class="primary" :disabled="busy || !username || !pseudonym">
           {{ busy ? 'Создание…' : 'Создать и зачислить' }}
         </button>
-      </form>
+      </template>
   </SidePanel>
 </template>

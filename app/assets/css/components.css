@@ -501,9 +501,13 @@ body.modal-open { overflow: hidden; }
   width: min(max(20vw, 420px), 100vw);
   height: 100%;
   padding: var(--space-6) var(--space-6);
-  overflow-y: auto;
+  /* тело скроллится, кнопки футера остаются на месте */
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
   box-shadow: -8px 0 30px rgba(0, 0, 0, 0.15);
 }
+.side-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
 .side-panel .form { margin-top: var(--space-3-5); }
 .side-panel .form button { margin-top: var(--space-2-5); }
 

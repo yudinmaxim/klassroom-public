@@ -32,7 +32,7 @@ async function save() {
 <template>
   <SidePanel title="Новый курс" @close="emit('close')">
 
-      <form class="form" @submit.prevent="save">
+      <form id="course-form" class="form" @submit.prevent="save">
         <label>
           Название
           <input v-model="title" placeholder="Например: Геометрия 9А" required autofocus>
@@ -43,9 +43,12 @@ async function save() {
         </label>
         <p class="muted">Адрес курса (slug) сформируется из названия автоматически.</p>
         <p v-if="error" class="error">{{ error }}</p>
-        <button class="primary" :disabled="busy || !title.trim()">
+      </form>
+
+      <template #foot>
+        <button type="submit" form="course-form" class="primary" :disabled="busy || !title.trim()">
           {{ busy ? 'Создание…' : 'Создать курс' }}
         </button>
-      </form>
+      </template>
   </SidePanel>
 </template>
