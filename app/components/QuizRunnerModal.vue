@@ -103,6 +103,17 @@ function formatGiven(qu: QuizQuestion, given: unknown): string {
   if (Array.isArray(given)) return given.map(id => optionText(qu, id)).join(', ')
   return optionText(qu, String(given))
 }
+/**
+ * Текст правильного ответа для разбора. Для свободного ответа решает галочка
+ * вопроса (ученик видит ответ только при ошибке и включённой галочке),
+ * остальным типам хватает общего флага проверки. Учителю видно всё.
+ */
+function correctToShow(qu: QuizQuestion, res?: { correct: boolean, answer?: string }): string {
+  if (qu.type === 'text' && !canEdit.value) {
+    return !res?.correct && qu.revealOnWrong ? (res?.answer ?? '') : ''
+  }
+  return canSeeAnswers.value ? formatCorrect(qu) : (res?.answer ?? '')
+}
 function formatCorrect(qu: QuizQuestion): string {
   if (!canSeeAnswers.value) return 'скрыто'
   if (qu.type === 'text') return (qu.accepted ?? []).join(' / ')
@@ -209,9 +220,8 @@ const fmtDate = (iso: string) => new Date(iso).toLocaleString('ru-RU', { dateSty
               </p>
               <p class="m-0 text-md">
                 Ваш ответ: <b>{{ formatGiven(qu, lastResult.attempt.answers[qu.id]) }}</b>
-                <template v-if="canSeeAnswers"> · Правильно: <b>{{ formatCorrect(qu) }}</b></template>
-                <template v-else-if="lastResult.results[qu.id]?.answer">
-                  · Правильно: <b>{{ lastResult.results[qu.id]?.answer }}</b>
+                <template v-if="correctToShow(qu, lastResult.results[qu.id])">
+                  · Правильно: <b>{{ correctToShow(qu, lastResult.results[qu.id]) }}</b>
                 </template>
                 <span v-if="canSeeAnswers" class="muted"> · {{ lastResult.results[qu.id]?.score ?? 0 }} б.</span>
               </p>
@@ -353,9 +363,8 @@ const fmtDate = (iso: string) => new Date(iso).toLocaleString('ru-RU', { dateSty
           </p>
           <p class="m-0 text-md">
             Ваш ответ: <b>{{ formatGiven(qu, reviewedAttempt.answers[qu.id]) }}</b>
-            <template v-if="canSeeAnswers"> · Правильно: <b>{{ formatCorrect(qu) }}</b></template>
-            <template v-else-if="reviewedAttempt.results?.[qu.id]?.answer">
-              · Правильно: <b>{{ reviewedAttempt.results?.[qu.id]?.answer }}</b>
+            <template v-if="correctToShow(qu, reviewedAttempt.results?.[qu.id])">
+              · Правильно: <b>{{ correctToShow(qu, reviewedAttempt.results?.[qu.id]) }}</b>
             </template>
           </p>
         </div>
