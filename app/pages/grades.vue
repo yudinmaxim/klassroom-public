@@ -80,22 +80,22 @@ function avgClass(avg: number | null) {
         <option value="">Все курсы</option>
         <option v-for="c in courses" :key="c.slug" :value="c.slug">{{ c.title }}</option>
       </select>
-      <template v-if="exportAvailable">
+      <div v-if="exportAvailable" class="flex items-center gap-2 max-sm:w-full">
         <span class="muted">Экспорт:</span>
         <a class="small" :href="exportUrl('csv')">CSV</a>
         <a class="small" :href="exportUrl('md')">MD</a>
-      </template>
+      </div>
     </template>
 
     <p v-if="error" class="error">{{ error }}</p>
     <p v-else-if="!visibleSections.length" class="muted">Нет курсов с опубликованными заданиями.</p>
 
     <div v-for="s in visibleSections" :key="s.course.slug" class="card px-5 pt-5 pb-2-5">
-      <div class="flex items-baseline justify-between gap-3 mb-3">
+      <div class="mb-3">
         <h2 class="m-0">
           Курс: <NuxtLink :to="`/courses/${s.course.slug}`">{{ s.course.title }}</NuxtLink>
         </h2>
-        <span v-if="s.book.canSeeAll" class="text-sm text-muted whitespace-nowrap">
+        <span v-if="s.book.canSeeAll" class="text-sm text-muted">
           Учеников: {{ s.book.rows.length }}
         </span>
       </div>
