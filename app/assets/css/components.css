@@ -574,6 +574,9 @@ body.modal-open { overflow: hidden; }
 /* Дропдаун-меню */
 .dropdown { position: relative; display: inline-block; }
 .dropdown-trigger { display: inline-flex; }
+/* is-block: селект-подобный триггер на всю ширину */
+.dropdown.is-block { display: block; width: 100%; }
+.dropdown.is-block .dropdown-trigger { display: flex; width: 100%; }
 .dropdown-backdrop {
   position: fixed;
   inset: 0;

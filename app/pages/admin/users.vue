@@ -173,6 +173,19 @@ function clearFilters() {
   filterGroup.value = ''
 }
 
+const roleOptions = computed(() => [
+  { value: '', label: 'Все роли' },
+  ...roles.value.map(r => ({ value: r.name, label: r.title })),
+])
+const courseFilterOptions = computed(() => [
+  { value: '', label: 'Все курсы' },
+  ...options.value.courses.map(c => ({ value: c.slug, label: c.title })),
+])
+const groupFilterOptions = computed(() => [
+  { value: '', label: 'Все группы' },
+  ...options.value.groups.map(g => ({ value: g, label: g })),
+])
+
 const error = ref('')
 
 // пароль показывается один раз, сразу после создания/сброса
@@ -358,16 +371,13 @@ async function generateQr() {
           class="max-w-[220px]"
         >
         <select v-model="filterRole" class="max-w-[160px]">
-          <option value="">Все роли</option>
-          <option v-for="r in roles" :key="r.name" :value="r.name">{{ r.title }}</option>
+          <option v-for="o in roleOptions" :key="o.value" :value="o.value">{{ o.label }}</option>
         </select>
         <select v-model="filterCourse" class="max-w-[220px]">
-          <option value="">Все курсы</option>
-          <option v-for="c in options.courses" :key="c.slug" :value="c.slug">{{ c.title }}</option>
+          <option v-for="o in courseFilterOptions" :key="o.value" :value="o.value">{{ o.label }}</option>
         </select>
         <select v-model="filterGroup" class="max-w-[180px]">
-          <option value="">Все группы</option>
-          <option v-for="g in options.groups" :key="g" :value="g">{{ g }}</option>
+          <option v-for="o in groupFilterOptions" :key="o.value" :value="o.value">{{ o.label }}</option>
         </select>
         <button v-if="hasFilters" class="small" @click="clearFilters">
           Сбросить
@@ -486,45 +496,18 @@ async function generateQr() {
           Поиск
           <input v-model="filterQuery" placeholder="Логин или имя…">
         </label>
-        <!-- опции кнопками: нативный select в шите открывает невидимый системный список -->
+        <!-- свой дропдаун: нативный select в шите открывает невидимый системный список -->
         <div>
           <span class="muted text-sm">Роль</span>
-          <div class="flex flex-wrap gap-1-5 mt-1">
-            <button class="small" :class="{ primary: !filterRole }" @click="filterRole = ''">Все</button>
-            <button
-              v-for="r in roles"
-              :key="r.name"
-              class="small"
-              :class="{ primary: filterRole === r.name }"
-              @click="filterRole = r.name"
-            >{{ r.title }}</button>
-          </div>
+          <SelectMenu v-model="filterRole" :options="roleOptions" label="Роль" class="mt-1" />
         </div>
         <div>
           <span class="muted text-sm">Курс</span>
-          <div class="flex flex-wrap gap-1-5 mt-1">
-            <button class="small" :class="{ primary: !filterCourse }" @click="filterCourse = ''">Все</button>
-            <button
-              v-for="c in options.courses"
-              :key="c.slug"
-              class="small"
-              :class="{ primary: filterCourse === c.slug }"
-              @click="filterCourse = c.slug"
-            >{{ c.title }}</button>
-          </div>
+          <SelectMenu v-model="filterCourse" :options="courseFilterOptions" label="Курс" class="mt-1" />
         </div>
         <div>
           <span class="muted text-sm">Группа</span>
-          <div class="flex flex-wrap gap-1-5 mt-1">
-            <button class="small" :class="{ primary: !filterGroup }" @click="filterGroup = ''">Все</button>
-            <button
-              v-for="g in options.groups"
-              :key="g"
-              class="small"
-              :class="{ primary: filterGroup === g }"
-              @click="filterGroup = g"
-            >{{ g }}</button>
-          </div>
+          <SelectMenu v-model="filterGroup" :options="groupFilterOptions" label="Группа" class="mt-1" />
         </div>
       </div>
       <template #foot>
