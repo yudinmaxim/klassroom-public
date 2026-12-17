@@ -317,6 +317,12 @@ async function generateQr() {
   <PageShell head-inline>
     <template #title>Пользователи</template>
     <template #actions>
+      <IconBtn
+        v-if="isMobile"
+        icon="lucide:filter"
+        label="Фильтры"
+        @click="filtersOpen = true"
+      />
       <IconBtn icon="lucide:plus" label="Создать аккаунт" @click="userModal.open('new')" />
     </template>
 
@@ -384,11 +390,9 @@ async function generateQr() {
           Сбросить
         </button>
       </div>
-      <!-- мобильный: компактная сводка выбранного + фильтры в bottom sheet -->
-      <div v-else class="flex flex-wrap items-center gap-2 mb-3">
-        <button class="small" @click="filtersOpen = true">Фильтры</button>
+      <!-- мобильный: выбранные фильтры чипсами отдельной строкой (кнопка — в шапке) -->
+      <div v-if="isMobile && activeFilters.length" class="flex flex-wrap items-center gap-2 mb-3">
         <span v-for="f in activeFilters" :key="f.key" class="chip chip-accent">{{ f.label }}</span>
-        <button v-if="hasFilters" class="small" @click="clearFilters">Сбросить</button>
       </div>
       <p v-if="listLoading" class="muted">Загрузка…</p>
       <p v-else-if="listError" class="error">{{ listError }}</p>
