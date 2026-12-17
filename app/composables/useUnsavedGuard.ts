@@ -12,8 +12,11 @@ export function useUnsavedGuard(dirty: Ref<boolean>, notSavedMessage: string) {
   const leaveConfirmOpen = ref(false)
   let leaveResolve: ((v: boolean) => void) | null = null
 
-  const guard = () => {
+  const guard = (to: { path: string }, from: { path: string }) => {
     if (!dirty.value) return true
+    // смена только query (открытие/закрытие модалок, вкладки-параметры)
+    // не уводит со страницы — спрашивать «уйти без сохранения?» не надо
+    if (to.path === from.path) return true
     return new Promise<boolean>((resolve) => {
       leaveResolve = resolve
       leaveConfirmOpen.value = true
