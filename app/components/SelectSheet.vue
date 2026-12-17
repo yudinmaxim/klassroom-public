@@ -25,9 +25,7 @@ function choose(v: string) {
 </script>
 
 <template>
-  <select v-if="!isMobile" v-model="model" :aria-label="label">
-    <option v-for="o in options" :key="o.value" :value="o.value">{{ o.label }}</option>
-  </select>
+  <SelectMenu v-if="!isMobile" v-model="model" :options="options" :label="label" />
   <template v-else>
     <button
       type="button"

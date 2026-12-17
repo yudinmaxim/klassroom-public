@@ -99,9 +99,11 @@ function openPostChat(p: StreamFeedPost) {
       <div class="row gap-2 items-end">
         <label class="grow-0 shrink-0 basis-[220px]">
           Курс
-          <select v-model="courseSlug">
-            <option v-for="c in courses" :key="c.slug" :value="c.slug">{{ c.title }}</option>
-          </select>
+          <SelectMenu
+            v-model="courseSlug"
+            :options="courses.map(c => ({ value: c.slug, label: c.title }))"
+            label="Курс"
+          />
         </label>
         <textarea
           v-model="text"

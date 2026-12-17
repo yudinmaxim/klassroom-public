@@ -338,15 +338,15 @@ async function deleteSlot() {
                   Неделя
                 </button>
               </div>
-              <select
-                class="h-10 text-sm max-w-[200px]"
-                aria-label="Фильтр по группе"
-                :value="filterGroup"
-                @change="filterGroup = ($event.target as HTMLSelectElement).value"
-              >
-                <option value="all">Все группы</option>
-                <option v-for="g in groups ?? []" :key="g.id" :value="g.id">{{ g.title }}</option>
-              </select>
+              <SelectMenu
+                v-model="filterGroup"
+                :options="[
+                  { value: 'all', label: 'Все группы' },
+                  ...(groups ?? []).map(g => ({ value: g.id, label: g.title })),
+                ]"
+                label="Фильтр по группе"
+                class="max-w-[200px]"
+              />
               <IconBtn
                 v-if="canManage"
                 icon="lucide:plus"
@@ -478,9 +478,11 @@ async function deleteSlot() {
           <div class="row gap-3 items-stretch">
             <label class="flex-1 mb-0">
               Повторяемость
-              <select v-model="form.repeat">
-                <option v-for="r in REPEAT_OPTIONS" :key="r.value" :value="r.value">{{ r.label }}</option>
-              </select>
+              <SelectMenu
+                v-model="form.repeat"
+                :options="REPEAT_OPTIONS.map(r => ({ value: r.value, label: r.label }))"
+                label="Повторяемость"
+              />
             </label>
             <label class="flex-1 mb-0">
               Длительность
@@ -493,9 +495,11 @@ async function deleteSlot() {
           <div class="row gap-3 items-stretch">
             <label v-if="form.repeat === 'weekly'" class="flex-1 mb-0">
               День недели
-              <select v-model.number="form.weekday">
-                <option v-for="(name, i) in WEEKDAY_NAMES" :key="name" :value="i + 1">{{ name }}</option>
-              </select>
+              <SelectMenu
+                v-model="form.weekday"
+                :options="WEEKDAY_NAMES.map((name, i) => ({ value: i + 1, label: name }))"
+                label="День недели"
+              />
             </label>
             <label v-else-if="form.repeat === 'once'" class="flex-1 mb-0">
               Дата

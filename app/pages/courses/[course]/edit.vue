@@ -180,11 +180,15 @@ async function saveSettings() {
         </label>
         <label>
           Шкала оценивания
-          <select v-model="form.scaleType">
-            <option value="grade5">Оценки 2–5</option>
-            <option value="points">Баллы (до 100)</option>
-            <option value="passfail">Зачёт / незачёт</option>
-          </select>
+          <SelectMenu
+            v-model="form.scaleType"
+            :options="[
+              { value: 'grade5', label: 'Оценки 2–5' },
+              { value: 'points', label: 'Баллы (до 100)' },
+              { value: 'passfail', label: 'Зачёт / незачёт' },
+            ]"
+            label="Шкала оценивания"
+          />
         </label>
         <p v-if="saveError" class="error">{{ saveError }}</p>
       </form>

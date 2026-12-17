@@ -58,11 +58,15 @@ async function save() {
         </label>
         <label>
           Область действия курсовых прав
-          <select v-model="scope">
-            <option value="none">Только платформенные права</option>
-            <option value="owner">Свои курсы (как учитель)</option>
-            <option value="member">Зачисленные курсы (как ученик)</option>
-          </select>
+          <SelectMenu
+            v-model="scope"
+            :options="[
+              { value: 'none', label: 'Только платформенные права' },
+              { value: 'owner', label: 'Свои курсы (как учитель)' },
+              { value: 'member', label: 'Зачисленные курсы (как ученик)' },
+            ]"
+            label="Область действия курсовых прав"
+          />
         </label>
 
         <fieldset

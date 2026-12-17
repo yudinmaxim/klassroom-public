@@ -335,18 +335,25 @@ async function generateQr() {
       <div class="row gap-3 flex-wrap items-end">
         <label class="min-w-[220px]">
           Срок действия
-          <select v-model="qrTtl" @change="qrImage = ''">
-            <option value="class">15 минут (раздать в классе)</option>
-            <option value="home">7 дней (ссылка на дом)</option>
-          </select>
+          <SelectMenu
+            :model-value="qrTtl"
+            :options="[
+              { value: 'class', label: '15 минут (раздать в классе)' },
+              { value: 'home', label: '7 дней (ссылка на дом)' },
+            ]"
+            label="Срок действия"
+            @update:model-value="v => { qrTtl = v; qrImage = '' }"
+          />
         </label>
         <button class="primary" :disabled="qrBusy" @click="generateQr">Создать QR</button>
       </div>
       <label v-if="qrImage && qrBases.length > 1" class="mt-3 max-w-[340px]">
         Адрес для телефона
-        <select v-model="qrBase">
-          <option v-for="b in qrBases" :key="b" :value="b">{{ b }}</option>
-        </select>
+        <SelectMenu
+          v-model="qrBase"
+          :options="qrBases.map(b => ({ value: b, label: b }))"
+          label="Адрес для телефона"
+        />
       </label>
       <p v-if="qrError" class="error mt-2-5">{{ qrError }}</p>
       <div v-if="qrImage" class="mt-3-5">
@@ -370,15 +377,9 @@ async function generateQr() {
           placeholder="Логин или имя…"
           class="max-w-[220px]"
         >
-        <select v-model="filterRole" class="max-w-[160px]">
-          <option v-for="o in roleOptions" :key="o.value" :value="o.value">{{ o.label }}</option>
-        </select>
-        <select v-model="filterCourse" class="max-w-[220px]">
-          <option v-for="o in courseFilterOptions" :key="o.value" :value="o.value">{{ o.label }}</option>
-        </select>
-        <select v-model="filterGroup" class="max-w-[180px]">
-          <option v-for="o in groupFilterOptions" :key="o.value" :value="o.value">{{ o.label }}</option>
-        </select>
+        <SelectMenu v-model="filterRole" :options="roleOptions" label="Роль" class="max-w-[160px]" />
+        <SelectMenu v-model="filterCourse" :options="courseFilterOptions" label="Курс" class="max-w-[220px]" />
+        <SelectMenu v-model="filterGroup" :options="groupFilterOptions" label="Группа" class="max-w-[180px]" />
         <button v-if="hasFilters" class="small" @click="clearFilters">
           Сбросить
         </button>
@@ -449,16 +450,18 @@ async function generateQr() {
           {{ total }} акк. · стр. {{ page }} из {{ totalPages }}
         </span>
         <div class="spacer" />
-        <select
+        <SelectMenu
           v-if="totalPages > 1"
-          :value="pageSize"
+          :model-value="String(pageSize)"
+          :options="[
+            { value: '10', label: '10 / стр.' },
+            { value: '20', label: '20 / стр.' },
+            { value: '50', label: '50 / стр.' },
+          ]"
+          label="Строк на страницу"
           class="w-auto"
-          @change="setPageSize(Number(($event.target as HTMLSelectElement).value))"
-        >
-          <option :value="10">10 / стр.</option>
-          <option :value="20">20 / стр.</option>
-          <option :value="50">50 / стр.</option>
-        </select>
+          @update:model-value="v => setPageSize(Number(v))"
+        />
         <span class="inline-flex gap-1 items-center">
           <button class="small" :disabled="page <= 1 || listLoading" @click="goToPage(page - 1)">←</button>
           <template v-for="(p, i) in pageNumbers" :key="i">

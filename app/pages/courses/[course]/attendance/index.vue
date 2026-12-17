@@ -30,6 +30,10 @@ const STATUS_LABEL: Record<AttendanceStatus, string> = {
   excused: 'Уваж. причина',
 }
 const STATUS_ORDER: AttendanceStatus[] = ['present', 'late', 'absent', 'excused']
+const markOptions = [
+  { value: '', label: 'Посещаемость' },
+  ...STATUS_ORDER.map(st => ({ value: st as string, label: STATUS_LABEL[st] })),
+]
 
 function statusLabel(s?: AttendanceStatus): string {
   return s ? STATUS_LABEL[s] : '—'
@@ -274,17 +278,15 @@ async function confirmDelete() {
                   >{{ markOf(column.key, row.username)?.status ? statusLabel(markOf(column.key, row.username)?.status) : 'Посещаемость' }}</span>
                   <Icon name="lucide:chevron-down" class="w-3-5 h-3-5 text-muted" />
                 </button>
-                <select
+                <SelectMenu
                   v-else-if="canManage"
-                  class="w-full text-sm"
-                  :class="`st-${markOf(column.key, row.username)?.status ?? 'none'}`"
-                  :value="markOf(column.key, row.username)?.status ?? ''"
+                  :model-value="markOf(column.key, row.username)?.status ?? ''"
+                  :options="markOptions"
+                  label="Посещаемость"
                   :disabled="markBusy !== ''"
-                  @change="setStatus(dayByKey.get(column.key)!, row.username, ($event.target as HTMLSelectElement).value)"
-                >
-                  <option value="">Посещаемость</option>
-                  <option v-for="st in STATUS_ORDER" :key="st" :value="st">{{ STATUS_LABEL[st] }}</option>
-                </select>
+                  class="w-full"
+                  @update:model-value="v => setStatus(dayByKey.get(column.key)!, row.username, String(v))"
+                />
                 <span v-else class="att-status" :class="`st-${markOf(column.key, row.username)?.status ?? 'none'}`">
                   {{ statusLabel(markOf(column.key, row.username)?.status) }}
                 </span>

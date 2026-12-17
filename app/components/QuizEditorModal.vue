@@ -263,9 +263,13 @@ onMounted(async () => {
         <div v-for="(qu, qi) in questions" :key="qu.id" class="border border-line rounded-field px-3 py-2-5 scroll-mt-2">
           <div class="flex flex-wrap items-center gap-x-2-5 gap-y-1-5 mb-2">
             <span class="font-semibold text-sm">Вопрос {{ qi + 1 }}</span>
-            <select v-model="qu.type" class="text-sm max-w-full" @change="resetForType(qu)">
-              <option v-for="(label, t) in TYPE_LABELS" :key="t" :value="t">{{ label }}</option>
-            </select>
+            <SelectMenu
+              v-model="qu.type"
+              :options="Object.entries(TYPE_LABELS).map(([value, label]) => ({ value, label }))"
+              label="Тип вопроса"
+              class="max-w-full"
+              @change="resetForType(qu)"
+            />
             <label class="text-sm flex items-center gap-1">Баллы <input v-model.number="qu.points" type="number" min="0.5" step="0.5" class="w-[64px]"></label>
             <span class="ml-auto flex gap-0-5">
               <IconBtn icon="lucide:arrow-up" label="Выше" :disabled="qi === 0" @click="moveQuestion(qi, -1)" />

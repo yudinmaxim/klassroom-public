@@ -65,9 +65,11 @@ async function save() {
         </label>
         <label>
           Роль
-          <select v-model="role">
-            <option v-for="r in roles" :key="r.name" :value="r.name">{{ r.title }}</option>
-          </select>
+          <SelectMenu
+            v-model="role"
+            :options="roles.map(r => ({ value: r.name, label: r.title }))"
+            label="Роль"
+          />
         </label>
         <p v-if="!isEdit" class="muted">
           Пароль сгенерируется автоматически (вид «lisa-luna-42») и будет показан один раз.
