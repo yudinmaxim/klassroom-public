@@ -59,7 +59,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
       <span
         v-for="id in selected"
         :key="id"
-        class="chip chip-accent inline-flex items-center gap-1 max-w-full"
+        class="chip chip-accent rounded-control inline-flex items-center gap-1 max-w-full"
       >
         <span class="truncate">{{ groupTitle(id) }}</span>
         <button
