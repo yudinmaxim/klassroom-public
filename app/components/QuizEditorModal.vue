@@ -340,10 +340,10 @@ onMounted(async () => {
     </div>
 
     <template #foot>
+      <button @click="emit('close')">Отмена</button>
       <button :disabled="saving || !canSave" class="primary" @click="save">
         {{ saving ? 'Сохраняю…' : 'Сохранить' }}
       </button>
-      <button @click="emit('close')">Отмена</button>
     </template>
   </BaseModal>
 </template>
