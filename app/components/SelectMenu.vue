@@ -31,7 +31,7 @@ function choose(v: V) {
     <template #trigger>
       <button
         type="button"
-        class="w-full min-w-0 flex items-center justify-between gap-2 text-left overflow-hidden"
+        class="w-full min-w-0 h-10 flex items-center justify-between gap-2 text-left overflow-hidden"
         :aria-label="label"
         :disabled="disabled"
       >

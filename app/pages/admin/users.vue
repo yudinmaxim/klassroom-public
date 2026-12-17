@@ -355,7 +355,7 @@ watch(qrUser, (u) => {
             @update:model-value="v => { qrTtl = v; qrImage = '' }"
           />
         </label>
-        <button class="primary shrink-0" :disabled="qrBusy" @click="generateQr">Создать QR</button>
+        <button class="primary shrink-0 h-10" :disabled="qrBusy" @click="generateQr">Создать QR</button>
       </div>
       <label v-if="qrImage && qrBases.length > 1" class="mt-3 max-w-[340px]">
         Адрес для телефона
