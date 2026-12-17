@@ -486,27 +486,46 @@ async function generateQr() {
           Поиск
           <input v-model="filterQuery" placeholder="Логин или имя…">
         </label>
-        <label>
-          Роль
-          <select v-model="filterRole">
-            <option value="">Все роли</option>
-            <option v-for="r in roles" :key="r.name" :value="r.name">{{ r.title }}</option>
-          </select>
-        </label>
-        <label>
-          Курс
-          <select v-model="filterCourse">
-            <option value="">Все курсы</option>
-            <option v-for="c in options.courses" :key="c.slug" :value="c.slug">{{ c.title }}</option>
-          </select>
-        </label>
-        <label>
-          Группа
-          <select v-model="filterGroup">
-            <option value="">Все группы</option>
-            <option v-for="g in options.groups" :key="g" :value="g">{{ g }}</option>
-          </select>
-        </label>
+        <!-- опции кнопками: нативный select в шите открывает невидимый системный список -->
+        <div>
+          <span class="muted text-sm">Роль</span>
+          <div class="flex flex-wrap gap-1-5 mt-1">
+            <button class="small" :class="{ primary: !filterRole }" @click="filterRole = ''">Все</button>
+            <button
+              v-for="r in roles"
+              :key="r.name"
+              class="small"
+              :class="{ primary: filterRole === r.name }"
+              @click="filterRole = r.name"
+            >{{ r.title }}</button>
+          </div>
+        </div>
+        <div>
+          <span class="muted text-sm">Курс</span>
+          <div class="flex flex-wrap gap-1-5 mt-1">
+            <button class="small" :class="{ primary: !filterCourse }" @click="filterCourse = ''">Все</button>
+            <button
+              v-for="c in options.courses"
+              :key="c.slug"
+              class="small"
+              :class="{ primary: filterCourse === c.slug }"
+              @click="filterCourse = c.slug"
+            >{{ c.title }}</button>
+          </div>
+        </div>
+        <div>
+          <span class="muted text-sm">Группа</span>
+          <div class="flex flex-wrap gap-1-5 mt-1">
+            <button class="small" :class="{ primary: !filterGroup }" @click="filterGroup = ''">Все</button>
+            <button
+              v-for="g in options.groups"
+              :key="g"
+              class="small"
+              :class="{ primary: filterGroup === g }"
+              @click="filterGroup = g"
+            >{{ g }}</button>
+          </div>
+        </div>
       </div>
       <template #foot>
         <button v-if="hasFilters" @click="clearFilters">Сбросить</button>
