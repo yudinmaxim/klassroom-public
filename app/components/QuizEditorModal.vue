@@ -21,6 +21,7 @@ const TYPE_LABELS: Record<QuizQuestionType, string> = {
   truefalse: 'Верно / Неверно',
   fill: 'Пропуски в тексте',
   order: 'Порядок элементов',
+  text: 'Свободный ответ',
 }
 
 let qCounter = 0
@@ -54,11 +55,39 @@ function resetForType(qu: QuizQuestion) {
       : [{ id: newOptionId(), text: '' }, { id: newOptionId(), text: '' }]
     qu.correct = qu.type === 'multi' ? [] : undefined
   }
+  qu.accepted = undefined
   if (qu.type === 'fill') qu.blanks = []
+  if (qu.type === 'text') qu.accepted = ['']
   if (qu.type === 'order') {
     qu.items = [{ id: newOptionId(), text: '' }, { id: newOptionId(), text: '' }]
     qu.correctOrder = []
   }
+}
+
+// --- картинки в тексте вопроса: вложения темы ---
+const promptAttachments = ref<string[]>([])
+const uploadError = ref('')
+function promptAttachmentUrl(name: string): string {
+  return `/api/courses/${props.slug}/topics/${props.materialId}/attachments/${encodeURIComponent(name)}`
+}
+async function uploadPromptFiles(files: File[]): Promise<string[]> {
+  uploadError.value = ''
+  const names: string[] = []
+  for (const f of files) {
+    const fd = new FormData()
+    fd.append('file', f)
+    try {
+      await $fetch(`/api/courses/${props.slug}/topics/${props.materialId}/attachments`, {
+        method: 'POST',
+        body: fd,
+      })
+      names.push(f.name)
+      if (!promptAttachments.value.includes(f.name)) promptAttachments.value.push(f.name)
+    } catch (e) {
+      uploadError.value = errText(e, 'Не удалось загрузить файл')
+    }
+  }
+  return names
 }
 
 const listEl = ref<HTMLElement | null>(null)
@@ -167,19 +196,19 @@ function syncOrder(qu: QuizQuestion) {
   qu.correctOrder = (qu.items ?? []).map(it => it.id)
 }
 
+/** Есть ли у вопроса всё для проверки. */
+function answerReady(q: QuizQuestion): boolean {
+  if (q.type === 'fill') return blankCount(q.prompt) > 0 && (q.blanks ?? []).every(b => b.answers.length > 0)
+  if (q.type === 'text') return (q.accepted ?? []).some(a => a.trim())
+  if (q.type === 'order') return (q.items ?? []).filter(i => i.text.trim()).length >= 2
+  return (q.options ?? []).filter(o => o.text.trim()).length >= 2
+    && (q.type === 'multi' ? (Array.isArray(q.correct) ? q.correct.length > 0 : false) : !!q.correct)
+}
+
 const canSave = computed(() =>
   title.value.trim().length > 0
   && questions.value.length > 0
-  && questions.value.every(q =>
-    q.prompt.trim().length > 0
-    && q.points > 0
-    && (q.type === 'fill'
-      ? blankCount(q.prompt) > 0 && (q.blanks ?? []).every(b => b.answers.length > 0)
-      : q.type === 'order'
-        ? (q.items ?? []).filter(i => i.text.trim()).length >= 2
-        : (q.options ?? []).filter(o => o.text.trim()).length >= 2
-          && (q.type === 'multi' ? (Array.isArray(q.correct) ? q.correct.length > 0 : false) : !!q.correct)),
-  ),
+  && questions.value.every(q => q.prompt.trim().length > 0 && q.points > 0 && answerReady(q)),
 )
 
 async function save() {
@@ -197,6 +226,7 @@ async function save() {
       if (out.blanks) {
         out.blanks = out.blanks.map(b => ({ answers: b.answers.filter(a => a.trim()) }))
       }
+      if (out.accepted) out.accepted = out.accepted.map(a => a.trim()).filter(Boolean)
       return out
     })
     const body = { title: title.value.trim(), showAnswers: showAnswers.value, questions: clean }
@@ -220,6 +250,12 @@ async function save() {
 }
 
 onMounted(async () => {
+  try {
+    const { material } = await $fetch<{ material: { payload?: { attachments?: string[] } } }>(
+      `/api/courses/${props.slug}/topics/${props.materialId}`,
+    )
+    promptAttachments.value = material.payload?.attachments ?? []
+  } catch { /* вложения не критичны для редактирования */ }
   try {
     if (props.quizId) {
       const { quiz } = await $fetch<{ quiz: Quiz }>(
@@ -278,7 +314,17 @@ onMounted(async () => {
             </span>
           </div>
 
+          <!-- для свободного ответа — полноценный MD-редактор с загрузкой картинок -->
+          <MdEditorField
+            v-if="qu.type === 'text'"
+            v-model="qu.prompt"
+            :attachments="promptAttachments"
+            :on-os-files="uploadPromptFiles"
+            :attachment-url="promptAttachmentUrl"
+            compact
+          />
           <textarea
+            v-else
             v-model="qu.prompt"
             class="w-full resize-y [font:inherit] p-2 border border-line rounded-control bg-transparent text-inherit min-h-14"
             rows="2"
@@ -314,6 +360,20 @@ onMounted(async () => {
               Пропуск {{ bi + 1 }} — принимаемые ответы (через запятую)
               <input :value="blankAnswers(qu, bi)" placeholder="ответ, ещё ответ" @input="setBlankAnswers(qu, bi, ($event.target as HTMLInputElement).value)">
             </label>
+          </div>
+
+          <!-- text: принимаемые ответы -->
+          <div v-else-if="qu.type === 'text'" class="mt-2-5 flex flex-col gap-1-5">
+            <label class="flex flex-col gap-1 text-sm">
+              Принимаемые ответы (через запятую)
+              <input
+                :value="(qu.accepted ?? []).join(', ')"
+                placeholder="ответ, ещё ответ"
+                @input="qu.accepted = ($event.target as HTMLInputElement).value.split(',').map(s => s.trim()).filter(Boolean)"
+              >
+            </label>
+            <p class="muted m-0 text-xs">Сравнение без учёта регистра и лишних пробелов.</p>
+            <p v-if="uploadError" class="error m-0">{{ uploadError }}</p>
           </div>
 
           <!-- order -->

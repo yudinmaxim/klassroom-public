@@ -93,6 +93,7 @@ function correctIds(qu: QuizQuestion): string[] {
 }
 function formatGiven(qu: QuizQuestion, given: unknown): string {
   if (given === undefined || given === null || given === '') return '—'
+  if (qu.type === 'text') return String(given)
   if (qu.type === 'fill') {
     return Array.isArray(given) ? given.map(String).join(' / ') : String(given)
   }
@@ -104,6 +105,7 @@ function formatGiven(qu: QuizQuestion, given: unknown): string {
 }
 function formatCorrect(qu: QuizQuestion): string {
   if (!canSeeAnswers.value) return 'скрыто'
+  if (qu.type === 'text') return (qu.accepted ?? []).join(' / ')
   if (qu.type === 'fill') {
     return (qu.blanks ?? []).map((b, i) => `пропуск ${i + 1}: ${b.answers.join(' / ')}`).join('; ')
   }
@@ -165,6 +167,7 @@ function typeHint(qu: QuizQuestion): string {
     case 'truefalse': return 'Выберите: верно или неверно'
     case 'multi': return 'Выберите один или несколько ответов'
     case 'fill': return 'Впишите пропущенные слова в поля'
+    case 'text': return 'Напишите ответ'
     case 'order': return 'Расставьте элементы в правильном порядке: нажимайте на них в нужной последовательности'
     default: return ''
   }
@@ -263,6 +266,17 @@ const fmtDate = (iso: string) => new Date(iso).toLocaleString('ru-RU', { dateSty
                   >
                 </template>
               </div>
+            </template>
+
+            <!-- text: свободный ответ -->
+            <template v-else-if="qu.type === 'text'">
+              <textarea
+                class="w-full resize-y [font:inherit] p-2 border border-line rounded-control bg-transparent text-inherit min-h-20"
+                rows="4"
+                placeholder="Ваш ответ…"
+                :value="typeof answers[qu.id] === 'string' ? answers[qu.id] as string : ''"
+                @input="answers[qu.id] = ($event.target as HTMLTextAreaElement).value"
+              />
             </template>
 
             <!-- order: пул невыбранных + список в порядке выбора -->

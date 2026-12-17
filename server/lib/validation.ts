@@ -153,7 +153,7 @@ const quizOptionSchema = z.object({
 
 export const quizQuestionSchema = z.object({
   id: quizIdParamSchema,
-  type: z.enum(['single', 'multi', 'truefalse', 'fill', 'order']),
+  type: z.enum(['single', 'multi', 'truefalse', 'fill', 'order', 'text']),
   prompt: z.string().trim().min(1, 'Пустой вопрос').max(4000),
   points: z.number().positive('Баллы должны быть > 0').max(1000),
   options: z.array(quizOptionSchema).max(20).optional(),
@@ -161,6 +161,7 @@ export const quizQuestionSchema = z.object({
   blanks: z.array(z.object({ answers: z.array(z.string().trim().min(1).max(200)).min(1).max(10) })).max(20).optional(),
   items: z.array(quizOptionSchema).max(30).optional(),
   correctOrder: z.array(z.string().max(64)).max(30).optional(),
+  accepted: z.array(z.string().trim().min(1).max(2000)).max(20).optional(),
 })
 
 export const quizBodySchema = z.object({

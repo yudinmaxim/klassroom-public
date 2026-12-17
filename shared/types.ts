@@ -131,7 +131,7 @@ export interface ExternalLink {
 }
 
 /** Тип вопроса квиза (specs/13-quizzes.md). */
-export type QuizQuestionType = 'single' | 'multi' | 'truefalse' | 'fill' | 'order'
+export type QuizQuestionType = 'single' | 'multi' | 'truefalse' | 'fill' | 'order' | 'text'
 
 /** Вариант ответа вопроса single/multi/truefalse. */
 export interface QuizOption {
@@ -160,6 +160,8 @@ export interface QuizQuestion {
   items?: QuizOption[]
   /** order: id элементов в правильном порядке. */
   correctOrder?: string[]
+  /** text: принимаемые ответы (сравнение без регистра и лишних пробелов). */
+  accepted?: string[]
   /** Отрендеренный html prompt — заполняется сервером в getQuiz, в yaml не хранится. */
   promptHtml?: string
 }

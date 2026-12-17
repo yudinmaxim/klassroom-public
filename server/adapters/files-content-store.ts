@@ -556,7 +556,7 @@ export function createFilesContentStore(baseDir: string, journal: GitJournal, ro
     for (const qu of q.questions) {
       if (!qu.id || ids.has(qu.id)) httpError(400, 'Дублирующийся id вопроса')
       ids.add(qu.id)
-      if (!['single', 'multi', 'truefalse', 'fill', 'order'].includes(qu.type)) {
+      if (!['single', 'multi', 'truefalse', 'fill', 'order', 'text'].includes(qu.type)) {
         httpError(400, `Неизвестный тип вопроса «${qu.type}»`)
       }
       if (!(qu.points > 0)) httpError(400, 'Баллы вопроса должны быть > 0')
@@ -564,6 +564,7 @@ export function createFilesContentStore(baseDir: string, journal: GitJournal, ro
         httpError(400, 'Вопросу нужны варианты ответов')
       }
       if (qu.type === 'fill' && !qu.blanks?.length) httpError(400, 'Fill-вопросу нужны пропуски')
+      if (qu.type === 'text' && !qu.accepted?.length) httpError(400, 'Вопросу со свободным ответом нужны принимаемые ответы')
       if (qu.type === 'order' && !qu.items?.length) httpError(400, 'Order-вопросу нужны элементы')
     }
   }
@@ -577,6 +578,7 @@ export function createFilesContentStore(baseDir: string, journal: GitJournal, ro
         correct: undefined,
         blanks: qu.blanks?.map(() => ({ answers: [] })),
         correctOrder: undefined,
+        accepted: undefined,
       })),
     }
   }
@@ -639,6 +641,13 @@ export function createFilesContentStore(baseDir: string, journal: GitJournal, ro
           }
           correct = ok
           qScore = ok ? qu.points : 0
+          break
+        }
+        case 'text': {
+          const want = (qu.accepted ?? []).map(normText)
+          const g = normText(String(given ?? ''))
+          correct = want.length > 0 && want.includes(g)
+          qScore = correct ? qu.points : 0
           break
         }
         case 'order': {
@@ -1868,11 +1877,15 @@ export function createFilesContentStore(baseDir: string, journal: GitJournal, ro
       const out = isTeacher ? q : toStudentQuiz(q)
       // prompt — markdown: рендерим на сервере, чтобы клиенту не тянуть md-парсер
       const linkTitles = await courseLinkTitles(norm)
+      // картинки в вопросе ссылаются на вложения темы — отдаём их рендереру
+      const attachments = await listAttachments(
+        resolveDataPath(materialDir(norm, f.id), 'content'),
+      ).catch(() => [])
       for (const qu of out.questions) {
         qu.promptHtml = renderDocMarkdown(qu.prompt, {
           courseSlug: norm,
           materialSlug: f.slug,
-          attachments: [],
+          attachments,
           linkTitles,
         }).html
       }

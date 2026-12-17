@@ -219,6 +219,13 @@ function gradeQuiz(q: Quiz, answers: Record<string, unknown>) {
         qScore = Math.round(qu.points * frac * 100) / 100
         break
       }
+      case 'text': {
+        const want = (qu.accepted ?? []).map(normText)
+        const g = normText(String(given ?? ''))
+        correct = want.length > 0 && want.includes(g)
+        qScore = correct ? qu.points : 0
+        break
+      }
       case 'fill': {
         const blanks = qu.blanks ?? []
         const givenArr = Array.isArray(given) ? given as string[] : typeof given === 'string' ? [given] : []

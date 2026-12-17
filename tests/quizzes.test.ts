@@ -246,3 +246,25 @@ test('регрессия: entity id (base64url, регистр значим) р�
   const gotQ = await store.getQuiz(student, SLUG, m.id, q.id)
   assert.equal(gotQ?.title, 'Проверка')
 })
+
+test('свободный ответ: сравнение без регистра и пробелов, ответы скрыты от ученика', async () => {
+  const q = await store.createQuiz(teacher, SLUG, materialRef, {
+    title: 'Свободный ответ',
+    questions: [{
+      id: 't1', type: 'text', prompt: 'Что такое фотосинтез?', points: 3,
+      accepted: ['фотосинтез', 'Photosynthesis'],
+    }],
+  })
+
+  // ученик не видит принимаемые ответы
+  const forStudent = await store.getQuiz(student, SLUG, materialRef, q.id)
+  assert.equal(forStudent?.questions[0]?.accepted, undefined)
+
+  let r = await store.submitQuizAttempt(student, SLUG, materialRef, q.id, { t1: '  ФОТОСИНТЕЗ ' })
+  assert.equal(r.results.t1!.correct, true)
+  assert.equal(r.results.t1!.score, 3)
+
+  r = await store.submitQuizAttempt(student, SLUG, materialRef, q.id, { t1: 'дыхание' })
+  assert.equal(r.results.t1!.correct, false)
+  assert.equal(r.results.t1!.score, 0)
+})
