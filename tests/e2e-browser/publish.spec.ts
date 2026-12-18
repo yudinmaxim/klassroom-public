@@ -36,8 +36,9 @@ test('выдача задания через модалку не падает с
   // страница задания открылась
   await expect(page.getByText('ДЗ №1').first()).toBeVisible()
 
-  // открываем модалку выдачи — раньше здесь был 404 из-за неправильного prop
-  await page.getByRole('button', { name: /выдать|выдача/i }).first().click()
+  // открываем модалку выдачи из меню действий — раньше здесь был 404 из-за неправильного prop
+  await page.getByRole('button', { name: 'Действия с заданием' }).click()
+  await page.getByRole('menu').getByRole('button', { name: 'Выдать задание' }).click()
   const modal = page.locator('.modal, [role="dialog"]').first()
   await expect(modal).toBeVisible()
 

@@ -26,8 +26,9 @@ async function openJournal(page: import('playwright/test').Page) {
   await page.goto(`/courses/${seed.courseSlug}/attendance`)
   await expect(page.getByRole('heading', { name: /Журнал посещаемости/ })).toBeVisible()
 
-  // создать занятие один раз на прогон (тесты идут подряд на одном сервере)
-  if (!(await page.locator('.att-matrix select').count())) {
+  // создать занятие один раз на прогон (тесты идут подряд на одном сервере):
+  // колонка ученика + колонки дней; без дней в шапке одна ячейка
+  if ((await page.locator('.att-matrix thead th').count()) <= 1) {
     await page.getByRole('button', { name: 'Новая запись' }).click()
     const dialog = page.getByRole('dialog')
     await expect(dialog).toBeVisible()
@@ -39,14 +40,16 @@ async function openJournal(page: import('playwright/test').Page) {
 test('посещаемость: отметка сохраняется в таблице', async ({ page }) => {
   await openJournal(page)
 
-  const sel = page.locator('.att-matrix select').first()
-  await expect(sel).toBeVisible()
-  await sel.selectOption('present')
-  await expect(sel).toHaveValue('present')
+  const trigger = page.locator('.att-matrix').getByRole('button', { name: 'Посещаемость' }).first()
+  await expect(trigger).toBeVisible()
+  await trigger.click()
+  await page.getByRole('menu').getByRole('button', { name: 'Был', exact: true }).click()
+  await expect(trigger).toContainText('Был')
 
   // смена статуса и заметка тоже сохраняются
-  await sel.selectOption('late')
-  await expect(sel).toHaveValue('late')
+  await trigger.click()
+  await page.getByRole('menu').getByRole('button', { name: 'Опоздал', exact: true }).click()
+  await expect(trigger).toContainText('Опоздал')
   const note = page.locator('.att-matrix input[placeholder="заметка"]').first()
   await expect(note).toBeVisible()
   await note.fill('опоздал на 10 минут')
@@ -55,8 +58,10 @@ test('посещаемость: отметка сохраняется в таб�
 
   // после перезагрузки всё на месте
   await page.reload()
-  await expect(page.locator('.att-matrix select').first()).toHaveValue('late')
-  await expect(page.locator('.att-matrix input[placeholder="заметка"]').first()).toHaveValue('опоздал на 10 минут')
+  await expect(page.locator('.att-matrix').getByRole('button', { name: 'Посещаемость' }).first())
+    .toContainText('Опоздал')
+  await expect(page.locator('.att-matrix input[placeholder="заметка"]').first())
+    .toHaveValue('опоздал на 10 минут')
 })
 
 test.describe('mobile', () => {
@@ -66,15 +71,16 @@ test.describe('mobile', () => {
     await openJournal(page)
 
     const card = page.locator('article').first()
-    await card.getByRole('button', { name: 'Отметка посещаемости' }).click()
+    const trigger = card.getByRole('button', { name: 'Отметка посещаемости' }).first()
+    await trigger.click()
     const dialog = page.getByRole('dialog')
     await expect(dialog).toBeVisible()
-    await dialog.getByRole('button', { name: 'Опоздал' }).click()
+    await dialog.getByRole('button', { name: 'Уваж. причина' }).click()
     await expect(dialog).toBeHidden()
-    await expect(card.getByRole('button', { name: 'Отметка посещаемости' })).toContainText('Опоздал')
+    await expect(trigger).toContainText('Уваж. причина')
 
     await page.reload()
-    await expect(page.locator('article').first().getByRole('button', { name: 'Отметка посещаемости' }))
-      .toContainText('Опоздал')
+    await expect(page.locator('article').first().getByRole('button', { name: 'Отметка посещаемости' }).first())
+      .toContainText('Уваж. причина')
   })
 })
