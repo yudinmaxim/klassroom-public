@@ -271,3 +271,25 @@ test('свободный ответ: сравнение без регистра 
   // revealOnWrong: при ошибке в результате есть принимаемый ответ
   assert.equal(r.results.t1!.answer, 'фотосинтез / Photosynthesis')
 })
+
+test('адверсариально: мусорные ответы не ломают проверку и не засчитываются', async () => {
+  const q = await store.createQuiz(teacher, SLUG, materialRef, {
+    title: 'Адверс',
+    questions: [
+      { id: 't1', type: 'text', prompt: 'Скажи слово', points: 1, accepted: ['слово'] },
+      { id: 's1', type: 'single', prompt: 'Выбор', points: 1, options: [{ id: 'a', text: 'A' }], correct: 'a' },
+    ],
+  })
+  // массив/объект/число/bool/null не должны проходить через String() в верный ответ
+  for (const v of [null, { hack: true }, ['слово'], 42, true]) {
+    const r = await store.submitQuizAttempt(student, SLUG, materialRef, q.id, { t1: v, s1: v })
+    assert.equal(r.results.t1!.correct, false)
+    assert.equal(r.results.s1!.correct, false)
+    assert.equal(r.attempt.score, 0)
+  }
+  // неизвестные id игнорируются, а верный ответ в другом регистре проходит
+  const r = await store.submitQuizAttempt(student, SLUG, materialRef, q.id, { nope: 'x', t1: 'СЛОВО', s1: 'a' })
+  assert.equal(r.results.t1!.correct, true)
+  assert.equal(r.results.s1!.correct, true)
+  assert.equal(r.attempt.score, 2)
+})

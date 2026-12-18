@@ -645,7 +645,8 @@ export function createFilesContentStore(baseDir: string, journal: GitJournal, ro
         }
         case 'text': {
           const want = (qu.accepted ?? []).map(normText)
-          const g = normText(String(given ?? ''))
+          // только строка: массив/объект не должны «пройти» проверку через String()
+          const g = typeof given === 'string' ? normText(given) : ''
           correct = want.length > 0 && want.includes(g)
           qScore = correct ? qu.points : 0
           break
