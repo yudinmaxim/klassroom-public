@@ -31,8 +31,8 @@ function ok(name) {
 /** Клиент с cookie-джаром. */
 function client() {
   const jar = new Map()
-  return async function req(method, path, body) {
-    const headers = {}
+  return async function req(method, path, body, extra) {
+    const headers = { ...extra }
     if (jar.size) headers.cookie = [...jar.entries()].map(([k, v]) => `${k}=${v}`).join('; ')
     const isForm = typeof FormData !== 'undefined' && body instanceof FormData
     if (body !== undefined && !isForm) headers['content-type'] = 'application/json'
@@ -339,6 +339,15 @@ async function main() {
   res = await anonUpload('POST', `/api/courses/${courseSlug}/assignments/${assignment.id}/attachments`, fdFile('x.png'))
   assert.equal(res.status, 401)
   ok('загрузка без сессии → 401')
+
+  // --- CSRF: мутация с чужого origin отклоняется, безопасный GET и запросы без Origin проходят ---
+  res = await teacher('PATCH', `/api/courses/${courseSlug}/assignments/${assignment.id}`, { title: 'ДЗ №1' }, { origin: 'http://evil.example' })
+  assert.equal(res.status, 403)
+  res = await teacher('GET', `/api/courses/${courseSlug}/stream`, undefined, { origin: 'http://evil.example' })
+  assert.equal(res.status, 200)
+  res = await teacher('PATCH', `/api/courses/${courseSlug}/assignments/${assignment.id}`, { title: 'ДЗ №1' })
+  assert.equal(res.status, 200)
+  ok('CSRF: чужой Origin → 403, GET и запросы без Origin проходят')
 
   // --- битый multipart: нет поля file ---
   const fdNoFile = new FormData()
