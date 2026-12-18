@@ -340,6 +340,21 @@ async function main() {
   assert.equal(res.status, 401)
   ok('загрузка без сессии → 401')
 
+  // --- битый multipart: нет поля file ---
+  const fdNoFile = new FormData()
+  fdNoFile.append('other', 'x')
+  res = await teacher('POST', `/api/courses/${courseSlug}/assignments/${assignment.id}/attachments`, fdNoFile)
+  assert.equal(res.status, 400)
+  ok('multipart без поля file → 400')
+
+  // --- гонка загрузок с одним именем: не должно быть двойного успеха ---
+  const [up1, up2] = await Promise.all([
+    teacher('POST', `/api/courses/${courseSlug}/assignments/${assignment.id}/attachments`, fdFile('race.png')),
+    teacher('POST', `/api/courses/${courseSlug}/assignments/${assignment.id}/attachments`, fdFile('race.png')),
+  ])
+  assert.deepEqual([up1.status, up2.status].sort((a, b) => a - b), [200, 409])
+  ok('одно имя файла грузится один раз (200 + 409)')
+
   // --- гонка: два одновременных поста проходят только один ---
   res = await r('POST', '/api/users', { username: 'racer', pseudonym: 'Гонщик', role: 'student', password: 'racer-pass-1' })
   assert.equal(res.status, 200)
