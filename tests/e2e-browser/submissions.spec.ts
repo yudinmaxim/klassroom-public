@@ -85,6 +85,11 @@ test('карточка сдачи раскрывается и не ломает 
   await tp.goBack()
   await expect(chat).toBeHidden()
 
+  // ведомость оценок рендерится на общем DataTable (без мобильных карточек)
+  await tp.goto('/grades')
+  await expect(tp.locator('table.gradebook')).toBeVisible()
+  await expect(tp.locator('table.gradebook').getByText('student1').first()).toBeVisible()
+
   await tctx.close()
   await sctx.close()
 })
