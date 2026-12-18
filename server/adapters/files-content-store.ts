@@ -2076,15 +2076,16 @@ export function createFilesContentStore(baseDir: string, journal: GitJournal, ro
           if (m) linkTitles[m.slug] = m.title
         }
       } catch { /* нет материалов — ок */ }
+      // вложения задания: по ним md-рендер превращает ![](имя.png) в URL API
+      const attachments = await listAttachments(assignmentDir(norm, f.id)).catch(() => [])
       const rendered = renderDocMarkdown(description, {
         courseSlug: norm,
         materialSlug: f.slug,
         linkTitles,
-        attachments: [],
+        attachments,
         trackEntity: `assign:${f.id}`,
       })
       const canManage = canManageAssignment(actor, role, course)
-      const attachments = await listAttachments(assignmentDir(norm, f.id)).catch(() => [])
       return {
         id: f.id,
         slug: f.slug, title: f.title, type: f.type, audience: f.audience,
