@@ -340,6 +340,28 @@ async function main() {
   assert.equal(res.status, 401)
   ok('загрузка без сессии → 401')
 
+  // --- гонка: два одновременных поста проходят только один ---
+  res = await r('POST', '/api/users', { username: 'racer', pseudonym: 'Гонщик', role: 'student', password: 'racer-pass-1' })
+  assert.equal(res.status, 200)
+  res = await teacher('POST', `/api/courses/${courseSlug}/roster`, { username: 'racer', action: 'add' })
+  assert.equal(res.status, 200)
+  const racer = client()
+  res = await racer('POST', '/api/auth/login', { username: 'racer', password: 'racer-pass-1' })
+  assert.equal(res.status, 200)
+  const race = await Promise.all([
+    racer('POST', `/api/courses/${courseSlug}/stream`, { text: 'гонка 1' }),
+    racer('POST', `/api/courses/${courseSlug}/stream`, { text: 'гонка 2' }),
+  ])
+  assert.deepEqual(race.map(x => x.status).sort((a, b) => a - b), [200, 429])
+  ok('гонка: два одновременных поста → один 200, один 429')
+
+  // --- гигантский JSON отклоняется валидацией, а не роняет сервер ---
+  res = await teacher('POST', `/api/courses/${courseSlug}/assignments`, {
+    title: 'huge', description: 'x'.repeat(300_000),
+  })
+  assert.equal(res.status, 400)
+  ok('гигантское описание → 400')
+
   // --- QR-вход ---
   res = await teacher('POST', '/api/users/student1/qr', { ttl: 'class' })
   assert.equal(res.status, 200)
