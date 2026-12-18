@@ -2,14 +2,14 @@ import { assignmentSlugSchema, commentBodySchema, courseSlugSchema, parseJson, p
 import { emitToUsernames } from '../../../../../../../lib/events'
 import { cooldownLeft, lastByAuthor, markAction, releaseAction } from '../../../../../../../lib/rate-limit'
 
-/** Одно сообщение в обсуждении раз в 5 минут (серверный лимит от флуда). */
-const COMMENT_COOLDOWN_MS = 5 * 60 * 1000
+/** Одно сообщение в обсуждении раз в минуту (серверный лимит от флуда). */
+const COMMENT_COOLDOWN_MS = 60 * 1000
 
 /**
  * Добавить комментарий в тред сдачи. После записи — уведомление второй
  * стороне: ученик → учителю курса, учитель → ученику.
  *
- * Частота: не чаще одного сообщения за 5 минут на пользователя в треде.
+ * Частота: не чаще одного сообщения в минуту на пользователя в треде.
  * Последний комментарий читается с диска (лимит переживает рестарт),
  * до записи ставится резерв в памяти.
  */
@@ -27,7 +27,7 @@ export default defineEventHandler(async (event) => {
   if (left > 0) {
     throw createError({
       statusCode: 429,
-      message: 'Слишком часто: одно сообщение в обсуждении раз в 5 минут',
+      message: 'Слишком часто: одно сообщение в обсуждении раз в минуту',
       data: { retryAfter: Math.ceil(left / 1000) },
     })
   }

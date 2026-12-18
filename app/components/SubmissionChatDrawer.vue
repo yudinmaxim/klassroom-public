@@ -65,7 +65,8 @@ const myLastCommentAt = computed(() => {
   }
   return last
 })
-const { secs: cooldownSecs, text: cooldownText, blockFor, reset: resetCooldown } = useSendCooldown(() => myLastCommentAt.value)
+// то же окно, что и у серверного лимита комментариев (минута)
+const { secs: cooldownSecs, text: cooldownText, blockFor, reset: resetCooldown } = useSendCooldown(() => myLastCommentAt.value, 60 * 1000)
 
 async function load() {
   if (!ctx.value) return
