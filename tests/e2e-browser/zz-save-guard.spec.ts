@@ -25,11 +25,13 @@ test('сохранение задания не спрашивает «уйти �
   await page.getByRole('button', { name: /войти|вход/i }).click()
   await page.waitForURL((url) => !url.pathname.startsWith('/login'), { timeout: 15_000 })
 
+  const newTitle = `ДЗ №1 ${Date.now()}`
   await page.goto(`/courses/${seed.courseSlug}/assignments/${seed.assignmentId}/edit`)
-  await page.getByLabel('Название').fill(`ДЗ №1 ${Date.now()}`)
+  await page.getByLabel('Название').fill(newTitle)
   await page.getByRole('button', { name: 'Сохранить' }).click()
 
-  // ушли на просмотр, без диалога «Несохранённые изменения»
+  // ушли на просмотр, без диалога «Несохранённые изменения», с новыми данными
   await expect(page).toHaveURL(/\/assignments\/[^/]+$/, { timeout: 15_000 })
   await expect(page.getByText('Несохранённые изменения')).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: newTitle })).toBeVisible()
 })

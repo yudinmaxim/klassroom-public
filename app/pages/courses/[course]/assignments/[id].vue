@@ -10,6 +10,8 @@ const slug = computed(() => String(route.params.course))
 const aid = computed(() => String(route.params.id))
 // Вложенные страницы задания (редактор) рендерятся через <NuxtPage/>
 const isChildPage = computed(() => route.name !== 'courses-course-assignments-id')
+// вернулись из редактора — данные могли измениться, перечитываем
+watch(isChildPage, (child) => { if (!child) void refresh() })
 
 const { data, refresh, error: loadError } = await useFetch(
   `/api/courses/${slug.value}/assignments/${aid.value}`,

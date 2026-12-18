@@ -8,7 +8,7 @@ const slug = computed(() => String(route.params.course))
 const materialId = computed(() => String(route.params.id))
 const editUrl = computed(() => `/courses/${slug.value}/topics/${materialId.value}/edit`)
 
-const { data, error: loadError } = await useFetch(
+const { data, refresh, error: loadError } = await useFetch(
   `/api/courses/${slug.value}/topics/${materialId.value}`,
   // после сохранения в редакторе SSR payload-кэш может быть старым — перезапрашиваем
   { getCachedData: () => undefined },
@@ -23,6 +23,8 @@ const canEdit = computed(() => coursePageData.value?.canMaterials ?? false)
 const material = computed(() => data.value?.material ?? null)
 // Вложенные страницы темы (прохождение проверки и т.п.) рендерятся через <NuxtPage/>
 const isChildPage = computed(() => route.name !== 'courses-course-topics-id')
+// вернулись из редактора — данные могли измениться, перечитываем
+watch(isChildPage, (child) => { if (!child) void refresh() })
 const docPayload = computed<DocPayload | null>(() =>
   material.value?.type === 'doc' ? (material.value.payload as DocPayload) : null,
 )
