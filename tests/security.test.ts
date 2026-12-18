@@ -182,6 +182,26 @@ test('validation: длины и типы — переполнение откло
   assert.equal(createMaterialBodySchema.safeParse({ title: 'ok-title', content: 'x'.repeat(200_001) }).success, false)
   // квиз: пустые вопросы, дубли id, слишком много вопросов
   assert.equal(quizBodySchema.safeParse({ title: 'q', questions: [] }).success, false)
+  // новые поля свободного ответа: границы и типы
+  assert.equal(quizBodySchema.safeParse({
+    title: 'q',
+    questions: [{ id: 'q1', type: 'text', prompt: 'p', points: 1, accepted: ['x'.repeat(2001)] }],
+  }).success, false)
+  assert.equal(quizBodySchema.safeParse({
+    title: 'q',
+    questions: [{
+      id: 'q1', type: 'text', prompt: 'p', points: 1,
+      accepted: Array.from({ length: 21 }, (_, i) => `a${i}`),
+    }],
+  }).success, false)
+  assert.equal(quizBodySchema.safeParse({
+    title: 'q',
+    questions: [{ id: 'q1', type: 'text', prompt: 'p', points: 1, accepted: ['ok'], revealOnWrong: 'yes' }],
+  }).success, false)
+  assert.equal(quizBodySchema.safeParse({
+    title: 'q',
+    questions: [{ id: 'q1', type: 'text', prompt: 'p', points: 1, accepted: ['ok'], revealOnWrong: true }],
+  }).success, true)
   assert.equal(quizBodySchema.safeParse({
     title: 'q',
     questions: [{ id: 'q1', type: 'single', prompt: 'p', points: 1, options: [{ id: 'a', text: 'A' }], correct: 'missing' }],
@@ -255,6 +275,32 @@ test('attachments: submission — только своя сдача, traversal в
   // traversal-имя в get — либо reject, либо null, но не утечка
   const trav = await store.getSubmissionAttachment(s1, SLUG, a.id, 's1', '../../users/s1.yml').catch(() => null)
   assert.equal(trav, null)
+})
+
+test('attachments: assignment — права, traversal, опасные расширения', async () => {
+  const a = await store.createAssignment(teacher, SLUG, { title: 'ДЗ с файлом', type: 'general' })
+  await store.updateAssignment(teacher, SLUG, a.id, { status: 'published' })
+  const data = Buffer.from('file-data')
+  await store.addAssignmentAttachment(teacher, SLUG, a.id, { name: 'pic.png', data })
+
+  // ученик курса читает, но не меняет
+  const got = await store.getAssignmentAttachment(s1, SLUG, a.id, 'pic.png')
+  assert.deepEqual(got?.data, data)
+  await assert.rejects(store.addAssignmentAttachment(s1, SLUG, a.id, { name: 'x.png', data }))
+  await assert.rejects(store.removeAssignmentAttachment(s1, SLUG, a.id, 'pic.png'))
+
+  // посторонний не читает
+  await assert.rejects(store.getAssignmentAttachment(s3, SLUG, a.id, 'pic.png'))
+
+  // запрещённое расширение
+  await assert.rejects(store.addAssignmentAttachment(teacher, SLUG, a.id, { name: 'evil.svg', data }))
+  // traversal не пишет вне каталога вложений
+  assert.equal(
+    await store.addAssignmentAttachment(teacher, SLUG, a.id, { name: '../../etc/passwd', data }),
+    'passwd',
+  )
+  const leak = await store.getAssignmentAttachment(teacher, SLUG, a.id, '../../users/x.yml').catch(() => null)
+  assert.equal(leak, null)
 })
 
 // ---------- XSS через API-уровень store (title/content сохраняются, рендер чист) ----------
