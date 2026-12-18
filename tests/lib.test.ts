@@ -8,6 +8,7 @@ import { generateReadablePassword } from '../server/lib/passwords'
 import { renderDocMarkdown } from '../server/lib/md'
 import { canByRole, builtinDefaultsFor, filterKnownPermissions } from '../server/lib/permissions'
 import { isRateLimited, recordFailure, clearFailures, cooldownLeft, markAction, releaseAction, lastByAuthor } from '../server/lib/rate-limit'
+import { uniqueFileName } from '../app/utils/file-ref'
 import { atomicWriteString, atomicWriteBytes, readString, readBytes, readYaml, writeYaml } from '../server/lib/atomic'
 import { createQrTokenStore } from '../server/lib/qr-tokens'
 import { createActivityStore } from '../server/lib/activity'
@@ -190,6 +191,16 @@ test('rate-limit: кулдаун действия и откат резерва',
   assert.equal(cooldownLeft(key, 1000), 0)
   // сохранённое время действия учитывается даже без резерва (рестарт процесса)
   assert.ok(cooldownLeft(key, 60_000, Date.now()) > 0)
+  // битое время не должно ни блокировать навсегда, ни ронять
+  assert.equal(cooldownLeft(key, 60_000, Number.NaN), 0)
+})
+
+test('uniqueFileName: нумерует дубликаты, сохраняя расширение', () => {
+  assert.equal(uniqueFileName('image.png', []), 'image.png')
+  assert.equal(uniqueFileName('image.png', ['image.png']), 'image-2.png')
+  assert.equal(uniqueFileName('image.png', ['image.png', 'image-2.png']), 'image-3.png')
+  assert.equal(uniqueFileName('archive.tar.gz', ['archive.tar.gz']), 'archive.tar-2.gz')
+  assert.equal(uniqueFileName('noext', ['noext']), 'noext-2')
 })
 
 test('rate-limit: lastByAuthor берёт последнее сообщение автора', () => {

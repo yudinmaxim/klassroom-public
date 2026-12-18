@@ -295,6 +295,51 @@ async function main() {
   assert.ok([400, 404].includes(res.status))
   ok('несуществующие/битые id → 4xx')
 
+  // --- лимиты частоты: второй пост/комментарий сразу → 429 ---
+  res = await teacher('POST', `/api/courses/${courseSlug}/stream`, { text: 'второй подряд' })
+  assert.equal(res.status, 429)
+  assert.ok((res.data?.data?.retryAfter ?? 0) > 0, 'retryAfter в ответе')
+  ok('лимит ленты: второе сообщение подряд → 429')
+
+  res = await teacher('GET', `/api/courses/${courseSlug}/stream`)
+  const chatPostId = res.data[0].id
+  res = await teacher('POST', `/api/courses/${courseSlug}/stream/${chatPostId}/comments`, { text: 'первый комментарий' })
+  assert.equal(res.status, 200)
+  res = await teacher('POST', `/api/courses/${courseSlug}/stream/${chatPostId}/comments`, { text: 'второй подряд' })
+  assert.equal(res.status, 429)
+  ok('лимит обсуждения: второй комментарий подряд → 429')
+
+  // --- XSS в ленте: markdown рендерится, script вырезан ---
+  res = await student('POST', `/api/courses/${courseSlug}/stream`, { text: '<script>alert(1)</script> **жирный**' })
+  assert.equal(res.status, 200)
+  assert.ok(!String(res.data.html).includes('<script'), 'script вырезан')
+  assert.ok(String(res.data.html).includes('<strong>'), 'markdown отрендерен')
+  ok('XSS в посте ленты вырезается')
+
+  // --- вложения задания: права, traversal, размер, сессия ---
+  const fdFile = (name, bytes = 4) => {
+    const fd = new FormData()
+    fd.append('file', new Blob([Buffer.alloc(bytes)]), name)
+    return fd
+  }
+  res = await student('POST', `/api/courses/${courseSlug}/assignments/${assignment.id}/attachments`, fdFile('pic.png'))
+  assert.equal(res.status, 403)
+  ok('ученик не может приложить файл к заданию')
+
+  res = await teacher('POST', `/api/courses/${courseSlug}/assignments/${assignment.id}/attachments`, fdFile('../../etc/passwd'))
+  assert.equal(res.status, 200)
+  assert.equal(res.data.name, 'passwd')
+  ok('traversal в имени вложения не уходит за каталог')
+
+  res = await teacher('POST', `/api/courses/${courseSlug}/assignments/${assignment.id}/attachments`, fdFile('big.bin', 10 * 1024 * 1024 + 1))
+  assert.equal(res.status, 400)
+  ok('файл больше 10 МБ → 400')
+
+  const anonUpload = client()
+  res = await anonUpload('POST', `/api/courses/${courseSlug}/assignments/${assignment.id}/attachments`, fdFile('x.png'))
+  assert.equal(res.status, 401)
+  ok('загрузка без сессии → 401')
+
   // --- QR-вход ---
   res = await teacher('POST', '/api/users/student1/qr', { ttl: 'class' })
   assert.equal(res.status, 200)
