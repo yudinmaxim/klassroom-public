@@ -13,6 +13,8 @@ const isChildPage = computed(() => route.name !== 'courses-course-assignments-id
 
 const { data, refresh, error: loadError } = await useFetch(
   `/api/courses/${slug.value}/assignments/${aid.value}`,
+  // после сохранения в редакторе SSR payload-кэш может быть старым — перезапрашиваем
+  { getCachedData: () => undefined },
 )
 if (loadError.value) {
   throw createError({ statusCode: 404, message: 'Задание не найдено', fatal: true })

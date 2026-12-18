@@ -340,6 +340,22 @@ async function main() {
   assert.equal(res.status, 401)
   ok('загрузка без сессии → 401')
 
+  // --- вложение задания: URL в html описания и скачивание ---
+  res = await teacher('POST', `/api/courses/${courseSlug}/assignments/${assignment.id}/attachments`, fdFile('pic-e2e.png'))
+  assert.equal(res.status, 200)
+  res = await teacher('PATCH', `/api/courses/${courseSlug}/assignments/${assignment.id}`, {
+    description: 'Файл: ![pic](pic-e2e.png)',
+  })
+  assert.equal(res.status, 200)
+  res = await teacher('GET', `/api/courses/${courseSlug}/assignments/${assignment.id}`)
+  assert.ok(
+    String(res.data.assignment.html).includes(`/assignments/${assignment.id}/attachments/pic-e2e.png`),
+    'html описания ссылается на вложения задания',
+  )
+  res = await teacher('GET', `/api/courses/${courseSlug}/assignments/${assignment.id}/attachments/pic-e2e.png`)
+  assert.equal(res.status, 200)
+  ok('вложение задания: URL в html описания и скачивание')
+
   // --- CSRF: мутация с чужого origin отклоняется, безопасный GET и запросы без Origin проходят ---
   res = await teacher('PATCH', `/api/courses/${courseSlug}/assignments/${assignment.id}`, { title: 'ДЗ №1' }, { origin: 'http://evil.example' })
   assert.equal(res.status, 403)

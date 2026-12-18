@@ -2083,6 +2083,9 @@ export function createFilesContentStore(baseDir: string, journal: GitJournal, ro
         materialSlug: f.slug,
         linkTitles,
         attachments,
+        // вложения задания отдаются своим эндпоинтом, а не эндпоинтом темы
+        attachmentUrlFor: name =>
+          `/api/courses/${norm}/assignments/${f.id}/attachments/${encodeURIComponent(name)}`,
         trackEntity: `assign:${f.id}`,
       })
       const canManage = canManageAssignment(actor, role, course)

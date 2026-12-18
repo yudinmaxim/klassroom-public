@@ -10,6 +10,8 @@ const editUrl = computed(() => `/courses/${slug.value}/topics/${materialId.value
 
 const { data, error: loadError } = await useFetch(
   `/api/courses/${slug.value}/topics/${materialId.value}`,
+  // после сохранения в редакторе SSR payload-кэш может быть старым — перезапрашиваем
+  { getCachedData: () => undefined },
 )
 if (loadError.value) {
   throw createError({ statusCode: 404, message: 'Тема не найдена', fatal: true })

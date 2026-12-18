@@ -342,7 +342,11 @@ test('assignments: вложения — add/get/remove с проверкой п�
   assert.deepEqual((await store.getAssignment(teacher, SLUG, a.id))?.attachments, ['pic.png'])
   // картинка в описании резолвится в URL вложения при рендере
   await store.updateAssignment(teacher, SLUG, a.id, { description: 'Смотрите ![pic](pic.png)' })
-  assert.ok((await store.getAssignment(teacher, SLUG, a.id))?.html.includes('/attachments/pic.png'))
+  assert.ok(
+    (await store.getAssignment(teacher, SLUG, a.id))?.html
+      .includes(`/api/courses/${SLUG}/assignments/${a.id}/attachments/pic.png`),
+    'картинка должна ссылаться на вложения задания, а не темы',
+  )
   await assert.rejects(store.addAssignmentAttachment(s1, SLUG, a.id, { name: 'x.png', data }))
   await assert.rejects(store.removeAssignmentAttachment(s1, SLUG, a.id, 'pic.png'))
 
