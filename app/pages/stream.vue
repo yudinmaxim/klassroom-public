@@ -96,8 +96,8 @@ function openPostChat(p: StreamFeedPost) {
     </template>
 
     <div v-if="courses.length" class="card mb-3-5">
-      <div class="row gap-2 items-end">
-        <label class="grow-0 shrink-0 basis-[220px]">
+      <div class="row gap-2 items-end flex-wrap">
+        <label class="grow-0 shrink-0 basis-[220px] max-sm:basis-full">
           Курс
           <SelectMenu
             v-model="courseSlug"
@@ -109,7 +109,7 @@ function openPostChat(p: StreamFeedPost) {
           v-model="text"
           rows="2"
           placeholder="Сообщение…"
-          class="flex-1"
+          class="flex-1 min-w-0"
         />
         <button class="primary" :disabled="busy || !text.trim()" @click="send">
           {{ busy ? '…' : 'Отправить' }}

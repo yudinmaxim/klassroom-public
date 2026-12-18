@@ -160,7 +160,7 @@ function openPostChat(p: StreamPost) {
             v-model="text"
             rows="2"
             placeholder="Сообщение для курса…"
-            class="flex-1"
+            class="flex-1 min-w-0"
           />
           <button class="primary" :disabled="busy || !text.trim() || cooldownSecs > 0" @click="send">
             {{ busy ? '…' : 'Отправить' }}

@@ -560,7 +560,12 @@ body.modal-open { overflow: hidden; }
 /* Две строки: заголовок, под ним действия/фильтры слева */
 .section-head.is-stacked { flex-wrap: wrap; }
 .section-head.is-stacked .section-head-text { flex: 1 1 100%; }
-.section-head.is-stacked .section-actions { justify-content: flex-start; }
+.section-head.is-stacked .section-actions {
+  justify-content: flex-start;
+  /* на своей строке действия занимают её всю и могут переноситься */
+  flex: 1 1 auto;
+  min-width: 0;
+}
 .section-head-text { min-width: 0; }
 .section-title { margin: 0; min-width: 0; }
 .section-sub {
