@@ -6,6 +6,7 @@ import { dirname, resolve } from 'node:path'
 interface Seed {
   admin: { username: string, password: string }
   teacher: { username: string, password: string }
+  student: { username: string, password: string }
   courseSlug: string
   assignmentId: string
   materialSlug: string
@@ -82,6 +83,39 @@ test.describe('320px: страницы не вылезают по ширине',
   test('страницы админа', async ({ page }) => {
     await login(page, seed.admin)
     for (const path of ['/admin/users', '/admin/roles']) {
+      await expectNoPageOverflow(page, path)
+    }
+  })
+
+  test('страницы ученика', async ({ page }) => {
+    // выдаём задание, чтобы ученик видел реальные страницы, а не 404
+    await login(page, seed.teacher)
+    await page.goto(`/courses/${seed.courseSlug}/assignments/${seed.assignmentId}`)
+    await page.evaluate(async ({ slug, aid }) => {
+      await fetch(`/api/courses/${slug}/assignments/${aid}`, {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ status: 'published' }),
+      })
+    }, { slug: seed.courseSlug, aid: seed.assignmentId })
+
+    await login(page, seed.student)
+    const c = `/courses/${seed.courseSlug}`
+    for (const path of [
+      '/stream',
+      '/grades',
+      c,
+      `${c}/stream`,
+      `${c}/topics/${seed.materialSlug}`,
+      `${c}/assignments/${seed.assignmentId}`,
+    ]) {
+      await expectNoPageOverflow(page, path)
+    }
+  })
+
+  test('вход и QR-страница входа', async ({ page }) => {
+    await page.context().clearCookies()
+    for (const path of ['/login', '/login/qr?t=deadbeef']) {
       await expectNoPageOverflow(page, path)
     }
   })
