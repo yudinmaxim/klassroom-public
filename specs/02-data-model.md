@@ -17,6 +17,7 @@ content/                      # git-репозиторий (отдельный; 
       assignments/<id>/       # assignment.yml: id, slug, type, audience, status, due, groups?
         assignment.yml
         description.md
+        attachments/          # вложения задания (выдаются через /api/.../assignments/<id>/attachments)
         submissions/
           <username>/
             submission.yml    # статус, оценка, feedback, таймстампы

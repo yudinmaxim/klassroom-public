@@ -31,7 +31,7 @@ createdAt: ...
 updatedAt: ...
 questions:
   - id: q1
-    type: single           # single | multi | truefalse | fill | order
+    type: single           # single | multi | truefalse | fill | order | text
     prompt: "2 + 2 = ?"    # markdown
     points: 1
     options:               # single/multi/truefalse
@@ -50,6 +50,12 @@ questions:
     points: 1
     items: [{ id: i1, text: "шаг 1" }, ...]
     correctOrder: [i1, i2, i3]
+  - id: q4
+    type: text             # свободный ответ; prompt редактируется MD-редактором
+    prompt: "Опишите процесс фотосинтеза"
+    points: 3
+    accepted: ["фотосинтез", "photosynthesis"]
+    revealOnWrong: true    # показать принимаемый ответ при ошибке
 ```
 
 `answers/<username>.yml`:
@@ -72,6 +78,9 @@ attempts:
   схлопнутые пробелы) совпадает с любым из `answers`.
 - `order`: балл = points × (длинаLongestCommonSubsequence / n) —
   частичный кредит за порядок.
+- `text`: свободный ответ. Принимается, если введённая **строка**
+  (case-insensitive, trim, схлопнутые пробелы) совпадает с любым из
+  `accepted`; массивы/объекты/числа не засчитываются.
 - Неотвеченный вопрос = 0. Результат и правильные ответы отдаются
   только после сабмита; `showAnswers: false` — только score/total.
 
@@ -82,7 +91,9 @@ attempts:
   + groups-фильтр темы наследуется автоматически).
 - Попытки: ученик видит только свои; учитель (`materials.edit`) — все.
 - Ученический ответ API **не содержит** `correct`/`correctOrder`/
-  `answers` blanks до сабмита (toStudentQuiz стрипает решения).
+  `answers` blanks/`accepted` до сабмита (toStudentQuiz стрипает решения).
+- Исключение: у `text`-вопроса с `revealOnWrong` после **неверной** попытки
+  в её результатах возвращается принимаемый ответ (только ему, не в данных квиза).
 
 ## API
 
