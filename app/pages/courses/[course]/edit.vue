@@ -128,7 +128,8 @@ async function saveSettings() {
       body: { title: form.title, description: form.description, gradingScale },
     })
     await refresh()
-    savedSnapshot.value = ''
+    // помечаем сохранённое состояние, иначе guard спросит «уйти без сохранения?»
+    savedSnapshot.value = settingsSnapshot()
     await navigateTo(viewUrl.value)
   } catch (e) {
     saveError.value = errText(e, 'Не удалось сохранить настройки')

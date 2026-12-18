@@ -90,7 +90,8 @@ async function save() {
       body: { title: form.title, content: form.content, links: validExternalLinks(form.links), groups: form.groups },
     })
     await refresh()
-    savedSnapshot.value = ''
+    // помечаем сохранённое состояние, иначе guard спросит «уйти без сохранения?»
+    savedSnapshot.value = editSnapshot()
     await navigateTo(viewUrl.value)
   } catch (e) {
     saveError.value = errText(e, 'Не удалось сохранить тему')

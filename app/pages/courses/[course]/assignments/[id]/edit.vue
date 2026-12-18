@@ -166,7 +166,8 @@ async function save() {
       },
     })
     await refresh()
-    savedSnapshot.value = ''
+    // помечаем сохранённое состояние, иначе guard спросит «уйти без сохранения?»
+    savedSnapshot.value = editSnapshot()
     await navigateTo(viewUrl.value)
   } catch (e) {
     saveError.value = errText(e, 'Не удалось сохранить задание')
